@@ -49,6 +49,9 @@ dependencies:
     path: packages/miser_api
   flutter_web_plugins:
     sdk: flutter
+  package_info_plus: ^10.2.2
+  url_launcher: ^6.3.3
+  sentry_flutter: ^10.7.0
 
 dev_dependencies:
   flutter_test:

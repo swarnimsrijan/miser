@@ -7,6 +7,7 @@ import '../../core/api/api_providers.dart';
 import '../../core/formatting/formatters.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
+import 'goal_requests.dart';
 
 final goalsProvider = FutureProvider.autoDispose<List<GoalResponse>>((ref) async {
   final res = await ref.watch(miserApiProvider).getGoalControllerApi().list();
@@ -275,9 +276,10 @@ class _GoalDialogState extends ConsumerState<_GoalDialog> {
       } else {
         await api.update(
           id: widget.goal!.id!,
-          updateGoalRequest: UpdateGoalRequest(
+          updateGoalRequest: goalUpdateRequest(
             name: _name.text.trim(),
             targetAmount: num.parse(_target.text.trim()),
+            originalTargetDate: widget.goal!.targetDate,
             targetDate: _targetDate,
             priority: _priority,
             status: UpdateGoalRequestStatusEnum.values.byName(_status.name),
@@ -345,11 +347,10 @@ class _GoalDialogState extends ConsumerState<_GoalDialog> {
                   title: Text(_targetDate == null ? 'No target date' : Dates.display(_targetDate)),
                   subtitle: const Text('Target date'),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                    // The PATCH endpoint treats null as "unchanged", so a date
-                    // can only be cleared while creating.
-                    if (_targetDate != null && _isNew)
+                    if (_targetDate != null)
                       IconButton(
-                        tooltip: 'Clear',
+                        key: const Key('goal-clear-date'),
+                        tooltip: 'Remove target date',
                         icon: const Icon(Icons.clear),
                         onPressed: () => setState(() => _targetDate = null),
                       ),

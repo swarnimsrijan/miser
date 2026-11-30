@@ -29,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.miser.moneyTracker.metrics.MiserMetrics;
+import com.miser.moneyTracker.parser.pdf.IssuerDetector;
 import com.miser.moneyTracker.reconciliation.ReconciliationService;
 import com.miser.moneyTracker.storage.StatementStorage;
 import java.io.ByteArrayInputStream;
@@ -57,10 +59,15 @@ public class StatementService {
     private final CategorizationService categorizationService;
     private final StatementStorage statementStorage;
     private final ReconciliationService reconciliationService;
+    private final MiserMetrics metrics;
     private final CsvExtractor csvExtractor;
     private final XlsxExtractor xlsxExtractor;
     private final PdfExtractor pdfExtractor;
     private final TransactionTemplate transactionTemplate;
+
+    /** Keep uploaded originals after parsing (needed for re-parsing and export with files). */
+    @org.springframework.beans.factory.annotation.Value("${app.storage.retain-originals:true}")
+    private boolean retainOriginals = true;
 
     /**
      * Full pipeline: dedupe by checksum, store the file, extract raw
@@ -119,8 +126,13 @@ public class StatementService {
                     status -> persistTransactions(statement, extraction.transactions()));
             // Link card payments / own-account transfers so totals are not double counted.
             reconciliationService.reconcile(user.getId());
+            if (!retainOriginals) discardOriginal(statement);
+            metrics.statementParsed(kind(statement), statement.getStatementType().name(),
+                    extraction.issuer(), extraction.layout(), saved == null ? 0 : saved);
             return StatementResponse.from(statement, saved == null ? 0 : saved);
         } catch (RuntimeException e) {
+            metrics.statementFailed(kind(statement), statement.getStatementType().name(),
+                    IssuerDetector.fromHint(bankName(statement)), e);
             statement.setStatus(STATUS_FAILED);
             statementRepository.save(statement);
             // Only the exception message is logged; it never contains the password.
@@ -128,6 +140,16 @@ public class StatementService {
             if (e instanceof StatementParseException) throw e;
             throw new StatementParseException("Failed to process statement: " + e.getMessage(), e);
         }
+    }
+
+    private static String kind(Statement statement) {
+        return statement.getCreditCard() != null ? "credit_card" : "bank_account";
+    }
+
+    private static String bankName(Statement statement) {
+        return statement.getCreditCard() != null
+                ? statement.getCreditCard().getBank().getName()
+                : statement.getAccount().getBank().getName();
     }
 
     private static ExtractionContext extractionContext(Statement statement, String password) {
@@ -223,10 +245,23 @@ public class StatementService {
             transactionRepository.deleteAll(transactions);
             statementRepository.delete(statement);
         });
+        if (statement.getFileUrl() == null) return;
         try {
             statementStorage.delete(statement.getFileUrl());
         } catch (RuntimeException e) {
             log.warn("Statement {} deleted but its file could not be removed: {}", statementId, e.getMessage());
+        }
+    }
+
+    /** Deletes the stored original once its transactions are safely persisted. */
+    private void discardOriginal(Statement statement) {
+        String key = statement.getFileUrl();
+        try {
+            statementStorage.delete(key);
+            statement.setFileUrl(null);
+            statementRepository.save(statement);
+        } catch (RuntimeException e) {
+            log.warn("Could not discard original of statement {}: {}", statement.getId(), e.getMessage());
         }
     }
 

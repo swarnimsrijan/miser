@@ -1,0 +1,56 @@
+groups:
+  - name: miser-backend
+    rules:
+      - alert: BackendDown
+        expr: up{job="miser-backend"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: Miser backend is not responding to Prometheus scrapes
+      - alert: HighServerErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="miser-backend", status=~"5.."}[10m]))
+            / clamp_min(sum(rate(http_server_requests_seconds_count{job="miser-backend"}[10m])), 1e-9) > 0.05
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: More than 5% of API requests are failing with 5xx
+      - alert: SlowApi
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="miser-backend", uri!~"/api/statements/upload"}[10m]))) > 2
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: API p95 latency above 2s (excluding uploads)
+      - alert: StatementParsingFailing
+        expr: |
+          sum(increase(miser_statements_uploaded_total{result="failed"}[1h])) >= 5
+            and
+          sum(increase(miser_statements_uploaded_total{result="failed"}[1h]))
+            / clamp_min(sum(increase(miser_statements_uploaded_total[1h])), 1) > 0.5
+        labels: { severity: warning }
+        annotations:
+          summary: Over half of statement uploads failed in the last hour (check parse failures by issuer)
+      - alert: JvmHeapHigh
+        expr: |
+          sum(jvm_memory_used_bytes{job="miser-backend", area="heap"})
+            / sum(jvm_memory_max_bytes{job="miser-backend", area="heap"}) > 0.9
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: Backend heap above 90% for 15 minutes
+  - name: host
+    rules:
+      - alert: DiskAlmostFull
+        expr: |
+          node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} < 0.10
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: Less than 10% disk space left on {{ $labels.mountpoint }}
+      - alert: HostMemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: Less than 10% memory available on the server

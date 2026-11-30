@@ -1,6 +1,8 @@
 package com.miser.moneyTracker.statement;
 
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.MediaType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -14,17 +16,29 @@ public class StatementController {
 
     private final StatementService statementService;
 
-    @PostMapping("/upload")
+    /** Schema-only description of the multipart form (documents the real contract in OpenAPI). */
+    @io.swagger.v3.oas.annotations.media.Schema(name = "StatementUploadForm", requiredProperties = {"file"})
+    record UploadForm(
+            @io.swagger.v3.oas.annotations.media.Schema(type = "string", format = "binary") String file,
+            Long accountId,
+            Long creditCardId,
+            @io.swagger.v3.oas.annotations.media.Schema(description = "Password of an encrypted PDF/XLSX. Form field only, never in the URL.")
+            String password) {}
+
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true, content = @io.swagger.v3.oas.annotations.media.Content(
+            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
+            schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = UploadForm.class)))
     @ResponseStatus(HttpStatus.CREATED)
     /**
      * Multipart upload. {@code password} (for encrypted PDF/XLSX statements) must
      * be sent as a multipart form field: query strings end up in access logs,
      * so a password in the URL is rejected.
      */
-    public StatementResponse upload(@RequestParam("file") MultipartFile file,
-                                    @RequestParam(required = false) Long accountId,
-                                    @RequestParam(required = false) Long creditCardId,
-                                    @RequestParam(required = false) String password,
+    public StatementResponse upload(@Parameter(hidden = true) @RequestParam("file") MultipartFile file,
+                                    @Parameter(hidden = true) @RequestParam(required = false) Long accountId,
+                                    @Parameter(hidden = true) @RequestParam(required = false) Long creditCardId,
+                                    @Parameter(hidden = true) @RequestParam(required = false) String password,
                                     HttpServletRequest request) {
         String query = request.getQueryString();
         if (query != null && query.matches("(?i)(^|.*&)password=.*")) {

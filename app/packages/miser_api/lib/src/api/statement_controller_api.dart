@@ -47,7 +47,13 @@ class StatementControllerApi {
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -92,7 +98,13 @@ class StatementControllerApi {
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -141,7 +153,7 @@ _responseData = rawData == null ? null : deserialize<List<StatementResponse>, St
   /// * [file] 
   /// * [accountId] 
   /// * [creditCardId] 
-  /// * [password] 
+  /// * [password] - Password of an encrypted PDF/XLSX. Form field only, never in the URL.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -170,7 +182,13 @@ _responseData = rawData == null ? null : deserialize<List<StatementResponse>, St
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       contentType: 'multipart/form-data',

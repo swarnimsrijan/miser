@@ -1,0 +1,35 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    jsonData:
+      # ECS log lines carry trace.id when tracing is on: link straight to the trace.
+      derivedFields:
+        - name: trace
+          matcherType: regex
+          matcherRegex: '"trace\.id":"(\w+)"'
+          datasourceUid: tempo
+          url: '$${__value.raw}'
+  # Only answers when the "tracing" profile is running.
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        filterByTraceID: true
+        customQuery: true
+        query: '{service="backend"} |= "$${__trace.traceId}"'
+      serviceMap:
+        datasourceUid: prometheus

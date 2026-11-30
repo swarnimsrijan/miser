@@ -30,11 +30,13 @@ class AccountDeletionService(
     private val identityProvider: IdentityProviderAdmin,
     private val currentUser: CurrentUserService,
     private val transactions: TransactionTemplate,
+    private val metrics: com.miser.moneyTracker.metrics.MiserMetrics,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
     fun deleteCurrentAccount() {
         if (!identityProvider.enabled) {
+            metrics.accountDeleted("not_configured")
             throw IdentityProviderException("Account deletion is not configured on this server")
         }
         val subject = (SecurityContextHolder.getContext().authentication as? JwtAuthenticationToken)?.token?.subject
@@ -67,7 +69,13 @@ class AccountDeletionService(
         }
         if (failedFiles > 0) log.warn("Account {} deleted; {} statement file(s) could not be removed", userId, failedFiles)
 
-        identityProvider.deleteIdentity(subject)
+        try {
+            identityProvider.deleteIdentity(subject)
+        } catch (e: IdentityProviderException) {
+            metrics.accountDeleted("identity_failed")
+            throw e
+        }
+        metrics.accountDeleted("deleted")
         log.info("Account {} deleted", userId)
     }
 }

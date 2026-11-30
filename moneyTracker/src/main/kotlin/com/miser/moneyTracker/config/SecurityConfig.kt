@@ -31,7 +31,9 @@ class SecurityConfig(
             .cors { }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
-                it.requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                // /actuator/** is only served on the internal management port.
+                it.requestMatchers("/actuator/health/**", "/actuator/prometheus", "/livez", "/readyz",
+                    "/api/app/config", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                     .permitAll()
                     .anyRequest().authenticated()
             }
@@ -45,8 +47,8 @@ class SecurityConfig(
         val config = CorsConfiguration().apply {
             allowedOrigins = this@SecurityConfig.allowedOrigins.filter { it.isNotBlank() }
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-            allowedHeaders = listOf("Authorization", "Content-Type")
-            exposedHeaders = listOf("Content-Disposition")
+            allowedHeaders = listOf("Authorization", "Content-Type", "X-App-Version")
+            exposedHeaders = listOf("Content-Disposition", "X-Request-Id")
             maxAge = 3600
         }
         return UrlBasedCorsConfigurationSource().apply { registerCorsConfiguration("/api/**", config) }

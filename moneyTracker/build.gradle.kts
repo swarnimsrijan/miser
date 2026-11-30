@@ -37,6 +37,11 @@ dependencies {
 	implementation("org.flywaydb:flyway-database-postgresql")
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	runtimeOnly("io.micrometer:micrometer-registry-prometheus")
+	// Tracing (off unless TRACING_ENABLED=true): Micrometer Tracing -> OpenTelemetry -> OTLP
+	implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
+	// Crash/error reporting to a self-hosted GlitchTip (Sentry protocol); off unless SENTRY_DSN is set
+	implementation("io.sentry:sentry-spring-boot-4-starter:8.66.0")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0")
 	implementation(platform("software.amazon.awssdk:bom:2.33.0"))
 	implementation("software.amazon.awssdk:s3")
@@ -73,6 +78,7 @@ tasks.withType<Test> {
 	// Tests are self-contained: local file storage, never the developer's .env stack.
 	environment("STORAGE_TYPE", "local")
 	environment("S3_CREATE_BUCKET", "false")
+	environment("MANAGEMENT_PORT", "0") // random management port per test context
 	if (System.getenv("TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE") == null) {
 		environment("TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE", "/var/run/docker.sock")
 	}

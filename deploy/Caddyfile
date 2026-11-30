@@ -13,9 +13,15 @@
 		request_body {
 			max_size 25MB
 		}
-		reverse_proxy backend:8080
+		# Same id in Caddy's access log and the backend's logs.
+		reverse_proxy backend:8080 {
+			header_up X-Request-Id {http.request.uuid}
+		}
 	}
+	# Public readiness probe for uptime monitors (actuator itself is on the
+	# backend's internal management port and never proxied).
 	handle /actuator/health {
+		rewrite * /readyz
 		reverse_proxy backend:8080
 	}
 	# API docs and everything else under /actuator stay internal.
@@ -51,3 +57,21 @@
 		reverse_proxy keycloak:8080
 	}
 }
+
+# Optional, for crash reports from the mobile apps (GlitchTip, compose profile
+# "crash-reporting"). Publishes ONLY the event-ingest endpoints, not the
+# GlitchTip UI or its API. Uncomment, set ERRORS_DOMAIN in .env.prod, point DNS
+# at the server, and restart Caddy.
+#
+# {$ERRORS_DOMAIN} {
+# 	@ingest path_regexp ^/api/[0-9]+/(envelope|store)/$
+# 	handle @ingest {
+# 		request_body {
+# 			max_size 1MB
+# 		}
+# 		reverse_proxy glitchtip:8080
+# 	}
+# 	handle {
+# 		respond 404
+# 	}
+# }
