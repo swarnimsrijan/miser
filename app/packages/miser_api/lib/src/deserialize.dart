@@ -6,6 +6,7 @@ import 'package:miser_api/src/model/budget_status.dart';
 import 'package:miser_api/src/model/category.dart';
 import 'package:miser_api/src/model/category_change.dart';
 import 'package:miser_api/src/model/category_line.dart';
+import 'package:miser_api/src/model/client_config.dart';
 import 'package:miser_api/src/model/contribution_request.dart';
 import 'package:miser_api/src/model/create_account_request.dart';
 import 'package:miser_api/src/model/create_credit_card_request.dart';
@@ -23,6 +24,7 @@ import 'package:miser_api/src/model/recurring_payment.dart';
 import 'package:miser_api/src/model/scenario.dart';
 import 'package:miser_api/src/model/sort_object.dart';
 import 'package:miser_api/src/model/statement_response.dart';
+import 'package:miser_api/src/model/store_links.dart';
 import 'package:miser_api/src/model/sub_category.dart';
 import 'package:miser_api/src/model/tip.dart';
 import 'package:miser_api/src/model/transaction_response.dart';
@@ -65,6 +67,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CategoryChange.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CategoryLine':
           return CategoryLine.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ClientConfig':
+          return ClientConfig.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ContributionRequest':
           return ContributionRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateAccountRequest':
@@ -99,6 +103,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SortObject.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StatementResponse':
           return StatementResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StoreLinks':
+          return StoreLinks.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SubCategory':
           return SubCategory.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Tip':

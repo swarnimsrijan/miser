@@ -12,6 +12,7 @@ import 'package:miser_api/src/api/account_deletion_controller_api.dart';
 import 'package:miser_api/src/api/bank_controller_api.dart';
 import 'package:miser_api/src/api/budget_controller_api.dart';
 import 'package:miser_api/src/api/category_controller_api.dart';
+import 'package:miser_api/src/api/client_config_controller_api.dart';
 import 'package:miser_api/src/api/credit_card_controller_api.dart';
 import 'package:miser_api/src/api/dashboard_controller_api.dart';
 import 'package:miser_api/src/api/data_export_controller_api.dart';
@@ -143,6 +144,12 @@ class MiserApi {
   /// by doing that all interceptors will not be executed
   CategoryControllerApi getCategoryControllerApi() {
     return CategoryControllerApi(dio);
+  }
+
+  /// Get ClientConfigControllerApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ClientConfigControllerApi getClientConfigControllerApi() {
+    return ClientConfigControllerApi(dio);
   }
 
   /// Get CreditCardControllerApi instance, base route and serializer can be overridden by a given but be careful,

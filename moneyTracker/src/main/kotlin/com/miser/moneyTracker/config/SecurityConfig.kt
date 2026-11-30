@@ -31,7 +31,7 @@ class SecurityConfig(
             .cors { }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
-                it.requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                it.requestMatchers("/actuator/health", "/api/app/config", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                     .permitAll()
                     .anyRequest().authenticated()
             }
@@ -45,7 +45,7 @@ class SecurityConfig(
         val config = CorsConfiguration().apply {
             allowedOrigins = this@SecurityConfig.allowedOrigins.filter { it.isNotBlank() }
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-            allowedHeaders = listOf("Authorization", "Content-Type")
+            allowedHeaders = listOf("Authorization", "Content-Type", "X-App-Version")
             exposedHeaders = listOf("Content-Disposition")
             maxAge = 3600
         }
