@@ -62,6 +62,7 @@ class ClientVersionPolicy(
 
 @RestController
 @RequestMapping("/api/app/config")
+@io.swagger.v3.oas.annotations.security.SecurityRequirements // public: no token needed
 class ClientConfigController(private val policy: ClientVersionPolicy) {
     /** Public: minimum supported and latest app versions plus store links. */
     @GetMapping

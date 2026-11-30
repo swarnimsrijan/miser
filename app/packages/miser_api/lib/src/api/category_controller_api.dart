@@ -46,7 +46,13 @@ class CategoryControllerApi {
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -118,7 +124,13 @@ _responseData = rawData == null ? null : deserialize<List<Category>, Category>(r
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,

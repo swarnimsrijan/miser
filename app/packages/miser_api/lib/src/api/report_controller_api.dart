@@ -48,7 +48,13 @@ class ReportControllerApi {
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -128,7 +134,13 @@ _responseData = rawData == null ? null : deserialize<String, String>(rawData, 'S
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -208,7 +220,13 @@ _responseData = rawData == null ? null : deserialize<String, String>(rawData, 'S
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,

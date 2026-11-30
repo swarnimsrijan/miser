@@ -1,13 +1,18 @@
 {
     "openapi": "3.1.0",
     "info": {
-        "title": "OpenAPI definition",
-        "version": "v0"
+        "title": "Miser API",
+        "version": "v1"
     },
     "servers": [
         {
             "url": "http://127.0.0.1:8080",
             "description": "Generated server url"
+        }
+    ],
+    "security": [
+        {
+            "keycloak": []
         }
     ],
     "paths": {
@@ -80,51 +85,15 @@
                     "statement-controller"
                 ],
                 "operationId": "upload",
-                "parameters": [
-                    {
-                        "name": "accountId",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int64"
-                        }
-                    },
-                    {
-                        "name": "creditCardId",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int64"
-                        }
-                    },
-                    {
-                        "name": "password",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
                 "requestBody": {
                     "content": {
-                        "application/json": {
+                        "multipart/form-data": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "file": {
-                                        "type": "string",
-                                        "format": "binary"
-                                    }
-                                },
-                                "required": [
-                                    "file"
-                                ]
+                                "$ref": "#/components/schemas/StatementUploadForm"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "201": {
@@ -958,8 +927,7 @@
                         "content": {
                             "*/*": {
                                 "schema": {
-                                    "type": "object",
-                                    "additionalProperties": {}
+                                    "$ref": "#/components/schemas/Summary"
                                 }
                             }
                         }
@@ -979,8 +947,7 @@
                         "content": {
                             "*/*": {
                                 "schema": {
-                                    "type": "object",
-                                    "additionalProperties": {}
+                                    "$ref": "#/components/schemas/Networth"
                                 }
                             }
                         }
@@ -1022,8 +989,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "type": "object",
-                                        "additionalProperties": {}
+                                        "$ref": "#/components/schemas/MonthlyFlow"
                                     }
                                 }
                             }
@@ -1076,8 +1042,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "type": "object",
-                                        "additionalProperties": {}
+                                        "$ref": "#/components/schemas/MerchantSpend"
                                     }
                                 }
                             }
@@ -1120,8 +1085,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "type": "object",
-                                        "additionalProperties": {}
+                                        "$ref": "#/components/schemas/CategorySpend"
                                     }
                                 }
                             }
@@ -1162,8 +1126,7 @@
                         "content": {
                             "*/*": {
                                 "schema": {
-                                    "type": "object",
-                                    "additionalProperties": {}
+                                    "$ref": "#/components/schemas/Cashflow"
                                 }
                             }
                         }
@@ -1324,7 +1287,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/statements/{id}": {
@@ -1387,6 +1351,30 @@
                         "format": "int32"
                     }
                 }
+            },
+            "StatementUploadForm": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "format": "binary"
+                    },
+                    "accountId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "creditCardId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "password": {
+                        "type": "string",
+                        "description": "Password of an encrypted PDF/XLSX. Form field only, never in the URL."
+                    }
+                },
+                "required": [
+                    "file"
+                ]
             },
             "StatementResponse": {
                 "type": "object",
@@ -1983,13 +1971,16 @@
             "PageTransactionResponse": {
                 "type": "object",
                 "properties": {
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
                     "totalElements": {
                         "type": "integer",
                         "format": "int64"
                     },
-                    "totalPages": {
-                        "type": "integer",
-                        "format": "int32"
+                    "pageable": {
+                        "$ref": "#/components/schemas/PageableObject"
                     },
                     "first": {
                         "type": "boolean"
@@ -2000,9 +1991,6 @@
                     "numberOfElements": {
                         "type": "integer",
                         "format": "int32"
-                    },
-                    "pageable": {
-                        "$ref": "#/components/schemas/PageableObject"
                     },
                     "size": {
                         "type": "integer",
@@ -2029,6 +2017,9 @@
             "PageableObject": {
                 "type": "object",
                 "properties": {
+                    "unpaged": {
+                        "type": "boolean"
+                    },
                     "paged": {
                         "type": "boolean"
                     },
@@ -2039,9 +2030,6 @@
                     "pageSize": {
                         "type": "integer",
                         "format": "int32"
-                    },
-                    "unpaged": {
-                        "type": "boolean"
                     },
                     "offset": {
                         "type": "integer",
@@ -2055,10 +2043,10 @@
             "SortObject": {
                 "type": "object",
                 "properties": {
-                    "sorted": {
+                    "unsorted": {
                         "type": "boolean"
                     },
-                    "unsorted": {
+                    "sorted": {
                         "type": "boolean"
                     },
                     "empty": {
@@ -2144,6 +2132,126 @@
                     },
                     "active": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "Summary": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "totalIncome": {
+                        "type": "number"
+                    },
+                    "totalExpense": {
+                        "type": "number"
+                    },
+                    "net": {
+                        "type": "number"
+                    },
+                    "savingsRatePercent": {
+                        "type": "number"
+                    }
+                }
+            },
+            "Networth": {
+                "type": "object",
+                "properties": {
+                    "bankBalances": {
+                        "type": "number"
+                    },
+                    "creditCardOutstanding": {
+                        "type": "number"
+                    },
+                    "networth": {
+                        "type": "number"
+                    },
+                    "note": {
+                        "type": "string"
+                    }
+                }
+            },
+            "MonthlyFlow": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "income": {
+                        "type": "number"
+                    },
+                    "expense": {
+                        "type": "number"
+                    },
+                    "net": {
+                        "type": "number"
+                    }
+                }
+            },
+            "MerchantSpend": {
+                "type": "object",
+                "properties": {
+                    "merchant": {
+                        "type": "string"
+                    },
+                    "totalSpent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "CategorySpend": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "totalSpent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "Cashflow": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "totalIncome": {
+                        "type": "number"
+                    },
+                    "totalExpense": {
+                        "type": "number"
+                    },
+                    "net": {
+                        "type": "number"
+                    },
+                    "savingsRatePercent": {
+                        "type": "number"
+                    },
+                    "monthly": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonthlyFlow"
+                        }
                     }
                 }
             },
@@ -2251,6 +2359,14 @@
                         "type": "string"
                     }
                 }
+            }
+        },
+        "securitySchemes": {
+            "keycloak": {
+                "type": "http",
+                "description": "Keycloak access token (authorization code + PKCE)",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
             }
         }
     }

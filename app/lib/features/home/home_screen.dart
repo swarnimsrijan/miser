@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:miser_api/miser_api.dart';
+// Dashboard models are hand-written (dashboard_models.dart); hide the generated ones.
+import 'package:miser_api/miser_api.dart' hide MonthlyFlow, CategorySpend;
 
 import '../../core/formatting/formatters.dart';
 import '../../core/theme/app_theme.dart';

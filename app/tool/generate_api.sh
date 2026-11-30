@@ -4,11 +4,8 @@
 # Usage: tool/generate_api.sh [path/to/openapi.json]
 #   Requires: node (npx), Java 11+, python3, flutter/dart.
 #
-# The backend's springdoc output describes POST /api/statements/upload as a JSON
-# body with accountId/creditCardId/password as query parameters. The controller
-# actually takes multipart/form-data and rejects a password in the query string,
-# so we patch a temporary copy of the spec to the real multipart contract before
-# generating. The source spec is never modified.
+# The spec (api/openapi.json) is exported from the running backend and is
+# expected to be correct as-is; only the server URL is overridden here.
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -22,21 +19,6 @@ python3 -I - "$SPEC" "$TMP/openapi.json" <<'PY'
 import json, sys
 src, dst = sys.argv[1], sys.argv[2]
 spec = json.load(open(src))
-op = spec["paths"]["/api/statements/upload"]["post"]
-op["parameters"] = []
-op["requestBody"] = {
-    "required": True,
-    "content": {"multipart/form-data": {"schema": {
-        "type": "object",
-        "required": ["file"],
-        "properties": {
-            "file": {"type": "string", "format": "binary"},
-            "accountId": {"type": "integer", "format": "int64"},
-            "creditCardId": {"type": "integer", "format": "int64"},
-            "password": {"type": "string"},
-        },
-    }}},
-}
 spec["servers"] = [{"url": "http://localhost:8080"}]
 json.dump(spec, open(dst, "w"), indent=2)
 PY

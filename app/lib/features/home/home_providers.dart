@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:miser_api/miser_api.dart';
+// Dashboard models are hand-written (dashboard_models.dart); hide the generated ones.
+import 'package:miser_api/miser_api.dart' hide MonthlyFlow, CategorySpend;
 
 import '../../core/api/api_providers.dart';
 import 'dashboard_api.dart';

@@ -52,7 +52,13 @@ class GoalControllerApi {
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       contentType: 'application/json',
@@ -143,7 +149,13 @@ _responseData = rawData == null ? null : deserialize<GoalResponse, GoalResponse>
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       contentType: 'application/json',
@@ -234,7 +246,13 @@ _responseData = rawData == null ? null : deserialize<GoalResponse, GoalResponse>
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -279,7 +297,13 @@ _responseData = rawData == null ? null : deserialize<GoalResponse, GoalResponse>
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -353,7 +377,13 @@ _responseData = rawData == null ? null : deserialize<List<GoalResponse>, GoalRes
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       contentType: 'application/json',

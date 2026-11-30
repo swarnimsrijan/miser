@@ -12,10 +12,12 @@ doc/BudgetControllerApi.md
 doc/BudgetRequest.md
 doc/BudgetResponse.md
 doc/BudgetStatus.md
+doc/Cashflow.md
 doc/Category.md
 doc/CategoryChange.md
 doc/CategoryControllerApi.md
 doc/CategoryLine.md
+doc/CategorySpend.md
 doc/ClientConfig.md
 doc/ClientConfigControllerApi.md
 doc/ContributionRequest.md
@@ -32,6 +34,9 @@ doc/GoalResponse.md
 doc/InsightControllerApi.md
 doc/MeControllerApi.md
 doc/MeResponse.md
+doc/MerchantSpend.md
+doc/MonthlyFlow.md
+doc/Networth.md
 doc/OneOff.md
 doc/PageTransactionResponse.md
 doc/PageableObject.md
@@ -47,6 +52,7 @@ doc/StatementControllerApi.md
 doc/StatementResponse.md
 doc/StoreLinks.md
 doc/SubCategory.md
+doc/Summary.md
 doc/Tip.md
 doc/TransactionControllerApi.md
 doc/TransactionResponse.md
@@ -84,9 +90,11 @@ lib/src/model/bank.dart
 lib/src/model/budget_request.dart
 lib/src/model/budget_response.dart
 lib/src/model/budget_status.dart
+lib/src/model/cashflow.dart
 lib/src/model/category.dart
 lib/src/model/category_change.dart
 lib/src/model/category_line.dart
+lib/src/model/category_spend.dart
 lib/src/model/client_config.dart
 lib/src/model/contribution_request.dart
 lib/src/model/create_account_request.dart
@@ -96,6 +104,9 @@ lib/src/model/credit_card_response.dart
 lib/src/model/goal_eta.dart
 lib/src/model/goal_response.dart
 lib/src/model/me_response.dart
+lib/src/model/merchant_spend.dart
+lib/src/model/monthly_flow.dart
+lib/src/model/networth.dart
 lib/src/model/one_off.dart
 lib/src/model/page_transaction_response.dart
 lib/src/model/pageable_object.dart
@@ -107,6 +118,7 @@ lib/src/model/sort_object.dart
 lib/src/model/statement_response.dart
 lib/src/model/store_links.dart
 lib/src/model/sub_category.dart
+lib/src/model/summary.dart
 lib/src/model/tip.dart
 lib/src/model/transaction_response.dart
 lib/src/model/update_goal_request.dart
@@ -123,9 +135,11 @@ test/budget_controller_api_test.dart
 test/budget_request_test.dart
 test/budget_response_test.dart
 test/budget_status_test.dart
+test/cashflow_test.dart
 test/category_change_test.dart
 test/category_controller_api_test.dart
 test/category_line_test.dart
+test/category_spend_test.dart
 test/category_test.dart
 test/client_config_controller_api_test.dart
 test/client_config_test.dart
@@ -143,6 +157,9 @@ test/goal_response_test.dart
 test/insight_controller_api_test.dart
 test/me_controller_api_test.dart
 test/me_response_test.dart
+test/merchant_spend_test.dart
+test/monthly_flow_test.dart
+test/networth_test.dart
 test/one_off_test.dart
 test/page_transaction_response_test.dart
 test/pageable_object_test.dart
@@ -158,6 +175,7 @@ test/statement_controller_api_test.dart
 test/statement_response_test.dart
 test/store_links_test.dart
 test/sub_category_test.dart
+test/summary_test.dart
 test/tip_test.dart
 test/transaction_controller_api_test.dart
 test/transaction_response_test.dart

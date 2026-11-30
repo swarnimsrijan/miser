@@ -9,6 +9,12 @@ import 'dart:convert';
 import 'package:miser_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
+import 'package:miser_api/src/model/cashflow.dart';
+import 'package:miser_api/src/model/category_spend.dart';
+import 'package:miser_api/src/model/merchant_spend.dart';
+import 'package:miser_api/src/model/monthly_flow.dart';
+import 'package:miser_api/src/model/networth.dart';
+import 'package:miser_api/src/model/summary.dart';
 
 class DashboardControllerApi {
 
@@ -29,9 +35,9 @@ class DashboardControllerApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [List<Map<String, Object?>>] as data
+  /// Returns a [Future] containing a [Response] with a [List<CategorySpend>] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<List<Map<String, Object?>>>> byCategory({ 
+  Future<Response<List<CategorySpend>>> byCategory({ 
     DateTime? from,
     DateTime? to,
     CancelToken? cancelToken,
@@ -48,7 +54,13 @@ class DashboardControllerApi {
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -68,11 +80,11 @@ class DashboardControllerApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    List<Map<String, Object?>>? _responseData;
+    List<CategorySpend>? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>, Map>(rawData, 'List<Map<String, Object?>>', growable: true);
+_responseData = rawData == null ? null : deserialize<List<CategorySpend>, CategorySpend>(rawData, 'List<CategorySpend>', growable: true);
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -84,7 +96,7 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
       );
     }
 
-    return Response<List<Map<String, Object?>>>(
+    return Response<List<CategorySpend>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -110,9 +122,9 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [List<Map<String, Object?>>] as data
+  /// Returns a [Future] containing a [Response] with a [List<MerchantSpend>] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<List<Map<String, Object?>>>> byMerchant({ 
+  Future<Response<List<MerchantSpend>>> byMerchant({ 
     DateTime? from,
     DateTime? to,
     int? limit = 10,
@@ -130,7 +142,13 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -151,11 +169,11 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
       onReceiveProgress: onReceiveProgress,
     );
 
-    List<Map<String, Object?>>? _responseData;
+    List<MerchantSpend>? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>, Map>(rawData, 'List<Map<String, Object?>>', growable: true);
+_responseData = rawData == null ? null : deserialize<List<MerchantSpend>, MerchantSpend>(rawData, 'List<MerchantSpend>', growable: true);
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -167,7 +185,7 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
       );
     }
 
-    return Response<List<Map<String, Object?>>>(
+    return Response<List<MerchantSpend>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -192,9 +210,9 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [Map<String, Object?>] as data
+  /// Returns a [Future] containing a [Response] with a [Cashflow] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<Map<String, Object?>>> cashflow({ 
+  Future<Response<Cashflow>> cashflow({ 
     DateTime? from,
     DateTime? to,
     CancelToken? cancelToken,
@@ -211,7 +229,13 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -231,11 +255,11 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
       onReceiveProgress: onReceiveProgress,
     );
 
-    Map<String, Object?>? _responseData;
+    Cashflow? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<Map<String, Object?>, Object>(rawData, 'Map<String, Object?>', growable: true);
+_responseData = rawData == null ? null : deserialize<Cashflow, Cashflow>(rawData, 'Cashflow', growable: true);
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -247,7 +271,7 @@ _responseData = rawData == null ? null : deserialize<Map<String, Object?>, Objec
       );
     }
 
-    return Response<Map<String, Object?>>(
+    return Response<Cashflow>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -272,9 +296,9 @@ _responseData = rawData == null ? null : deserialize<Map<String, Object?>, Objec
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [List<Map<String, Object?>>] as data
+  /// Returns a [Future] containing a [Response] with a [List<MonthlyFlow>] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<List<Map<String, Object?>>>> monthly({ 
+  Future<Response<List<MonthlyFlow>>> monthly({ 
     DateTime? from,
     DateTime? to,
     CancelToken? cancelToken,
@@ -291,7 +315,13 @@ _responseData = rawData == null ? null : deserialize<Map<String, Object?>, Objec
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -311,11 +341,11 @@ _responseData = rawData == null ? null : deserialize<Map<String, Object?>, Objec
       onReceiveProgress: onReceiveProgress,
     );
 
-    List<Map<String, Object?>>? _responseData;
+    List<MonthlyFlow>? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>, Map>(rawData, 'List<Map<String, Object?>>', growable: true);
+_responseData = rawData == null ? null : deserialize<List<MonthlyFlow>, MonthlyFlow>(rawData, 'List<MonthlyFlow>', growable: true);
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -327,7 +357,7 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
       );
     }
 
-    return Response<List<Map<String, Object?>>>(
+    return Response<List<MonthlyFlow>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -350,9 +380,9 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [Map<String, Object?>] as data
+  /// Returns a [Future] containing a [Response] with a [Networth] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<Map<String, Object?>>> networth({ 
+  Future<Response<Networth>> networth({ 
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -367,7 +397,13 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -381,11 +417,11 @@ _responseData = rawData == null ? null : deserialize<List<Map<String, Object?>>,
       onReceiveProgress: onReceiveProgress,
     );
 
-    Map<String, Object?>? _responseData;
+    Networth? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<Map<String, Object?>, Object>(rawData, 'Map<String, Object?>', growable: true);
+_responseData = rawData == null ? null : deserialize<Networth, Networth>(rawData, 'Networth', growable: true);
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -397,7 +433,7 @@ _responseData = rawData == null ? null : deserialize<Map<String, Object?>, Objec
       );
     }
 
-    return Response<Map<String, Object?>>(
+    return Response<Networth>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -422,9 +458,9 @@ _responseData = rawData == null ? null : deserialize<Map<String, Object?>, Objec
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [Map<String, Object?>] as data
+  /// Returns a [Future] containing a [Response] with a [Summary] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<Map<String, Object?>>> summary({ 
+  Future<Response<Summary>> summary({ 
     DateTime? from,
     DateTime? to,
     CancelToken? cancelToken,
@@ -441,7 +477,13 @@ _responseData = rawData == null ? null : deserialize<Map<String, Object?>, Objec
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -461,11 +503,11 @@ _responseData = rawData == null ? null : deserialize<Map<String, Object?>, Objec
       onReceiveProgress: onReceiveProgress,
     );
 
-    Map<String, Object?>? _responseData;
+    Summary? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<Map<String, Object?>, Object>(rawData, 'Map<String, Object?>', growable: true);
+_responseData = rawData == null ? null : deserialize<Summary, Summary>(rawData, 'Summary', growable: true);
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -477,7 +519,7 @@ _responseData = rawData == null ? null : deserialize<Map<String, Object?>, Objec
       );
     }
 
-    return Response<Map<String, Object?>>(
+    return Response<Summary>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
