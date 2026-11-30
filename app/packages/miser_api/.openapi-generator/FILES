@@ -4,6 +4,7 @@ README.md
 analysis_options.yaml
 build.yaml
 doc/AccountControllerApi.md
+doc/AccountDeletionControllerApi.md
 doc/AccountResponse.md
 doc/Bank.md
 doc/BankControllerApi.md
@@ -52,6 +53,7 @@ doc/WhatIfResponse.md
 lib/miser_api.dart
 lib/src/api.dart
 lib/src/api/account_controller_api.dart
+lib/src/api/account_deletion_controller_api.dart
 lib/src/api/bank_controller_api.dart
 lib/src/api/budget_controller_api.dart
 lib/src/api/category_controller_api.dart
@@ -105,6 +107,7 @@ lib/src/model/what_if_request.dart
 lib/src/model/what_if_response.dart
 pubspec.yaml
 test/account_controller_api_test.dart
+test/account_deletion_controller_api_test.dart
 test/account_response_test.dart
 test/bank_controller_api_test.dart
 test/bank_test.dart

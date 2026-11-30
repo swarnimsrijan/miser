@@ -10,6 +10,7 @@ export 'package:miser_api/src/auth/oauth.dart';
 
 
 export 'package:miser_api/src/api/account_controller_api.dart';
+export 'package:miser_api/src/api/account_deletion_controller_api.dart';
 export 'package:miser_api/src/api/bank_controller_api.dart';
 export 'package:miser_api/src/api/budget_controller_api.dart';
 export 'package:miser_api/src/api/category_controller_api.dart';
