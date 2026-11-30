@@ -36,7 +36,10 @@ data class CreateGoalRequest(
 data class UpdateGoalRequest(
     @field:Size(max = 255) val name: String? = null,
     @field:DecimalMin("0.01") val targetAmount: BigDecimal? = null,
+    /** New target date; omitted/null keeps the current one (use clearTargetDate to remove it). */
     val targetDate: LocalDate? = null,
+    /** true removes the target date (an omitted field can't be told apart from null). */
+    val clearTargetDate: Boolean = false,
     @field:Min(1) @field:Max(5) val priority: Int? = null,
     val status: GoalStatus? = null,
 )
@@ -147,6 +150,10 @@ class GoalService(
     fun update(id: Long, request: UpdateGoalRequest): GoalResponse {
         val userId = currentUser.getCurrentUserId()
         val current = rows(userId).find { it.id == id } ?: throw ResourceNotFoundException("Goal not found")
+        require(!(request.clearTargetDate && request.targetDate != null)) {
+            "Send either targetDate or clearTargetDate, not both"
+        }
+        val targetDate = if (request.clearTargetDate) null else request.targetDate ?: current.targetDate
         jdbc.sql(
             """
             update savings_goals set name = :name, target_amount = :target, target_date = :date,
@@ -155,7 +162,7 @@ class GoalService(
             """
         ).param("name", request.name?.trim() ?: current.name)
             .param("target", (request.targetAmount ?: current.target).money())
-            .param("date", request.targetDate ?: current.targetDate)
+            .param("date", targetDate)
             .param("priority", request.priority ?: current.priority)
             .param("status", (request.status ?: current.status).name)
             .param("id", id).param("u", userId).update()

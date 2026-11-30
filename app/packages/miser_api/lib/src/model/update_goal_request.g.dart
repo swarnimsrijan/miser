@@ -13,6 +13,8 @@ abstract class _$UpdateGoalRequestCWProxy {
 
   UpdateGoalRequest targetDate(DateTime? targetDate);
 
+  UpdateGoalRequest clearTargetDate(bool? clearTargetDate);
+
   UpdateGoalRequest priority(int? priority);
 
   UpdateGoalRequest status(UpdateGoalRequestStatusEnum? status);
@@ -28,6 +30,7 @@ abstract class _$UpdateGoalRequestCWProxy {
     String? name,
     num? targetAmount,
     DateTime? targetDate,
+    bool? clearTargetDate,
     int? priority,
     UpdateGoalRequestStatusEnum? status,
   });
@@ -52,6 +55,10 @@ class _$UpdateGoalRequestCWProxyImpl implements _$UpdateGoalRequestCWProxy {
       call(targetDate: targetDate);
 
   @override
+  UpdateGoalRequest clearTargetDate(bool? clearTargetDate) =>
+      call(clearTargetDate: clearTargetDate);
+
+  @override
   UpdateGoalRequest priority(int? priority) => call(priority: priority);
 
   @override
@@ -70,6 +77,7 @@ class _$UpdateGoalRequestCWProxyImpl implements _$UpdateGoalRequestCWProxy {
     Object? name = const $CopyWithPlaceholder(),
     Object? targetAmount = const $CopyWithPlaceholder(),
     Object? targetDate = const $CopyWithPlaceholder(),
+    Object? clearTargetDate = const $CopyWithPlaceholder(),
     Object? priority = const $CopyWithPlaceholder(),
     Object? status = const $CopyWithPlaceholder(),
   }) {
@@ -86,6 +94,10 @@ class _$UpdateGoalRequestCWProxyImpl implements _$UpdateGoalRequestCWProxy {
           ? _value.targetDate
           // ignore: cast_nullable_to_non_nullable
           : targetDate as DateTime?,
+      clearTargetDate: clearTargetDate == const $CopyWithPlaceholder()
+          ? _value.clearTargetDate
+          // ignore: cast_nullable_to_non_nullable
+          : clearTargetDate as bool?,
       priority: priority == const $CopyWithPlaceholder()
           ? _value.priority
           // ignore: cast_nullable_to_non_nullable
@@ -119,6 +131,7 @@ UpdateGoalRequest _$UpdateGoalRequestFromJson(Map<String, dynamic> json) =>
           'targetDate',
           (v) => v == null ? null : DateTime.parse(v as String),
         ),
+        clearTargetDate: $checkedConvert('clearTargetDate', (v) => v as bool?),
         priority: $checkedConvert('priority', (v) => (v as num?)?.toInt()),
         status: $checkedConvert(
           'status',
@@ -133,6 +146,7 @@ Map<String, dynamic> _$UpdateGoalRequestToJson(UpdateGoalRequest instance) =>
       'name': ?instance.name,
       'targetAmount': ?instance.targetAmount,
       'targetDate': ?instance.targetDate?.toIso8601String(),
+      'clearTargetDate': ?instance.clearTargetDate,
       'priority': ?instance.priority,
       'status': ?_$UpdateGoalRequestStatusEnumEnumMap[instance.status],
     };
