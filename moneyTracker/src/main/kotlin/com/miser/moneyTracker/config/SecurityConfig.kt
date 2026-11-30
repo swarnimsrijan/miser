@@ -48,7 +48,7 @@ class SecurityConfig(
             allowedOrigins = this@SecurityConfig.allowedOrigins.filter { it.isNotBlank() }
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
             allowedHeaders = listOf("Authorization", "Content-Type", "X-App-Version")
-            exposedHeaders = listOf("Content-Disposition")
+            exposedHeaders = listOf("Content-Disposition", "X-Request-Id")
             maxAge = 3600
         }
         return UrlBasedCorsConfigurationSource().apply { registerCorsConfiguration("/api/**", config) }
