@@ -55,7 +55,10 @@ ssh -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 -L 9093:127.0.0.1:9093 you@vm
 - Alerts (`observability/prometheus/rules.yml`): backend down, 5xx above 5%, slow API, statement parsing
   failing, high JVM heap, disk almost full, low memory. Add a receiver in
   `observability/alertmanager/alertmanager.yml` to get notified (email, Telegram, Slack...).
-- Retention: metrics 30 days, logs 30 days.
+- Retention: metrics 30 days, logs 30 days, traces 7 days.
+- Tracing (optional): set `TRACING_ENABLED=true` and start with
+  `docker compose --profile tracing --env-file .env.prod -f compose.prod.yaml up -d`. Grafana →
+  Explore → Tempo shows request traces; a log line's `trace.id` links to its trace and back.
 - Alloy reads the Docker socket to discover containers. It publishes no ports. Treat the socket mount
   as root-equivalent and keep the image pinned.
 
