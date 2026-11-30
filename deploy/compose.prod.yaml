@@ -124,9 +124,111 @@ services:
     volumes:
       - seaweedfs-data:/data
 
+  # ---------------------------------------------------------------- observability
+  # All private: UIs bind to the server's loopback (reach them through an SSH
+  # tunnel); Loki, node-exporter and Alloy publish nothing.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=30d
+    configs:
+      - source: prometheus-config
+        target: /etc/prometheus/prometheus.yml
+      - source: prometheus-rules
+        target: /etc/prometheus/rules.yml
+    volumes:
+      - prometheus-data:/prometheus
+    ports:
+      - '127.0.0.1:9090:9090'
+    depends_on: [backend, node-exporter]
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    configs:
+      - source: alertmanager-config
+        target: /etc/alertmanager/alertmanager.yml
+    volumes:
+      - alertmanager-data:/alertmanager
+    ports:
+      - '127.0.0.1:9093:9093'
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    restart: unless-stopped
+    command: ['--path.rootfs=/host']
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+
+  loki:
+    image: grafana/loki:3.5.0
+    restart: unless-stopped
+    command: ['-config.file=/etc/loki/loki.yml']
+    configs:
+      - source: loki-config
+        target: /etc/loki/loki.yml
+    volumes:
+      - loki-data:/loki
+
+  # Log shipper (Promtail's successor). Needs the Docker socket to discover
+  # containers; it publishes no ports.
+  alloy:
+    image: grafana/alloy:v1.10.0
+    restart: unless-stopped
+    command: ['run', '--server.http.listen-addr=127.0.0.1:12345', '--storage.path=/var/lib/alloy/data', '/etc/alloy/config.alloy']
+    configs:
+      - source: alloy-config
+        target: /etc/alloy/config.alloy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    depends_on: [loki]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_SERVER_ROOT_URL: http://localhost:3000
+    configs:
+      - source: grafana-datasources
+        target: /etc/grafana/provisioning/datasources/datasources.yml
+      - source: grafana-dashboard-provider
+        target: /etc/grafana/provisioning/dashboards/dashboards.yml
+      - source: grafana-dashboard-backend
+        target: /var/lib/grafana/dashboards/miser-backend.json
+    volumes:
+      - grafana-data:/var/lib/grafana
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on: [prometheus, loki]
+
 configs:
   caddyfile:
     file: ./Caddyfile
+  prometheus-config:
+    file: ./observability/prometheus/prometheus.yml
+  prometheus-rules:
+    file: ./observability/prometheus/rules.yml
+  alertmanager-config:
+    file: ./observability/alertmanager/alertmanager.yml
+  loki-config:
+    file: ./observability/loki/loki.yml
+  alloy-config:
+    file: ./observability/alloy/config.alloy
+  grafana-datasources:
+    file: ./observability/grafana/provisioning/datasources/datasources.yml
+  grafana-dashboard-provider:
+    file: ./observability/grafana/provisioning/dashboards/dashboards.yml
+  grafana-dashboard-backend:
+    file: ./observability/grafana/dashboards/miser-backend.json
   keycloak-db-init:
     content: |
       #!/bin/sh
@@ -137,6 +239,11 @@ configs:
       SQL
 
 volumes:
+  prometheus-data:
+  alertmanager-data:
+  loki-data:
+  alloy-data:
+  grafana-data:
   caddy-data:
   caddy-config:
   postgres-data:
