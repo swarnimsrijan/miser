@@ -7,7 +7,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /** Files under a local directory. Default; good for development and single-host installs. */
-@Component
+@Component(RAW_STORAGE)
 @ConditionalOnProperty(name = ["app.storage.type"], havingValue = "local", matchIfMissing = true)
 class LocalStatementStorage(@Value("\${app.upload-dir}") uploadDir: String) : StatementStorage {
 

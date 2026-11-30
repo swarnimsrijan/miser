@@ -19,7 +19,7 @@ import java.net.URI
  * Set an endpoint for MinIO; leave it blank for AWS. Without explicit keys the
  * AWS default credential chain (instance role, env) is used.
  */
-@Component
+@Component(RAW_STORAGE)
 @ConditionalOnProperty(name = ["app.storage.type"], havingValue = "s3")
 class S3StatementStorage(
     @Value("\${app.storage.s3.bucket}") private val bucket: String,
