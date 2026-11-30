@@ -9,6 +9,16 @@
 # WEB_IMAGE and run `pull` + `up -d --no-build` (see deploy/Jenkinsfile).
 name: miser
 
+# Shared GlitchTip settings (only used with the "crash-reporting" profile).
+x-glitchtip-env: &glitchtip-env
+  DATABASE_URL: postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:-}@postgres:5432/glitchtip
+  SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-}
+  REDIS_URL: redis://redis:6379/1
+  GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8000}
+  DEFAULT_FROM_EMAIL: ${GLITCHTIP_FROM_EMAIL:-glitchtip@localhost}
+  ENABLE_USER_REGISTRATION: 'false'
+  GLITCHTIP_MAX_EVENT_LIFE_DAYS: '30'
+
 services:
   caddy:
     image: ${WEB_IMAGE:-miser-web:local}
@@ -61,6 +71,8 @@ services:
       STATEMENT_ENCRYPTION_KEYS: ${STATEMENT_ENCRYPTION_KEYS:?set STATEMENT_ENCRYPTION_KEYS}
       STATEMENT_ENCRYPTION_ACTIVE_KEY: ${STATEMENT_ENCRYPTION_ACTIVE_KEY:-}
       STATEMENT_RETAIN_ORIGINALS: ${STATEMENT_RETAIN_ORIGINALS:-true}
+      SENTRY_DSN: ${SENTRY_DSN:-}             # e.g. http://<key>@glitchtip:8080/<project id>
+      SENTRY_ENVIRONMENT: production
       TRACING_ENABLED: ${TRACING_ENABLED:-false}
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.2}
       OTEL_TRACES_ENDPOINT: http://tempo:4318/v1/traces
@@ -94,11 +106,17 @@ services:
   postgres:
     image: postgres:17
     restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U miser -d miser']
+      interval: 5s
+      timeout: 3s
+      retries: 20
     environment:
       POSTGRES_DB: miser
       POSTGRES_USER: miser
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      GLITCHTIP_DB_PASSWORD: ${GLITCHTIP_DB_PASSWORD:-}
     configs:
       - source: keycloak-db-init
         target: /docker-entrypoint-initdb.d/10-keycloak.sh
@@ -203,6 +221,44 @@ services:
     volumes:
       - tempo-data:/var/tempo
 
+  # ------------------------------------------------------------ crash reporting
+  # Optional: `docker compose --profile crash-reporting ...`. GlitchTip is an
+  # open-source, Sentry-compatible error tracker. UI on the server's loopback
+  # only; the backend reports over the compose network. Mobile apps need the
+  # ingest path published, which is opt-in (see Caddyfile and README).
+  glitchtip-migrate:
+    image: glitchtip/glitchtip:v5.1
+    profiles: [crash-reporting]
+    command: ./bin/run-migrate.sh
+    restart: on-failure:5
+    environment: *glitchtip-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  glitchtip:
+    image: glitchtip/glitchtip:v5.1
+    restart: unless-stopped
+    profiles: [crash-reporting]
+    environment: *glitchtip-env
+    ports:
+      - '127.0.0.1:8000:8080'
+    depends_on:
+      glitchtip-migrate:
+        condition: service_completed_successfully
+
+  glitchtip-worker:
+    image: glitchtip/glitchtip:v5.1
+    restart: unless-stopped
+    profiles: [crash-reporting]
+    command: ./bin/run-celery-with-beat.sh
+    environment: *glitchtip-env
+    depends_on:
+      glitchtip-migrate:
+        condition: service_completed_successfully
+
   grafana:
     image: grafana/grafana:12.1.0
     restart: unless-stopped
@@ -255,6 +311,12 @@ configs:
       CREATE USER keycloak WITH PASSWORD :'pw';
       CREATE DATABASE keycloak OWNER keycloak;
       SQL
+      if [ -n "$$GLITCHTIP_DB_PASSWORD" ]; then
+        psql -v ON_ERROR_STOP=1 -v pw="$$GLITCHTIP_DB_PASSWORD" --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" <<'SQL'
+      CREATE USER glitchtip WITH PASSWORD :'pw';
+      CREATE DATABASE glitchtip OWNER glitchtip;
+      SQL
+      fi
 
 volumes:
   tempo-data:

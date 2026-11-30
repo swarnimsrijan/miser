@@ -8,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'app.dart';
 import 'core/auth/auth_providers.dart';
+import 'core/errors/error_reporting.dart';
 import 'core/version/version_providers.dart';
 
 Future<void> main() async {
@@ -31,5 +32,8 @@ Future<void> main() async {
   // Restore the session (or finish a web redirect) while the splash shows.
   unawaited(container.read(authServiceProvider).init());
 
-  runApp(UncontrolledProviderScope(container: container, child: const MiserApp()));
+  await runWithErrorReporting(
+    () => runApp(UncontrolledProviderScope(container: container, child: const MiserApp())),
+    release: version == null ? null : 'miser-app@$version',
+  );
 }
