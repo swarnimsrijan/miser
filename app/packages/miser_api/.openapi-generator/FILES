@@ -23,6 +23,7 @@ doc/CreateGoalRequest.md
 doc/CreditCardControllerApi.md
 doc/CreditCardResponse.md
 doc/DashboardControllerApi.md
+doc/DataExportControllerApi.md
 doc/GoalControllerApi.md
 doc/GoalEta.md
 doc/GoalResponse.md
@@ -59,6 +60,7 @@ lib/src/api/budget_controller_api.dart
 lib/src/api/category_controller_api.dart
 lib/src/api/credit_card_controller_api.dart
 lib/src/api/dashboard_controller_api.dart
+lib/src/api/data_export_controller_api.dart
 lib/src/api/goal_controller_api.dart
 lib/src/api/insight_controller_api.dart
 lib/src/api/me_controller_api.dart
@@ -126,6 +128,7 @@ test/create_goal_request_test.dart
 test/credit_card_controller_api_test.dart
 test/credit_card_response_test.dart
 test/dashboard_controller_api_test.dart
+test/data_export_controller_api_test.dart
 test/goal_controller_api_test.dart
 test/goal_eta_test.dart
 test/goal_response_test.dart
