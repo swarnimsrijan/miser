@@ -38,6 +38,7 @@ class DataExportService(
     private val storage: StatementStorage,
     private val currentUser: CurrentUserService,
     private val json: ObjectMapper,
+    private val metrics: com.miser.moneyTracker.metrics.MiserMetrics,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 

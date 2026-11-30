@@ -39,6 +39,7 @@ services:
     restart: unless-stopped
     environment:
       SERVER_ADDRESS: 0.0.0.0          # container-internal; no port is published
+      MANAGEMENT_ADDRESS: 0.0.0.0      # :8081 metrics/health for Prometheus on the compose network only
       SPRING_DOCKER_COMPOSE_ENABLED: 'false'
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/miser
       SPRING_DATASOURCE_USERNAME: miser

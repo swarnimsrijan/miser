@@ -21,7 +21,10 @@ import kotlin.math.abs
  * closest date wins.
  */
 @Service
-class ReconciliationService(private val jdbc: JdbcClient) {
+class ReconciliationService(
+    private val jdbc: JdbcClient,
+    private val metrics: com.miser.moneyTracker.metrics.MiserMetrics,
+) {
 
     private data class Leg(
         val id: Long, val date: LocalDate, val amount: BigDecimal, val debit: Boolean,
@@ -61,6 +64,7 @@ class ReconciliationService(private val jdbc: JdbcClient) {
             link(match.id, debit.id)
             pairs++
         }
+        metrics.reconciliationPairs(pairs)
         return pairs
     }
 

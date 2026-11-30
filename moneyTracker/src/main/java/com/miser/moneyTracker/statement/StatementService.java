@@ -29,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.miser.moneyTracker.metrics.MiserMetrics;
+import com.miser.moneyTracker.parser.pdf.IssuerDetector;
 import com.miser.moneyTracker.reconciliation.ReconciliationService;
 import com.miser.moneyTracker.storage.StatementStorage;
 import java.io.ByteArrayInputStream;
@@ -57,6 +59,7 @@ public class StatementService {
     private final CategorizationService categorizationService;
     private final StatementStorage statementStorage;
     private final ReconciliationService reconciliationService;
+    private final MiserMetrics metrics;
     private final CsvExtractor csvExtractor;
     private final XlsxExtractor xlsxExtractor;
     private final PdfExtractor pdfExtractor;
@@ -124,8 +127,12 @@ public class StatementService {
             // Link card payments / own-account transfers so totals are not double counted.
             reconciliationService.reconcile(user.getId());
             if (!retainOriginals) discardOriginal(statement);
+            metrics.statementParsed(kind(statement), statement.getStatementType().name(),
+                    extraction.issuer(), extraction.layout(), saved == null ? 0 : saved);
             return StatementResponse.from(statement, saved == null ? 0 : saved);
         } catch (RuntimeException e) {
+            metrics.statementFailed(kind(statement), statement.getStatementType().name(),
+                    IssuerDetector.fromHint(bankName(statement)), e);
             statement.setStatus(STATUS_FAILED);
             statementRepository.save(statement);
             // Only the exception message is logged; it never contains the password.
@@ -133,6 +140,16 @@ public class StatementService {
             if (e instanceof StatementParseException) throw e;
             throw new StatementParseException("Failed to process statement: " + e.getMessage(), e);
         }
+    }
+
+    private static String kind(Statement statement) {
+        return statement.getCreditCard() != null ? "credit_card" : "bank_account";
+    }
+
+    private static String bankName(Statement statement) {
+        return statement.getCreditCard() != null
+                ? statement.getCreditCard().getBank().getName()
+                : statement.getAccount().getBank().getName();
     }
 
     private static ExtractionContext extractionContext(Statement statement, String password) {

@@ -31,7 +31,9 @@ class SecurityConfig(
             .cors { }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
-                it.requestMatchers("/actuator/health", "/api/app/config", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                // /actuator/** is only served on the internal management port.
+                it.requestMatchers("/actuator/health/**", "/actuator/prometheus", "/livez", "/readyz",
+                    "/api/app/config", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                     .permitAll()
                     .anyRequest().authenticated()
             }

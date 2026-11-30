@@ -15,7 +15,10 @@
 		}
 		reverse_proxy backend:8080
 	}
+	# Public readiness probe for uptime monitors (actuator itself is on the
+	# backend's internal management port and never proxied).
 	handle /actuator/health {
+		rewrite * /readyz
 		reverse_proxy backend:8080
 	}
 	# API docs and everything else under /actuator stay internal.
