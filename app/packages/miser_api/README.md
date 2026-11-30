@@ -68,6 +68,7 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AccountControllerApi*](doc/AccountControllerApi.md) | [**create2**](doc/AccountControllerApi.md#create2) | **POST** /api/accounts | 
 [*AccountControllerApi*](doc/AccountControllerApi.md) | [**getAll1**](doc/AccountControllerApi.md#getall1) | **GET** /api/accounts | 
+[*AccountDeletionControllerApi*](doc/AccountDeletionControllerApi.md) | [**deleteMe**](doc/AccountDeletionControllerApi.md#deleteme) | **DELETE** /api/me | 
 [*BankControllerApi*](doc/BankControllerApi.md) | [**getAll4**](doc/BankControllerApi.md#getall4) | **GET** /api/banks | 
 [*BudgetControllerApi*](doc/BudgetControllerApi.md) | [**delete**](doc/BudgetControllerApi.md#delete) | **DELETE** /api/budgets/{categoryId} | 
 [*BudgetControllerApi*](doc/BudgetControllerApi.md) | [**list1**](doc/BudgetControllerApi.md#list1) | **GET** /api/budgets | 

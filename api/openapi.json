@@ -835,6 +835,17 @@
                         }
                     }
                 }
+            },
+            "delete": {
+                "tags": [
+                    "account-deletion-controller"
+                ],
+                "operationId": "deleteMe",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
             }
         },
         "/api/insights/tips": {

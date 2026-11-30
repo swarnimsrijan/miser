@@ -8,6 +8,7 @@ import 'package:miser_api/src/auth/basic_auth.dart';
 import 'package:miser_api/src/auth/bearer_auth.dart';
 import 'package:miser_api/src/auth/oauth.dart';
 import 'package:miser_api/src/api/account_controller_api.dart';
+import 'package:miser_api/src/api/account_deletion_controller_api.dart';
 import 'package:miser_api/src/api/bank_controller_api.dart';
 import 'package:miser_api/src/api/budget_controller_api.dart';
 import 'package:miser_api/src/api/category_controller_api.dart';
@@ -117,6 +118,12 @@ class MiserApi {
   /// by doing that all interceptors will not be executed
   AccountControllerApi getAccountControllerApi() {
     return AccountControllerApi(dio);
+  }
+
+  /// Get AccountDeletionControllerApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AccountDeletionControllerApi getAccountDeletionControllerApi() {
+    return AccountDeletionControllerApi(dio);
   }
 
   /// Get BankControllerApi instance, base route and serializer can be overridden by a given but be careful,
