@@ -23,17 +23,17 @@ class PageTransactionResponse {
   /// Returns a new [PageTransactionResponse] instance.
   PageTransactionResponse({
 
+     this.totalPages,
+
      this.totalElements,
 
-     this.totalPages,
+     this.pageable,
 
      this.first,
 
      this.last,
 
      this.numberOfElements,
-
-     this.pageable,
 
      this.size,
 
@@ -45,6 +45,18 @@ class PageTransactionResponse {
 
      this.empty,
   });
+
+  @JsonKey(
+    
+    name: r'totalPages',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? totalPages;
+
+
 
   @JsonKey(
     
@@ -60,13 +72,13 @@ class PageTransactionResponse {
 
   @JsonKey(
     
-    name: r'totalPages',
+    name: r'pageable',
     required: false,
     includeIfNull: false,
   )
 
 
-  final int? totalPages;
+  final PageableObject? pageable;
 
 
 
@@ -103,18 +115,6 @@ class PageTransactionResponse {
 
 
   final int? numberOfElements;
-
-
-
-  @JsonKey(
-    
-    name: r'pageable',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final PageableObject? pageable;
 
 
 
@@ -182,12 +182,12 @@ class PageTransactionResponse {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is PageTransactionResponse &&
-      other.totalElements == totalElements &&
       other.totalPages == totalPages &&
+      other.totalElements == totalElements &&
+      other.pageable == pageable &&
       other.first == first &&
       other.last == last &&
       other.numberOfElements == numberOfElements &&
-      other.pageable == pageable &&
       other.size == size &&
       other.content == content &&
       other.number == number &&
@@ -196,12 +196,12 @@ class PageTransactionResponse {
 
     @override
     int get hashCode =>
-        totalElements.hashCode +
         totalPages.hashCode +
+        totalElements.hashCode +
+        pageable.hashCode +
         first.hashCode +
         last.hashCode +
         numberOfElements.hashCode +
-        pageable.hashCode +
         size.hashCode +
         content.hashCode +
         number.hashCode +

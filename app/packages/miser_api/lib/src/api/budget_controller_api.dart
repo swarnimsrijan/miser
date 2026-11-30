@@ -49,7 +49,13 @@ class BudgetControllerApi {
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -94,7 +100,13 @@ class BudgetControllerApi {
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -166,7 +178,13 @@ _responseData = rawData == null ? null : deserialize<List<BudgetResponse>, Budge
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -245,7 +263,13 @@ _responseData = rawData == null ? null : deserialize<List<BudgetStatus>, BudgetS
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'keycloak',
+          },
+        ],
         ...?extra,
       },
       contentType: 'application/json',

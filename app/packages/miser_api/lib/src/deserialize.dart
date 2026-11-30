@@ -3,9 +3,11 @@ import 'package:miser_api/src/model/bank.dart';
 import 'package:miser_api/src/model/budget_request.dart';
 import 'package:miser_api/src/model/budget_response.dart';
 import 'package:miser_api/src/model/budget_status.dart';
+import 'package:miser_api/src/model/cashflow.dart';
 import 'package:miser_api/src/model/category.dart';
 import 'package:miser_api/src/model/category_change.dart';
 import 'package:miser_api/src/model/category_line.dart';
+import 'package:miser_api/src/model/category_spend.dart';
 import 'package:miser_api/src/model/client_config.dart';
 import 'package:miser_api/src/model/contribution_request.dart';
 import 'package:miser_api/src/model/create_account_request.dart';
@@ -15,6 +17,9 @@ import 'package:miser_api/src/model/credit_card_response.dart';
 import 'package:miser_api/src/model/goal_eta.dart';
 import 'package:miser_api/src/model/goal_response.dart';
 import 'package:miser_api/src/model/me_response.dart';
+import 'package:miser_api/src/model/merchant_spend.dart';
+import 'package:miser_api/src/model/monthly_flow.dart';
+import 'package:miser_api/src/model/networth.dart';
 import 'package:miser_api/src/model/one_off.dart';
 import 'package:miser_api/src/model/page_transaction_response.dart';
 import 'package:miser_api/src/model/pageable_object.dart';
@@ -26,6 +31,7 @@ import 'package:miser_api/src/model/sort_object.dart';
 import 'package:miser_api/src/model/statement_response.dart';
 import 'package:miser_api/src/model/store_links.dart';
 import 'package:miser_api/src/model/sub_category.dart';
+import 'package:miser_api/src/model/summary.dart';
 import 'package:miser_api/src/model/tip.dart';
 import 'package:miser_api/src/model/transaction_response.dart';
 import 'package:miser_api/src/model/update_goal_request.dart';
@@ -61,12 +67,16 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BudgetResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BudgetStatus':
           return BudgetStatus.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Cashflow':
+          return Cashflow.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Category':
           return Category.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CategoryChange':
           return CategoryChange.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CategoryLine':
           return CategoryLine.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CategorySpend':
+          return CategorySpend.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ClientConfig':
           return ClientConfig.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ContributionRequest':
@@ -85,6 +95,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return GoalResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MeResponse':
           return MeResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MerchantSpend':
+          return MerchantSpend.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MonthlyFlow':
+          return MonthlyFlow.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Networth':
+          return Networth.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OneOff':
           return OneOff.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PageTransactionResponse':
@@ -107,6 +123,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StoreLinks.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SubCategory':
           return SubCategory.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Summary':
+          return Summary.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Tip':
           return Tip.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TransactionResponse':
