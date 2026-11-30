@@ -848,6 +848,38 @@
                 }
             }
         },
+        "/api/me/export": {
+            "get": {
+                "tags": [
+                    "data-export-controller"
+                ],
+                "operationId": "download",
+                "parameters": [
+                    {
+                        "name": "includeFiles",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ZIP archive",
+                        "content": {
+                            "application/zip": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/insights/tips": {
             "get": {
                 "tags": [
@@ -1939,14 +1971,14 @@
                         "type": "integer",
                         "format": "int64"
                     },
-                    "pageable": {
-                        "$ref": "#/components/schemas/PageableObject"
-                    },
                     "first": {
                         "type": "boolean"
                     },
                     "last": {
                         "type": "boolean"
+                    },
+                    "pageable": {
+                        "$ref": "#/components/schemas/PageableObject"
                     },
                     "numberOfElements": {
                         "type": "integer",

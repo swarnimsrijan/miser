@@ -7,6 +7,7 @@ import '../../core/api/api_providers.dart';
 import '../../core/auth/auth_providers.dart';
 import '../../core/theme/theme_mode_provider.dart';
 import '../../core/widgets/common.dart';
+import 'data_export.dart';
 import 'delete_account.dart';
 
 final meProvider = FutureProvider.autoDispose<MeResponse>((ref) async {
@@ -57,6 +58,7 @@ class ProfileScreen extends ConsumerWidget {
             onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
           ),
         ),
+        const SectionCard(title: 'Your data', child: _ExportDataTile()),
         SectionCard(
           title: 'Connection',
           child: Column(
@@ -131,6 +133,60 @@ class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
           ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
           : const Icon(Icons.delete_forever),
       label: const Text('Delete account'),
+    );
+  }
+}
+
+
+class _ExportDataTile extends ConsumerStatefulWidget {
+  const _ExportDataTile();
+
+  @override
+  ConsumerState<_ExportDataTile> createState() => _ExportDataTileState();
+}
+
+class _ExportDataTileState extends ConsumerState<_ExportDataTile> {
+  bool _includeFiles = false;
+  bool _busy = false;
+
+  Future<void> _export() async {
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final name = await exportData(
+        api: ref.read(miserApiProvider).getDataExportControllerApi(),
+        includeFiles: _includeFiles,
+      );
+      messenger.showSnackBar(SnackBar(content: Text('Saved $name')));
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Download everything Miser stores about you as a ZIP (JSON files plus transactions.csv).'),
+        CheckboxListTile(
+          key: const Key('export-include-files'),
+          contentPadding: EdgeInsets.zero,
+          value: _includeFiles,
+          onChanged: _busy ? null : (v) => setState(() => _includeFiles = v ?? false),
+          title: const Text('Include original statement files'),
+        ),
+        FilledButton.tonalIcon(
+          key: const Key('export-data-button'),
+          onPressed: _busy ? null : _export,
+          icon: _busy
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.download),
+          label: const Text('Export my data'),
+        ),
+      ],
     );
   }
 }

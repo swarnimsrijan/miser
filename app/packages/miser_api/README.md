@@ -84,6 +84,7 @@ Class | Method | HTTP request | Description
 [*DashboardControllerApi*](doc/DashboardControllerApi.md) | [**monthly**](doc/DashboardControllerApi.md#monthly) | **GET** /api/dashboard/monthly | 
 [*DashboardControllerApi*](doc/DashboardControllerApi.md) | [**networth**](doc/DashboardControllerApi.md#networth) | **GET** /api/dashboard/networth | 
 [*DashboardControllerApi*](doc/DashboardControllerApi.md) | [**summary**](doc/DashboardControllerApi.md#summary) | **GET** /api/dashboard/summary | 
+[*DataExportControllerApi*](doc/DataExportControllerApi.md) | [**download**](doc/DataExportControllerApi.md#download) | **GET** /api/me/export | 
 [*GoalControllerApi*](doc/GoalControllerApi.md) | [**contribute**](doc/GoalControllerApi.md#contribute) | **POST** /api/goals/{id}/contributions | 
 [*GoalControllerApi*](doc/GoalControllerApi.md) | [**create**](doc/GoalControllerApi.md#create) | **POST** /api/goals | 
 [*GoalControllerApi*](doc/GoalControllerApi.md) | [**delete1**](doc/GoalControllerApi.md#delete1) | **DELETE** /api/goals/{id} | 
