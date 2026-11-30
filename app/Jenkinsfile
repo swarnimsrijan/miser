@@ -1,0 +1,39 @@
+// Flutter CI: analyze, test, build web + Android APK, archive artifacts.
+// Production endpoints are baked in only when APP_DOMAIN/AUTH_DOMAIN are set
+// (Jenkins global env); otherwise the build targets the local dev stack.
+// iOS builds need a macOS agent with Xcode, see ci/README.md.
+@Library('jenkins-shared-library') _
+
+pipeline {
+    agent {
+        docker {
+            image 'ghcr.io/cirruslabs/flutter:stable'
+            args '-u root'
+        }
+    }
+    options {
+        timestamps()
+        timeout(time: 40, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        disableConcurrentBuilds()
+    }
+    stages {
+        stage('Flutter') {
+            steps {
+                script {
+                    def defines = env.APP_DOMAIN && env.AUTH_DOMAIN ? [
+                        API_BASE_URL  : "https://${env.APP_DOMAIN}",
+                        OIDC_ISSUER   : "https://${env.AUTH_DOMAIN}/realms/miser",
+                        OIDC_CLIENT_ID: 'miser-app',
+                    ] : [:]
+                    // PRs: checks + web only; main also builds the Android APK.
+                    def builds = env.BRANCH_NAME == 'main' ? ['web', 'apk'] : ['web']
+                    flutter_ci(dir: 'app', builds: builds, dartDefines: defines)
+                }
+            }
+        }
+    }
+    post {
+        always { clean_ws() }
+    }
+}

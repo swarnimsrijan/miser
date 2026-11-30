@@ -1,0 +1,51 @@
+// Production deploy: manual, parameterized, and gated by an approval step.
+// Pulls the pushed images on the server and restarts the compose stack.
+// Requires Jenkins global env MISER_DEPLOY_HOST (user@host) and an SSH key
+// credential "miser-deploy-ssh" (optional known_hosts file credential
+// "miser-deploy-known-hosts" for strict host key checking).
+@Library('jenkins-shared-library') _
+
+pipeline {
+    agent any
+    options {
+        timestamps()
+        timeout(time: 30, unit: 'MINUTES')
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '50'))
+    }
+    parameters {
+        string(name: 'REF', defaultValue: 'main', description: 'Git branch, tag or commit to deploy')
+        string(name: 'BACKEND_TAG', defaultValue: 'latest', description: 'miser-backend image tag')
+        string(name: 'KEYCLOAK_TAG', defaultValue: 'latest', description: 'miser-keycloak image tag')
+        string(name: 'WEB_TAG', defaultValue: 'latest', description: 'miser-web image tag')
+    }
+    stages {
+        stage('Approve') {
+            steps {
+                input message: "Deploy ${params.REF} (backend ${params.BACKEND_TAG}, keycloak ${params.KEYCLOAK_TAG}, web ${params.WEB_TAG}) to production?",
+                      ok: 'Deploy'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                script {
+                    if (!env.MISER_DEPLOY_HOST) error('Set MISER_DEPLOY_HOST in Jenkins global environment variables')
+                    def ns = env.DOCKER_NAMESPACE ?: 'swarnimsrijan'
+                    compose_deploy(
+                        host: env.MISER_DEPLOY_HOST,
+                        sshCredentials: 'miser-deploy-ssh',
+                        knownHosts: env.MISER_DEPLOY_KNOWN_HOSTS ?: null,
+                        repoDir: '/opt/miser',
+                        ref: params.REF,
+                        workdir: 'deploy',
+                        composeArgs: '--env-file .env.prod -f compose.prod.yaml',
+                        env: [
+                            BACKEND_IMAGE : "${ns}/miser-backend:${params.BACKEND_TAG}",
+                            KEYCLOAK_IMAGE: "${ns}/miser-keycloak:${params.KEYCLOAK_TAG}",
+                            WEB_IMAGE     : "${ns}/miser-web:${params.WEB_TAG}",
+                        ])
+                }
+            }
+        }
+    }
+}

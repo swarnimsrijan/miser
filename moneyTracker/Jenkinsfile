@@ -1,0 +1,55 @@
+// Backend CI: test (Testcontainers), package, scan, build image, push on main.
+// Agent needs: JDK 21, Docker (for Testcontainers and image builds), Trivy.
+@Library('jenkins-shared-library') _
+
+pipeline {
+    agent any
+    options {
+        timestamps()
+        timeout(time: 45, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        disableConcurrentBuilds()
+    }
+    stages {
+        stage('Prepare') {
+            steps {
+                script {
+                    env.IMAGE = "${env.DOCKER_NAMESPACE ?: 'swarnimsrijan'}/miser-backend"
+                    env.TAG = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
+                }
+            }
+        }
+        stage('Test & package') {
+            steps {
+                gradle_build(dir: 'moneyTracker', tasks: 'test bootJar', archive: 'build/libs/*.jar')
+            }
+        }
+        stage('Source scan') {
+            steps {
+                trivy_scan_image(type: 'fs', target: 'moneyTracker', failOn: 'CRITICAL')
+            }
+        }
+        stage('Image') {
+            steps {
+                docker_build(imageName: env.IMAGE, imageTag: env.TAG, context: 'moneyTracker')
+            }
+        }
+        stage('Image scan') {
+            steps {
+                trivy_scan_image(image: "${env.IMAGE}:${env.TAG}", failOn: 'CRITICAL')
+            }
+        }
+        stage('Push') {
+            when { branch 'main' }
+            steps {
+                docker_push(imageName: env.IMAGE, imageTag: env.TAG, credentials: 'dockerhub-creds')
+            }
+        }
+    }
+    post {
+        always {
+            generate_reports(projectName: 'miser-backend', imageName: env.IMAGE ?: '', imageTag: env.TAG ?: '')
+            clean_ws()
+        }
+    }
+}

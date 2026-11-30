@@ -1,0 +1,66 @@
+// Builds and pushes the infra images used by deploy/compose.prod.yaml:
+// Keycloak (realm baked in) and the web image (Flutter web + Caddy).
+// Runs on main only; requires APP_DOMAIN and AUTH_DOMAIN in Jenkins global env.
+@Library('jenkins-shared-library') _
+
+pipeline {
+    agent any
+    options {
+        timestamps()
+        timeout(time: 60, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        disableConcurrentBuilds()
+    }
+    stages {
+        stage('Prepare') {
+            steps {
+                script {
+                    if (!env.APP_DOMAIN || !env.AUTH_DOMAIN) {
+                        error('Set APP_DOMAIN and AUTH_DOMAIN in Jenkins global environment variables')
+                    }
+                    def ns = env.DOCKER_NAMESPACE ?: 'swarnimsrijan'
+                    env.KEYCLOAK_IMAGE = "${ns}/miser-keycloak"
+                    env.WEB_IMAGE = "${ns}/miser-web"
+                    env.TAG = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
+                }
+            }
+        }
+        stage('Build') {
+            parallel {
+                stage('Keycloak') {
+                    steps {
+                        docker_build(imageName: env.KEYCLOAK_IMAGE, imageTag: env.TAG,
+                                     context: 'moneyTracker/infra/keycloak')
+                    }
+                }
+                stage('Web') {
+                    steps {
+                        docker_build(imageName: env.WEB_IMAGE, imageTag: env.TAG,
+                                     dockerfile: 'deploy/web.Dockerfile', context: 'app',
+                                     buildArgs: [APP_DOMAIN: env.APP_DOMAIN, AUTH_DOMAIN: env.AUTH_DOMAIN])
+                    }
+                }
+            }
+        }
+        stage('Scan') {
+            steps {
+                trivy_scan_image(image: "${env.KEYCLOAK_IMAGE}:${env.TAG}", failOn: 'CRITICAL')
+                trivy_scan_image(image: "${env.WEB_IMAGE}:${env.TAG}", failOn: 'CRITICAL')
+            }
+        }
+        stage('Push') {
+            when { branch 'main' }
+            steps {
+                docker_push(imageName: env.KEYCLOAK_IMAGE, imageTag: env.TAG, credentials: 'dockerhub-creds')
+                docker_push(imageName: env.WEB_IMAGE, imageTag: env.TAG, credentials: 'dockerhub-creds')
+            }
+        }
+    }
+    post {
+        always {
+            generate_reports(projectName: 'miser-images', imageName: "${env.KEYCLOAK_IMAGE}, ${env.WEB_IMAGE}",
+                             imageTag: env.TAG ?: '')
+            clean_ws()
+        }
+    }
+}
