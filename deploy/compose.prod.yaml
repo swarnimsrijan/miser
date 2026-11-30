@@ -5,10 +5,13 @@
 # for admin access over an SSH tunnel.
 #   cp .env.prod.example .env.prod && edit
 #   docker compose --env-file .env.prod -f compose.prod.yaml up -d --build
+# Or deploy images pushed by Jenkins: set BACKEND_IMAGE / KEYCLOAK_IMAGE /
+# WEB_IMAGE and run `pull` + `up -d --no-build` (see deploy/Jenkinsfile).
 name: miser
 
 services:
   caddy:
+    image: ${WEB_IMAGE:-miser-web:local}
     build:
       context: ../app
       dockerfile: ../deploy/web.Dockerfile
@@ -31,6 +34,7 @@ services:
     depends_on: [backend, keycloak]
 
   backend:
+    image: ${BACKEND_IMAGE:-miser-backend:local}
     build: ../moneyTracker
     restart: unless-stopped
     environment:
@@ -53,6 +57,7 @@ services:
     depends_on: [postgres, redis, keycloak]
 
   keycloak:
+    image: ${KEYCLOAK_IMAGE:-miser-keycloak:local}
     build: ../moneyTracker/infra/keycloak
     restart: unless-stopped
     command: ['start', '--import-realm']
