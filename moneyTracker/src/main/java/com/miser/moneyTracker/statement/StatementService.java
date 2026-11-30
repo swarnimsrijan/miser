@@ -62,6 +62,10 @@ public class StatementService {
     private final PdfExtractor pdfExtractor;
     private final TransactionTemplate transactionTemplate;
 
+    /** Keep uploaded originals after parsing (needed for re-parsing and export with files). */
+    @org.springframework.beans.factory.annotation.Value("${app.storage.retain-originals:true}")
+    private boolean retainOriginals = true;
+
     /**
      * Full pipeline: dedupe by checksum, store the file, extract raw
      * transactions with the format-specific extractor, auto-categorize and
@@ -119,6 +123,7 @@ public class StatementService {
                     status -> persistTransactions(statement, extraction.transactions()));
             // Link card payments / own-account transfers so totals are not double counted.
             reconciliationService.reconcile(user.getId());
+            if (!retainOriginals) discardOriginal(statement);
             return StatementResponse.from(statement, saved == null ? 0 : saved);
         } catch (RuntimeException e) {
             statement.setStatus(STATUS_FAILED);
@@ -223,10 +228,23 @@ public class StatementService {
             transactionRepository.deleteAll(transactions);
             statementRepository.delete(statement);
         });
+        if (statement.getFileUrl() == null) return;
         try {
             statementStorage.delete(statement.getFileUrl());
         } catch (RuntimeException e) {
             log.warn("Statement {} deleted but its file could not be removed: {}", statementId, e.getMessage());
+        }
+    }
+
+    /** Deletes the stored original once its transactions are safely persisted. */
+    private void discardOriginal(Statement statement) {
+        String key = statement.getFileUrl();
+        try {
+            statementStorage.delete(key);
+            statement.setFileUrl(null);
+            statementRepository.save(statement);
+        } catch (RuntimeException e) {
+            log.warn("Could not discard original of statement {}: {}", statement.getId(), e.getMessage());
         }
     }
 

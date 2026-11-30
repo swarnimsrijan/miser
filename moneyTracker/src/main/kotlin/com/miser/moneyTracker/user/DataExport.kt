@@ -89,7 +89,7 @@ class DataExportService(
             entry("transactions.json", json.writerWithDefaultPrettyPrinter().writeValueAsBytes(transactions))
             entry("transactions.csv", csv(transactions))
             if (includeFiles) {
-                jdbc.sql("select id, file_url from statements where user_id = :u order by id").param("u", userId)
+                jdbc.sql("select id, file_url from statements where user_id = :u and file_url is not null order by id").param("u", userId)
                     .query { rs, _ -> rs.getLong(1) to rs.getString(2) }.list()
                     .forEach { (id, key) ->
                         try {

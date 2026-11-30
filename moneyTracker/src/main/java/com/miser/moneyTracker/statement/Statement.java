@@ -32,7 +32,8 @@ public class Statement {
     @Column(name = "statement_type", nullable = false)
     private StatementType statementType;
 
-    @Column(name = "file_url", nullable = false)
+    /** Storage key of the uploaded file; null once the original is deleted after parsing. */
+    @Column(name = "file_url")
     private String fileUrl;
 
     private String checksum;

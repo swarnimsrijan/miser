@@ -37,6 +37,14 @@ Keycloak admin console: `ssh -L 8180:127.0.0.1:8180 you@vm`, then open http://lo
 - Database on RDS: point `SPRING_DATASOURCE_*` at RDS in a private subnet. Its security group should
   allow 5432 from the VM's security group only.
 
+## Statement encryption keys
+
+Statement files are encrypted with AES-256-GCM before they reach storage. `STATEMENT_ENCRYPTION_KEYS` is
+required (`k1:$(openssl rand -base64 32)`). **Back the key up separately from the data**: without it,
+stored statements can't be read. To rotate, add a new key (`k1:...,k2:...`) and set
+`STATEMENT_ENCRYPTION_ACTIVE_KEY=k2`. Keep `k1` for as long as old files exist.
+Set `STATEMENT_RETAIN_ORIGINALS=false` to delete uploads once their transactions are saved.
+
 ## Backups
 
 Back up `postgres-data` (e.g. a nightly `pg_dump` to S3) and `seaweedfs-data`, or use S3 versioning.
