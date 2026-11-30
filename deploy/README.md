@@ -37,6 +37,28 @@ Keycloak admin console: `ssh -L 8180:127.0.0.1:8180 you@vm`, then open http://lo
 - Database on RDS: point `SPRING_DATASOURCE_*` at RDS in a private subnet. Its security group should
   allow 5432 from the VM's security group only.
 
+## Observability (private)
+
+Prometheus, Alertmanager, Grafana, Loki, Grafana Alloy (log shipping; Promtail's successor) and
+node-exporter start with the stack. Nothing is public: the UIs bind to the server's loopback.
+
+```sh
+ssh -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 -L 9093:127.0.0.1:9093 you@vm
+```
+
+- Grafana: http://localhost:3000 (user `admin`, password `GRAFANA_ADMIN_PASSWORD`). The **Miser / Miser
+  backend** dashboard covers traffic, latency p50/p95/p99, 5xx ratio, uploads and parse failures by
+  issuer/layout, reconciliation, deletions and exports, JVM heap, host CPU and memory, and backend
+  warning/error logs.
+- Logs: Grafana → Explore → Loki, e.g. `{service="backend"} | json | log_level="ERROR"`, or search for
+  a user-reported `X-Request-Id`.
+- Alerts (`observability/prometheus/rules.yml`): backend down, 5xx above 5%, slow API, statement parsing
+  failing, high JVM heap, disk almost full, low memory. Add a receiver in
+  `observability/alertmanager/alertmanager.yml` to get notified (email, Telegram, Slack...).
+- Retention: metrics 30 days, logs 30 days.
+- Alloy reads the Docker socket to discover containers. It publishes no ports. Treat the socket mount
+  as root-equivalent and keep the image pinned.
+
 ## Statement encryption keys
 
 Statement files are encrypted with AES-256-GCM before they reach storage. `STATEMENT_ENCRYPTION_KEYS` is
