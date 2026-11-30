@@ -1307,6 +1307,26 @@
                 }
             }
         },
+        "/api/app/config": {
+            "get": {
+                "tags": [
+                    "client-config-controller"
+                ],
+                "operationId": "config",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ClientConfig"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/statements/{id}": {
             "delete": {
                 "tags": [
@@ -1963,13 +1983,13 @@
             "PageTransactionResponse": {
                 "type": "object",
                 "properties": {
-                    "totalPages": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
                     "totalElements": {
                         "type": "integer",
                         "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
                     },
                     "first": {
                         "type": "boolean"
@@ -1977,12 +1997,12 @@
                     "last": {
                         "type": "boolean"
                     },
-                    "pageable": {
-                        "$ref": "#/components/schemas/PageableObject"
-                    },
                     "numberOfElements": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "pageable": {
+                        "$ref": "#/components/schemas/PageableObject"
                     },
                     "size": {
                         "type": "integer",
@@ -2203,6 +2223,31 @@
                         "type": "string"
                     },
                     "country": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ClientConfig": {
+                "type": "object",
+                "properties": {
+                    "minSupportedVersion": {
+                        "type": "string"
+                    },
+                    "latestVersion": {
+                        "type": "string"
+                    },
+                    "storeUrls": {
+                        "$ref": "#/components/schemas/StoreLinks"
+                    }
+                }
+            },
+            "StoreLinks": {
+                "type": "object",
+                "properties": {
+                    "android": {
+                        "type": "string"
+                    },
+                    "ios": {
                         "type": "string"
                     }
                 }

@@ -16,6 +16,8 @@ doc/Category.md
 doc/CategoryChange.md
 doc/CategoryControllerApi.md
 doc/CategoryLine.md
+doc/ClientConfig.md
+doc/ClientConfigControllerApi.md
 doc/ContributionRequest.md
 doc/CreateAccountRequest.md
 doc/CreateCreditCardRequest.md
@@ -43,6 +45,7 @@ doc/Scenario.md
 doc/SortObject.md
 doc/StatementControllerApi.md
 doc/StatementResponse.md
+doc/StoreLinks.md
 doc/SubCategory.md
 doc/Tip.md
 doc/TransactionControllerApi.md
@@ -58,6 +61,7 @@ lib/src/api/account_deletion_controller_api.dart
 lib/src/api/bank_controller_api.dart
 lib/src/api/budget_controller_api.dart
 lib/src/api/category_controller_api.dart
+lib/src/api/client_config_controller_api.dart
 lib/src/api/credit_card_controller_api.dart
 lib/src/api/dashboard_controller_api.dart
 lib/src/api/data_export_controller_api.dart
@@ -83,6 +87,7 @@ lib/src/model/budget_status.dart
 lib/src/model/category.dart
 lib/src/model/category_change.dart
 lib/src/model/category_line.dart
+lib/src/model/client_config.dart
 lib/src/model/contribution_request.dart
 lib/src/model/create_account_request.dart
 lib/src/model/create_credit_card_request.dart
@@ -100,6 +105,7 @@ lib/src/model/recurring_payment.dart
 lib/src/model/scenario.dart
 lib/src/model/sort_object.dart
 lib/src/model/statement_response.dart
+lib/src/model/store_links.dart
 lib/src/model/sub_category.dart
 lib/src/model/tip.dart
 lib/src/model/transaction_response.dart
@@ -121,6 +127,8 @@ test/category_change_test.dart
 test/category_controller_api_test.dart
 test/category_line_test.dart
 test/category_test.dart
+test/client_config_controller_api_test.dart
+test/client_config_test.dart
 test/contribution_request_test.dart
 test/create_account_request_test.dart
 test/create_credit_card_request_test.dart
@@ -148,6 +156,7 @@ test/scenario_test.dart
 test/sort_object_test.dart
 test/statement_controller_api_test.dart
 test/statement_response_test.dart
+test/store_links_test.dart
 test/sub_category_test.dart
 test/tip_test.dart
 test/transaction_controller_api_test.dart

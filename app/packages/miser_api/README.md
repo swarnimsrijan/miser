@@ -76,6 +76,7 @@ Class | Method | HTTP request | Description
 [*BudgetControllerApi*](doc/BudgetControllerApi.md) | [**upsert**](doc/BudgetControllerApi.md#upsert) | **PUT** /api/budgets/{categoryId} | 
 [*CategoryControllerApi*](doc/CategoryControllerApi.md) | [**getAll3**](doc/CategoryControllerApi.md#getall3) | **GET** /api/categories | 
 [*CategoryControllerApi*](doc/CategoryControllerApi.md) | [**getSubCategories**](doc/CategoryControllerApi.md#getsubcategories) | **GET** /api/categories/{id}/subcategories | 
+[*ClientConfigControllerApi*](doc/ClientConfigControllerApi.md) | [**config**](doc/ClientConfigControllerApi.md#config) | **GET** /api/app/config | 
 [*CreditCardControllerApi*](doc/CreditCardControllerApi.md) | [**create1**](doc/CreditCardControllerApi.md#create1) | **POST** /api/credit-cards | 
 [*CreditCardControllerApi*](doc/CreditCardControllerApi.md) | [**getAll**](doc/CreditCardControllerApi.md#getall) | **GET** /api/credit-cards | 
 [*DashboardControllerApi*](doc/DashboardControllerApi.md) | [**byCategory**](doc/DashboardControllerApi.md#bycategory) | **GET** /api/dashboard/category | 
@@ -117,6 +118,7 @@ Class | Method | HTTP request | Description
  - [Category](doc/Category.md)
  - [CategoryChange](doc/CategoryChange.md)
  - [CategoryLine](doc/CategoryLine.md)
+ - [ClientConfig](doc/ClientConfig.md)
  - [ContributionRequest](doc/ContributionRequest.md)
  - [CreateAccountRequest](doc/CreateAccountRequest.md)
  - [CreateCreditCardRequest](doc/CreateCreditCardRequest.md)
@@ -134,6 +136,7 @@ Class | Method | HTTP request | Description
  - [Scenario](doc/Scenario.md)
  - [SortObject](doc/SortObject.md)
  - [StatementResponse](doc/StatementResponse.md)
+ - [StoreLinks](doc/StoreLinks.md)
  - [SubCategory](doc/SubCategory.md)
  - [Tip](doc/Tip.md)
  - [TransactionResponse](doc/TransactionResponse.md)

@@ -23,17 +23,17 @@ class PageTransactionResponse {
   /// Returns a new [PageTransactionResponse] instance.
   PageTransactionResponse({
 
-     this.totalPages,
-
      this.totalElements,
+
+     this.totalPages,
 
      this.first,
 
      this.last,
 
-     this.pageable,
-
      this.numberOfElements,
+
+     this.pageable,
 
      this.size,
 
@@ -48,18 +48,6 @@ class PageTransactionResponse {
 
   @JsonKey(
     
-    name: r'totalPages',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final int? totalPages;
-
-
-
-  @JsonKey(
-    
     name: r'totalElements',
     required: false,
     includeIfNull: false,
@@ -67,6 +55,18 @@ class PageTransactionResponse {
 
 
   final int? totalElements;
+
+
+
+  @JsonKey(
+    
+    name: r'totalPages',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? totalPages;
 
 
 
@@ -96,18 +96,6 @@ class PageTransactionResponse {
 
   @JsonKey(
     
-    name: r'pageable',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final PageableObject? pageable;
-
-
-
-  @JsonKey(
-    
     name: r'numberOfElements',
     required: false,
     includeIfNull: false,
@@ -115,6 +103,18 @@ class PageTransactionResponse {
 
 
   final int? numberOfElements;
+
+
+
+  @JsonKey(
+    
+    name: r'pageable',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final PageableObject? pageable;
 
 
 
@@ -182,12 +182,12 @@ class PageTransactionResponse {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is PageTransactionResponse &&
-      other.totalPages == totalPages &&
       other.totalElements == totalElements &&
+      other.totalPages == totalPages &&
       other.first == first &&
       other.last == last &&
-      other.pageable == pageable &&
       other.numberOfElements == numberOfElements &&
+      other.pageable == pageable &&
       other.size == size &&
       other.content == content &&
       other.number == number &&
@@ -196,12 +196,12 @@ class PageTransactionResponse {
 
     @override
     int get hashCode =>
-        totalPages.hashCode +
         totalElements.hashCode +
+        totalPages.hashCode +
         first.hashCode +
         last.hashCode +
-        pageable.hashCode +
         numberOfElements.hashCode +
+        pageable.hashCode +
         size.hashCode +
         content.hashCode +
         number.hashCode +
