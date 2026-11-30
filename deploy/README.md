@@ -62,6 +62,27 @@ ssh -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 -L 9093:127.0.0.1:9093 you@vm
 - Alloy reads the Docker socket to discover containers. It publishes no ports. Treat the socket mount
   as root-equivalent and keep the image pinned.
 
+## Crash reporting (optional, GlitchTip)
+
+1. Set `GLITCHTIP_SECRET_KEY` (`openssl rand -hex 32`) and `GLITCHTIP_DB_PASSWORD` in `.env.prod`. On an
+   existing database, create it once:
+   `docker compose ... exec postgres psql -U miser -c "CREATE USER glitchtip WITH PASSWORD '<pw>'" -c "CREATE DATABASE glitchtip OWNER glitchtip"`.
+2. `docker compose --profile crash-reporting --env-file .env.prod -f compose.prod.yaml up -d`
+3. **Right away**, create the admin user: `docker compose ... exec glitchtip ./manage.py createsuperuser`.
+   GlitchTip leaves sign-up open until the first user exists (that's how its first admin is created),
+   even with `ENABLE_USER_REGISTRATION=false`. The UI only listens on the server's loopback, so no one
+   else can reach it, but create the admin before step 5. Then open http://localhost:8000 through
+   `ssh -L 8000:127.0.0.1:8000 you@vm`.
+4. Create projects "miser-backend" and "miser-app". Put the backend DSN in `SENTRY_DSN`, replacing its
+   host with `glitchtip:8080`, and restart the backend.
+5. **Mobile apps** need to reach GlitchTip over the internet, which means publishing it. This is opt-in:
+   uncomment the `ERRORS_DOMAIN` block in `Caddyfile`, which publishes only the two event-ingest
+   endpoints and not the UI. Then build the app with `--dart-define=SENTRY_DSN=https://<key>@ERRORS_DOMAIN/<id>`.
+
+Both SDKs keep identifying data off (`send-default-pii=false`). They also strip auth headers, cookies,
+request bodies, query strings and user info before sending. The DSN in the app is a public ingest key
+by design.
+
 ## Statement encryption keys
 
 Statement files are encrypted with AES-256-GCM before they reach storage. `STATEMENT_ENCRYPTION_KEYS` is

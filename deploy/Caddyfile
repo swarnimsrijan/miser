@@ -57,3 +57,21 @@
 		reverse_proxy keycloak:8080
 	}
 }
+
+# Optional, for crash reports from the mobile apps (GlitchTip, compose profile
+# "crash-reporting"). Publishes ONLY the event-ingest endpoints, not the
+# GlitchTip UI or its API. Uncomment, set ERRORS_DOMAIN in .env.prod, point DNS
+# at the server, and restart Caddy.
+#
+# {$ERRORS_DOMAIN} {
+# 	@ingest path_regexp ^/api/[0-9]+/(envelope|store)/$
+# 	handle @ingest {
+# 		request_body {
+# 			max_size 1MB
+# 		}
+# 		reverse_proxy glitchtip:8080
+# 	}
+# 	handle {
+# 		respond 404
+# 	}
+# }
