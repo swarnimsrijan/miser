@@ -26,6 +26,8 @@ class UpdateGoalRequest {
 
      this.targetDate,
 
+     this.clearTargetDate,
+
      this.priority,
 
      this.status,
@@ -68,6 +70,18 @@ class UpdateGoalRequest {
 
 
 
+  @JsonKey(
+    
+    name: r'clearTargetDate',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? clearTargetDate;
+
+
+
           // minimum: 1
           // maximum: 5
   @JsonKey(
@@ -101,6 +115,7 @@ class UpdateGoalRequest {
       other.name == name &&
       other.targetAmount == targetAmount &&
       other.targetDate == targetDate &&
+      other.clearTargetDate == clearTargetDate &&
       other.priority == priority &&
       other.status == status;
 
@@ -109,6 +124,7 @@ class UpdateGoalRequest {
         name.hashCode +
         targetAmount.hashCode +
         targetDate.hashCode +
+        clearTargetDate.hashCode +
         priority.hashCode +
         status.hashCode;
 

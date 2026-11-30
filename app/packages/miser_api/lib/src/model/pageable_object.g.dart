@@ -7,13 +7,13 @@ part of 'pageable_object.dart';
 // **************************************************************************
 
 abstract class _$PageableObjectCWProxy {
-  PageableObject unpaged(bool? unpaged);
-
   PageableObject paged(bool? paged);
 
   PageableObject pageNumber(int? pageNumber);
 
   PageableObject pageSize(int? pageSize);
+
+  PageableObject unpaged(bool? unpaged);
 
   PageableObject offset(int? offset);
 
@@ -27,10 +27,10 @@ abstract class _$PageableObjectCWProxy {
   /// PageableObject(...).copyWith(id: 12, name: "My name")
   /// ```
   PageableObject call({
-    bool? unpaged,
     bool? paged,
     int? pageNumber,
     int? pageSize,
+    bool? unpaged,
     int? offset,
     SortObject? sort,
   });
@@ -44,9 +44,6 @@ class _$PageableObjectCWProxyImpl implements _$PageableObjectCWProxy {
   final PageableObject _value;
 
   @override
-  PageableObject unpaged(bool? unpaged) => call(unpaged: unpaged);
-
-  @override
   PageableObject paged(bool? paged) => call(paged: paged);
 
   @override
@@ -54,6 +51,9 @@ class _$PageableObjectCWProxyImpl implements _$PageableObjectCWProxy {
 
   @override
   PageableObject pageSize(int? pageSize) => call(pageSize: pageSize);
+
+  @override
+  PageableObject unpaged(bool? unpaged) => call(unpaged: unpaged);
 
   @override
   PageableObject offset(int? offset) => call(offset: offset);
@@ -70,18 +70,14 @@ class _$PageableObjectCWProxyImpl implements _$PageableObjectCWProxy {
   /// PageableObject(...).copyWith(id: 12, name: "My name")
   /// ```
   PageableObject call({
-    Object? unpaged = const $CopyWithPlaceholder(),
     Object? paged = const $CopyWithPlaceholder(),
     Object? pageNumber = const $CopyWithPlaceholder(),
     Object? pageSize = const $CopyWithPlaceholder(),
+    Object? unpaged = const $CopyWithPlaceholder(),
     Object? offset = const $CopyWithPlaceholder(),
     Object? sort = const $CopyWithPlaceholder(),
   }) {
     return PageableObject(
-      unpaged: unpaged == const $CopyWithPlaceholder()
-          ? _value.unpaged
-          // ignore: cast_nullable_to_non_nullable
-          : unpaged as bool?,
       paged: paged == const $CopyWithPlaceholder()
           ? _value.paged
           // ignore: cast_nullable_to_non_nullable
@@ -94,6 +90,10 @@ class _$PageableObjectCWProxyImpl implements _$PageableObjectCWProxy {
           ? _value.pageSize
           // ignore: cast_nullable_to_non_nullable
           : pageSize as int?,
+      unpaged: unpaged == const $CopyWithPlaceholder()
+          ? _value.unpaged
+          // ignore: cast_nullable_to_non_nullable
+          : unpaged as bool?,
       offset: offset == const $CopyWithPlaceholder()
           ? _value.offset
           // ignore: cast_nullable_to_non_nullable
@@ -120,10 +120,10 @@ extension $PageableObjectCopyWith on PageableObject {
 PageableObject _$PageableObjectFromJson(Map<String, dynamic> json) =>
     $checkedCreate('PageableObject', json, ($checkedConvert) {
       final val = PageableObject(
-        unpaged: $checkedConvert('unpaged', (v) => v as bool?),
         paged: $checkedConvert('paged', (v) => v as bool?),
         pageNumber: $checkedConvert('pageNumber', (v) => (v as num?)?.toInt()),
         pageSize: $checkedConvert('pageSize', (v) => (v as num?)?.toInt()),
+        unpaged: $checkedConvert('unpaged', (v) => v as bool?),
         offset: $checkedConvert('offset', (v) => (v as num?)?.toInt()),
         sort: $checkedConvert(
           'sort',
@@ -136,10 +136,10 @@ PageableObject _$PageableObjectFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$PageableObjectToJson(PageableObject instance) =>
     <String, dynamic>{
-      'unpaged': ?instance.unpaged,
       'paged': ?instance.paged,
       'pageNumber': ?instance.pageNumber,
       'pageSize': ?instance.pageSize,
+      'unpaged': ?instance.unpaged,
       'offset': ?instance.offset,
       'sort': ?instance.sort?.toJson(),
     };

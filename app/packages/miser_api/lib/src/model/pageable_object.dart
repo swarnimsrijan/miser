@@ -21,30 +21,18 @@ class PageableObject {
   /// Returns a new [PageableObject] instance.
   PageableObject({
 
-     this.unpaged,
-
      this.paged,
 
      this.pageNumber,
 
      this.pageSize,
 
+     this.unpaged,
+
      this.offset,
 
      this.sort,
   });
-
-  @JsonKey(
-    
-    name: r'unpaged',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final bool? unpaged;
-
-
 
   @JsonKey(
     
@@ -84,6 +72,18 @@ class PageableObject {
 
   @JsonKey(
     
+    name: r'unpaged',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? unpaged;
+
+
+
+  @JsonKey(
+    
     name: r'offset',
     required: false,
     includeIfNull: false,
@@ -110,19 +110,19 @@ class PageableObject {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is PageableObject &&
-      other.unpaged == unpaged &&
       other.paged == paged &&
       other.pageNumber == pageNumber &&
       other.pageSize == pageSize &&
+      other.unpaged == unpaged &&
       other.offset == offset &&
       other.sort == sort;
 
     @override
     int get hashCode =>
-        unpaged.hashCode +
         paged.hashCode +
         pageNumber.hashCode +
         pageSize.hashCode +
+        unpaged.hashCode +
         offset.hashCode +
         sort.hashCode;
 
