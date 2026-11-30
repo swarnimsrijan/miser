@@ -61,6 +61,9 @@ services:
       STATEMENT_ENCRYPTION_KEYS: ${STATEMENT_ENCRYPTION_KEYS:?set STATEMENT_ENCRYPTION_KEYS}
       STATEMENT_ENCRYPTION_ACTIVE_KEY: ${STATEMENT_ENCRYPTION_ACTIVE_KEY:-}
       STATEMENT_RETAIN_ORIGINALS: ${STATEMENT_RETAIN_ORIGINALS:-true}
+      TRACING_ENABLED: ${TRACING_ENABLED:-false}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.2}
+      OTEL_TRACES_ENDPOINT: http://tempo:4318/v1/traces
       APP_MIN_VERSION: ${APP_MIN_VERSION:-1.0.0}
       APP_LATEST_VERSION: ${APP_LATEST_VERSION:-}
       APP_ANDROID_STORE_URL: ${APP_ANDROID_STORE_URL:-}
@@ -187,6 +190,19 @@ services:
       - alloy-data:/var/lib/alloy/data
     depends_on: [loki]
 
+  # Optional distributed tracing: `docker compose --profile tracing ...` and
+  # TRACING_ENABLED=true in .env.prod. Receives OTLP on the compose network only.
+  tempo:
+    image: grafana/tempo:2.8.2
+    restart: unless-stopped
+    profiles: [tracing]
+    command: ['-config.file=/etc/tempo/tempo.yml']
+    configs:
+      - source: tempo-config
+        target: /etc/tempo/tempo.yml
+    volumes:
+      - tempo-data:/var/tempo
+
   grafana:
     image: grafana/grafana:12.1.0
     restart: unless-stopped
@@ -223,6 +239,8 @@ configs:
     file: ./observability/loki/loki.yml
   alloy-config:
     file: ./observability/alloy/config.alloy
+  tempo-config:
+    file: ./observability/tempo/tempo.yml
   grafana-datasources:
     file: ./observability/grafana/provisioning/datasources/datasources.yml
   grafana-dashboard-provider:
@@ -239,6 +257,7 @@ configs:
       SQL
 
 volumes:
+  tempo-data:
   prometheus-data:
   alertmanager-data:
   loki-data:

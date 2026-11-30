@@ -38,6 +38,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	runtimeOnly("io.micrometer:micrometer-registry-prometheus")
+	// Tracing (off unless TRACING_ENABLED=true): Micrometer Tracing -> OpenTelemetry -> OTLP
+	implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0")
 	implementation(platform("software.amazon.awssdk:bom:2.33.0"))
 	implementation("software.amazon.awssdk:s3")
