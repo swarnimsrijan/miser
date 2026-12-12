@@ -1,0 +1,7 @@
+# Optional remote state in the target account (create the bucket first):
+#   tofu init -backend-config=backend.hcl
+bucket       = "my-tofu-state-bucket"
+key          = "miser/dev/terraform.tfstate"
+region       = "ap-south-1"
+use_lockfile = true
+encrypt      = true
