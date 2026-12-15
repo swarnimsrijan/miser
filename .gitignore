@@ -9,3 +9,6 @@
 
 # Build output
 out/
+
+# Claude Code agent worktrees
+.claude/worktrees/
