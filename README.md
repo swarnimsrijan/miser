@@ -3,7 +3,7 @@
 Personal finance planner: upload bank and credit-card statements (PDF/CSV/XLSX,
 including password-protected PDFs), get everything categorized, then plan with
 budgets, savings goals, recurring-payment detection and what-if forecasts.
-One Flutter app runs on web, Android and iOS. Everything is open source and self-hostable;
+The web UI is a Vue app; the Android and iOS apps are Flutter. Everything is open source and self-hostable;
 AWS is optional (one VM, optionally S3 for files).
 
 ## Layout
@@ -11,7 +11,8 @@ AWS is optional (one VM, optionally S3 for files).
 | Path | What |
 |---|---|
 | `moneyTracker/` | Backend: Spring Boot 4, Java + Kotlin (new code in Kotlin), PostgreSQL, Flyway |
-| `app/` | Flutter client (web, Android, iOS), see `app/README.md` |
+| `web/` | Web UI: Vue 3 + Vuetify + TypeScript, see `web/README.md` |
+| `app/` | Mobile apps (Android, iOS): Flutter, see `app/README.md` |
 | `api/openapi.json` | API contract; the Dart client is generated from it |
 | `moneyTracker/compose.yaml` | Local stack: Postgres, Redis, Keycloak, SeaweedFS (all on 127.0.0.1) |
 | `deploy/` | Single-host production stack with Caddy (HTTPS), see `deploy/README.md` |
@@ -35,18 +36,22 @@ cp .env.example .env      # then replace every change-me with a random value
 ./gradlew bootRun         # starts the compose stack, then the API on http://127.0.0.1:8080
 ```
 
-In another terminal:
+In another terminal (Node 22.12+):
 
 ```sh
-cd app
-flutter run -d web-server --web-port 5000 --web-hostname localhost
+cd web
+npm install
+npm run dev        # http://localhost:5000
 ```
+
+Mobile: `cd app && flutter run -d ios` (or an Android device). See `app/README.md`.
 
 Open http://localhost:5000, click **Sign in**, and register on the Keycloak page.
 Admin console: http://localhost:8180 (user `admin`, password `KEYCLOAK_ADMIN_PASSWORD` from `.env`).
 API docs: http://127.0.0.1:8080/swagger-ui.html
 
-Tests: `cd moneyTracker && ./gradlew test` (uses Testcontainers; no `.env` needed).
+Tests: `cd moneyTracker && ./gradlew test` (uses Testcontainers; no `.env` needed),
+`cd web && npm test`, `cd app && flutter test`.
 
 ## API overview
 

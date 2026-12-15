@@ -1,0 +1,53 @@
+// Vue web CI: install, type-check, lint, test, build; archives dist/.
+// Production endpoints are baked in only when APP_DOMAIN/AUTH_DOMAIN are set
+// (Jenkins global env); otherwise the build targets the local dev stack.
+@Library('jenkins-shared-library') _
+
+pipeline {
+    agent {
+        docker {
+            image 'node:24-alpine'
+        }
+    }
+    options {
+        timestamps()
+        timeout(time: 20, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        disableConcurrentBuilds()
+    }
+    environment {
+        npm_config_cache = "${WORKSPACE}/.npm"
+    }
+    stages {
+        stage('Install') {
+            steps {
+                dir('web') { sh 'npm ci --no-audit --no-fund' }
+            }
+        }
+        stage('Check') {
+            steps {
+                dir('web') {
+                    sh 'npm run typecheck'
+                    sh 'npm run lint'
+                    sh 'npm test'
+                }
+            }
+        }
+        stage('Build') {
+            steps {
+                dir('web') {
+                    script {
+                        def buildEnv = env.APP_DOMAIN && env.AUTH_DOMAIN
+                            ? "VITE_API_BASE_URL=https://${env.APP_DOMAIN} VITE_OIDC_ISSUER=https://${env.AUTH_DOMAIN}/realms/miser "
+                            : ''
+                        sh "${buildEnv}npm run build"
+                    }
+                    archiveArtifacts artifacts: 'dist/**', fingerprint: true
+                }
+            }
+        }
+    }
+    post {
+        always { clean_ws() }
+    }
+}
