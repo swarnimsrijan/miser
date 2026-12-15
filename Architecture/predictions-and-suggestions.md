@@ -1,0 +1,66 @@
+# Predictions and suggestions: design
+
+Goal: tell each user, with evidence, **what they'll likely spend** and **which concrete changes would
+save the most**. Everything runs in the backend with open-source code and no paid service. An LLM
+(local first, see the AI chat plan) can later *explain* these results, but it never computes them.
+
+## Layers
+
+```
+transactions (parsed, categorized, transfers linked)
+        │
+        ▼
+1. Series:      SpendingSeriesService (ml/)              monthly income, spend, per-category; zero-filled
+        │                                                transfers excluded, refunds netted, partial-month flag
+        ▼
+2. Forecasting: Forecaster interface + models            moving average, seasonal naive, Holt-Winters ...
+                Backtester (rolling origin)              MAE / MAPE per series → pick best model per series
+                → /api/predictions/spending              point forecast and range per category, next N months
+        │
+        ▼
+3. Suggestions: SuggestionRule plugins                   e.g. category above own baseline, unused subscriptions,
+                SuggestionEngine (rank)                  dining → groceries shift, budget pace, goal gap
+                → /api/suggestions                       each: estimated ₹/month saving, confidence, evidence
+                feedback (accepted / dismissed / done)   stored → later ranking or learning
+        │
+        ▼
+4. Explanation (later): LLM / chat                      reads layers 1–3 through read-only tools
+```
+
+## Principles
+
+- **Numbers come from code, not models that make things up.** Every suggestion carries its evidence
+  (the series values, transactions or budget it's based on) and an estimated saving the user can check.
+- **Measure before trusting.** Forecast models compete in a rolling-origin backtest on the user's own
+  history, and the winner is chosen per series. With too little history (< 6 complete months),
+  fall back to the simplest model and widen the range.
+- **Partial months are not low months.** `SpendingHistory.lastMonthPartial` must be respected by
+  forecasting (exclude it from training) and by rules (pro-rate it).
+- **Explainable first, learned later.** Start with transparent statistics and rules. Collect
+  accept/dismiss feedback from the start, so a learned ranker (or per-user weights) can be added once
+  there's data.
+- **Synthetic data for development.** `SyntheticLedger` (test sources) generates realistic fake bank and
+  card statements with known ground truth. Use it for tests, demos and the dev cloud account; never
+  real statements.
+
+## Plan (one PR each)
+
+1. `feat(ml-foundation)`: series service and endpoint, synthetic ledger, the `syntheticStatements`
+   Gradle task, an end-to-end ground-truth test, and this doc.
+2. `feat(forecasting)`: `Forecaster` interface; moving average, seasonal naive and Holt-Winters
+   (additive) models; rolling-origin backtest with MAE/MAPE; per-series model selection; prediction
+   ranges from backtest residuals; `GET /api/predictions/spending?months=3`.
+3. `feat(suggestions)`: `SuggestionRule` interface, engine and ranking by expected saving × confidence;
+   first rules (overspend vs own baseline, recurring payments with no recent use, delivery vs grocery
+   shift, budget pace, goal gap); `GET /api/suggestions`; `POST /api/suggestions/{key}/feedback`
+   (migration `V7`).
+4. UI in the web and mobile apps, then the LLM explanation layer.
+
+## Generating synthetic statements
+
+```sh
+cd moneyTracker
+./gradlew syntheticStatements -Pmonths=18 -Pseed=42   # → build/synthetic/bank.csv, card.csv
+```
+
+Upload `bank.csv` to a bank account and `card.csv` to a credit card in the app.
