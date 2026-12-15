@@ -23,7 +23,7 @@ services:
   caddy:
     image: ${WEB_IMAGE:-miser-web:local}
     build:
-      context: ../app
+      context: ../web
       dockerfile: ../deploy/web.Dockerfile
       args:
         APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN}

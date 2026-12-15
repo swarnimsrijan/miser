@@ -1,5 +1,5 @@
 // Builds and pushes the infra images used by deploy/compose.prod.yaml:
-// Keycloak (realm baked in) and the web image (Flutter web + Caddy).
+// Keycloak (realm baked in) and the web image (Vue web + Caddy).
 // Runs on main only; requires APP_DOMAIN and AUTH_DOMAIN in Jenkins global env.
 @Library('jenkins-shared-library') _
 
@@ -36,7 +36,7 @@ pipeline {
                 stage('Web') {
                     steps {
                         docker_build(imageName: env.WEB_IMAGE, imageTag: env.TAG,
-                                     dockerfile: 'deploy/web.Dockerfile', context: 'app',
+                                     dockerfile: 'deploy/web.Dockerfile', context: 'web',
                                      buildArgs: [APP_DOMAIN: env.APP_DOMAIN, AUTH_DOMAIN: env.AUTH_DOMAIN])
                     }
                 }
