@@ -28,10 +28,13 @@ services:
       args:
         APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN}
         AUTH_DOMAIN: ${AUTH_DOMAIN:?set AUTH_DOMAIN}
+        WEB_SENTRY_DSN: ${WEB_SENTRY_DSN:-}       # GlitchTip DSN of the web project; empty = off
     restart: unless-stopped
     environment:
       APP_DOMAIN: ${APP_DOMAIN}
       AUTH_DOMAIN: ${AUTH_DOMAIN}
+      GLITCHTIP_WEB_PROJECT_ID: ${GLITCHTIP_WEB_PROJECT_ID:-0}
+      GLITCHTIP_WEB_PUBLIC_KEY: ${GLITCHTIP_WEB_PUBLIC_KEY:-none}
     ports:
       - '${PUBLIC_BIND:-127.0.0.1}:80:80'
       - '${PUBLIC_BIND:-127.0.0.1}:443:443'
