@@ -24,6 +24,25 @@
 	}
 	# Public readiness probe for uptime monitors (actuator itself is on the
 	# backend's internal management port and never proxied).
+	# Browser error reports (Sentry SDK "tunnel"), forwarded to GlitchTip on the
+	# private network: the web app never talks to GlitchTip directly, so the CSP
+	# stays connect-src 'self'. Only POSTs of up to 1 MB. Needs the
+	# crash-reporting profile and GLITCHTIP_WEB_PROJECT_ID / GLITCHTIP_WEB_PUBLIC_KEY.
+	@errors_tunnel {
+		path /errors-tunnel
+		method POST
+	}
+	handle @errors_tunnel {
+		request_body {
+			max_size 1MB
+		}
+		rewrite * /api/{$GLITCHTIP_WEB_PROJECT_ID:0}/envelope/?sentry_key={$GLITCHTIP_WEB_PUBLIC_KEY:none}
+		reverse_proxy glitchtip:8080
+	}
+	handle /errors-tunnel {
+		respond 405
+	}
+
 	handle /actuator/health {
 		rewrite * /readyz
 		reverse_proxy backend:8080

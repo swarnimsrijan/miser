@@ -79,7 +79,12 @@ ssh -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 -L 9093:127.0.0.1:9093 you@vm
    uncomment the `ERRORS_DOMAIN` block in `Caddyfile`, which publishes only the two event-ingest
    endpoints and not the UI. Then build the app with `--dart-define=SENTRY_DSN=https://<key>@ERRORS_DOMAIN/<id>`.
 
-Both SDKs keep identifying data off (`send-default-pii=false`). They also strip auth headers, cookies,
+**Web app:** create a GlitchTip project "miser-web" and set `WEB_SENTRY_DSN`, `GLITCHTIP_WEB_PROJECT_ID`
+and `GLITCHTIP_WEB_PUBLIC_KEY` (all from its DSN `https://<key>@<host>/<id>`) in `.env.prod`. Rebuild the
+web image. The browser sends reports to `/errors-tunnel` on the app domain, which Caddy forwards to
+GlitchTip internally, so nothing extra is published.
+
+All SDKs keep identifying data off (`send-default-pii=false`). They also strip auth headers, cookies,
 request bodies, query strings and user info before sending. The DSN in the app is a public ingest key
 by design.
 
