@@ -80,7 +80,7 @@ async function save() {
             <v-text-field v-model="dueDay" label="Due day" inputmode="numeric" :rules="[optionalDay]" data-test="card-due" />
           </div>
           <v-text-field v-model="currency" label="Currency" :rules="[required]" data-test="card-currency" />
-          <p v-if="error" class="text-error text-body-2 mb-0" role="alert">{{ error }}</p>
+          <p v-if="error" class="text-error text-body-medium mb-0" role="alert">{{ error }}</p>
         </v-card-text>
         <v-card-actions>
           <v-spacer />

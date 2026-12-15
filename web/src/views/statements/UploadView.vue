@@ -212,7 +212,7 @@ async function confirmDelete() {
       </v-alert>
       <v-alert v-if="result" type="success" variant="tonal" class="my-3" data-test="upload-result">
         <div class="font-weight-medium">Imported {{ result.transactionCount ?? 0 }} transactions{{ result.issuer ? ` from ${result.issuer}` : '' }}.</div>
-        <div class="text-body-2">
+        <div class="text-body-medium">
           Status: {{ result.status ?? '—' }} · Issuer: {{ result.issuer ?? 'Unknown' }} · Layout: {{ result.parserLayout ?? '—' }}
         </div>
       </v-alert>
@@ -233,7 +233,7 @@ async function confirmDelete() {
           <v-list v-else lines="three" class="pa-0" data-test="statement-list">
             <v-list-item v-for="s in data" :key="s.id" class="px-0" :title="`${s.issuer ?? 'Unknown issuer'} · ${statementTarget(s)}`" :subtitle="statementDetails(s)">
               <template #prepend>
-                <v-avatar color="primary" variant="tonal"><span class="text-caption font-weight-bold">{{ s.statementType ?? '?' }}</span></v-avatar>
+                <v-avatar color="primary" variant="tonal"><span class="text-body-small font-weight-bold">{{ s.statementType ?? '?' }}</span></v-avatar>
               </template>
               <template #append>
                 <v-chip v-if="s.status" size="small" class="mr-1" :color="failed(s) ? 'error' : undefined">{{ s.status }}</v-chip>

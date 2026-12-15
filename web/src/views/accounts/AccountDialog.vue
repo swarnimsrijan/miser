@@ -66,7 +66,7 @@ async function save() {
           <v-text-field v-model="masked" label="Last 4 digits (optional)" placeholder="XXXX1234" data-test="account-masked" />
           <v-select v-model="accountType" label="Type" :items="[...ACCOUNT_TYPES]" data-test="account-type" />
           <v-text-field v-model="currency" label="Currency" :rules="[required]" data-test="account-currency" />
-          <p v-if="error" class="text-error text-body-2 mb-0" role="alert">{{ error }}</p>
+          <p v-if="error" class="text-error text-body-medium mb-0" role="alert">{{ error }}</p>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
