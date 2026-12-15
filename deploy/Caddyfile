@@ -1,3 +1,17 @@
+{
+	# Prometheus metrics for every site (requests, status codes, latency, bytes),
+	# labelled per host. Served on :2020 below, never via the admin API.
+	metrics {
+		per_host
+	}
+}
+
+# Internal-only metrics endpoint for Prometheus on the compose network.
+# Port 2020 is not published in compose.prod.yaml.
+:2020 {
+	metrics /metrics
+}
+
 # Public entry point. Automatic HTTPS (Let's Encrypt) for both hosts.
 {$APP_DOMAIN} {
 	encode zstd gzip
