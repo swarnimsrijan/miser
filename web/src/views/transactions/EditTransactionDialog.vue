@@ -95,7 +95,7 @@ async function save() {
         {{ transaction.transactionType === 'CREDIT' ? 'in' : 'out' }}
       </v-card-subtitle>
       <v-card-text>
-        <p v-if="transaction.description && transaction.description !== transaction.merchant" class="text-body-2 text-medium-emphasis mb-4">
+        <p v-if="transaction.description && transaction.description !== transaction.merchant" class="text-body-medium text-medium-emphasis mb-4">
           {{ transaction.description }}
         </p>
         <v-select :model-value="categoryId" label="Category" :items="categoryItems" data-test="edit-category" @update:model-value="onCategory" />
@@ -115,7 +115,7 @@ async function save() {
           inset
           data-test="edit-transfer"
         />
-        <p v-if="error" class="text-error text-body-2 mt-2 mb-0" role="alert">{{ error }}</p>
+        <p v-if="error" class="text-error text-body-medium mt-2 mb-0" role="alert">{{ error }}</p>
       </v-card-text>
       <v-card-actions>
         <v-spacer />

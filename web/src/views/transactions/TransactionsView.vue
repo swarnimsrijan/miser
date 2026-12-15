@@ -160,7 +160,7 @@ function onUpdated(t: Transaction) {
     <AsyncView :data="page.data.value" :error="page.error.value" :loading="page.loading.value" @retry="page.run()">
       <template #default="{ data }">
         <v-progress-linear v-if="page.loading.value" indeterminate color="primary" />
-        <div class="px-4 pt-3 text-caption text-medium-emphasis" data-test="total">
+        <div class="px-4 pt-3 text-body-small text-medium-emphasis" data-test="total">
           {{ (data.totalElements ?? 0).toLocaleString('en-IN') }} transactions
         </div>
         <EmptyState
@@ -191,7 +191,7 @@ function onUpdated(t: Transaction) {
                 <v-chip v-if="t.transfer" size="x-small" label data-test="transfer-label">Transfer</v-chip>
               </v-list-item-subtitle>
               <template #append>
-                <span class="text-subtitle-2 font-weight-medium" :class="[amountClass(t), { 'text-decoration-line-through': t.transfer }]" data-test="amount">
+                <span class="text-title-small font-weight-medium" :class="[amountClass(t), { 'text-decoration-line-through': t.transfer }]" data-test="amount">
                   {{ amountText(t) }}
                 </span>
               </template>
