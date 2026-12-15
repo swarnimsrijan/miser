@@ -130,7 +130,7 @@ async function confirmDelete() {
 
   <div class="d-flex align-center justify-center ga-2 mb-4">
     <v-btn :icon="mdiChevronLeft" variant="text" aria-label="Previous month" data-test="prev-month" @click="month = shiftMonth(month, -1)" />
-    <span class="text-subtitle-1 font-weight-medium" data-test="month-label">{{ formatMonth(isoMonth(month)) }}</span>
+    <span class="text-title-medium font-weight-medium" data-test="month-label">{{ formatMonth(isoMonth(month)) }}</span>
     <v-btn :icon="mdiChevronRight" variant="text" aria-label="Next month" :disabled="isCurrent" data-test="next-month" @click="month = shiftMonth(month, 1)" />
   </div>
 
@@ -144,7 +144,7 @@ async function confirmDelete() {
       <v-col v-for="s in sorted" :key="s.categoryId" cols="12" md="6">
         <v-card data-test="budget-card">
           <v-card-item>
-            <v-card-title class="text-subtitle-1">{{ s.category ?? 'Category' }}</v-card-title>
+            <v-card-title class="text-title-medium">{{ s.category ?? 'Category' }}</v-card-title>
             <template #append>
               <v-chip size="small" variant="tonal" :color="budgetStatusColor(s.status)" data-test="budget-status">
                 {{ budgetStatusLabel(s.status) }}
@@ -179,7 +179,7 @@ async function confirmDelete() {
             </div>
             <div
               v-if="projectedLabel(s)"
-              class="text-body-2 mt-1"
+              class="text-body-medium mt-1"
               :class="onPaceToExceed(s) ? 'text-error' : 'text-medium-emphasis'"
               data-test="budget-projected"
             >

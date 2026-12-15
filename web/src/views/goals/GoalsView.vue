@@ -190,7 +190,7 @@ async function confirmDelete() {
         <v-col v-for="g in data" :key="g.id" cols="12" md="6">
           <v-card data-test="goal-card">
             <v-card-item>
-              <v-card-title class="text-subtitle-1">{{ g.name ?? 'Goal' }}</v-card-title>
+              <v-card-title class="text-title-medium">{{ g.name ?? 'Goal' }}</v-card-title>
               <template #append>
                 <v-chip size="small" variant="tonal" :color="goalState(g).color" data-test="goal-state">{{ goalState(g).label }}</v-chip>
                 <v-menu>
@@ -216,25 +216,25 @@ async function confirmDelete() {
                 {{ formatINR(g.savedAmount ?? 0, { whole: true }) }} of {{ formatINR(g.targetAmount ?? 0, { whole: true }) }} ·
                 {{ Math.round(g.percentComplete ?? 0) }}%
               </div>
-              <div class="d-flex flex-wrap ga-4 mt-2 text-body-2">
+              <div class="d-flex flex-wrap ga-4 mt-2 text-body-medium">
                 <div>
-                  <div class="text-caption text-medium-emphasis">Status</div>
+                  <div class="text-body-small text-medium-emphasis">Status</div>
                   <div data-test="goal-status">{{ statusLabel(g.status) }}</div>
                 </div>
                 <div v-if="g.targetDate">
-                  <div class="text-caption text-medium-emphasis">Target date</div>
+                  <div class="text-body-small text-medium-emphasis">Target date</div>
                   <div>{{ formatDate(g.targetDate) }}</div>
                 </div>
                 <div v-if="g.requiredMonthly != null && g.status !== 'ACHIEVED'">
-                  <div class="text-caption text-medium-emphasis">Needed / month</div>
+                  <div class="text-body-small text-medium-emphasis">Needed / month</div>
                   <div data-test="goal-required">{{ formatINR(g.requiredMonthly, { whole: true }) }}</div>
                 </div>
                 <div v-if="g.projectedCompletion && g.status !== 'ACHIEVED'">
-                  <div class="text-caption text-medium-emphasis">Projected</div>
+                  <div class="text-body-small text-medium-emphasis">Projected</div>
                   <div data-test="goal-projected">{{ formatMonth(g.projectedCompletion) }}</div>
                 </div>
                 <div>
-                  <div class="text-caption text-medium-emphasis">Priority</div>
+                  <div class="text-body-small text-medium-emphasis">Priority</div>
                   <div>{{ g.priority ?? '-' }}</div>
                 </div>
               </div>
