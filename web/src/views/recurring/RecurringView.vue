@@ -29,9 +29,9 @@ const total = computed(() => activeMonthlyTotal(list.value))
     <template v-else>
       <v-card class="mb-4">
         <v-card-text>
-          <div class="text-subtitle-2">Active commitments per month</div>
-          <div class="text-h5 font-weight-medium" data-test="active-total">{{ formatINR(total, { whole: true }) }}</div>
-          <div class="text-body-2 text-medium-emphasis" data-test="active-count">{{ activeCount }} active of {{ list.length }} detected</div>
+          <div class="text-title-small">Active commitments per month</div>
+          <div class="text-headline-small font-weight-medium" data-test="active-total">{{ formatINR(total, { whole: true }) }}</div>
+          <div class="text-body-medium text-medium-emphasis" data-test="active-count">{{ activeCount }} active of {{ list.length }} detected</div>
         </v-card-text>
       </v-card>
 
@@ -64,8 +64,8 @@ const total = computed(() => activeMonthlyTotal(list.value))
             </v-list-item-subtitle>
             <template #append>
               <div class="text-right">
-                <div class="text-subtitle-2" data-test="recurring-monthly">{{ formatINR(r.monthlyEquivalent, { whole: true }) }}</div>
-                <div class="text-caption text-medium-emphasis">/ month</div>
+                <div class="text-title-small" data-test="recurring-monthly">{{ formatINR(r.monthlyEquivalent, { whole: true }) }}</div>
+                <div class="text-body-small text-medium-emphasis">/ month</div>
               </div>
             </template>
           </v-list-item>

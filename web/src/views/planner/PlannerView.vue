@@ -119,15 +119,15 @@ function addOneOff() {
           <v-card-text>
             <v-row dense>
               <v-col v-for="m in metrics" :key="m.label" cols="6" sm="3">
-                <div class="text-caption text-medium-emphasis">{{ m.label }}</div>
-                <div class="text-subtitle-1 font-weight-medium">{{ formatINR(m.base, { whole: true }) }}</div>
-                <div v-if="scenario" class="text-subtitle-2 text-primary">→ {{ formatINR(m.scen, { whole: true }) }}</div>
+                <div class="text-body-small text-medium-emphasis">{{ m.label }}</div>
+                <div class="text-title-medium font-weight-medium">{{ formatINR(m.base, { whole: true }) }}</div>
+                <div v-if="scenario" class="text-title-small text-primary">→ {{ formatINR(m.scen, { whole: true }) }}</div>
               </v-col>
             </v-row>
             <v-sheet
               v-if="delta !== null"
               rounded
-              class="pa-3 mt-3 text-subtitle-1 font-weight-medium"
+              class="pa-3 mt-3 text-title-medium font-weight-medium"
               :color="delta >= 0 ? 'success' : 'error'"
               variant="tonal"
               data-test="savings-delta"
@@ -189,10 +189,10 @@ function addOneOff() {
               data-test="extra-income"
             />
 
-            <div class="text-subtitle-2 mt-4">Category spending</div>
+            <div class="text-title-small mt-4">Category spending</div>
             <div v-if="categories.length === 0" class="text-medium-emphasis py-2">No spending history yet.</div>
             <div v-for="c in categories" :key="c.categoryId ?? 'none'" data-test="category-row">
-              <div class="d-flex justify-space-between ga-2 text-body-2 mt-2">
+              <div class="d-flex justify-space-between ga-2 text-body-medium mt-2">
                 <span class="text-truncate">{{ c.category ?? 'Uncategorized' }}</span>
                 <span class="text-medium-emphasis">{{ categoryChangeLabel(c.baselineMonthly, categoryValue(c.categoryId)) }}</span>
               </div>
@@ -209,7 +209,7 @@ function addOneOff() {
             </div>
 
             <div class="d-flex align-center mt-4">
-              <span class="text-subtitle-2 flex-grow-1">One-off events</span>
+              <span class="text-title-small flex-grow-1">One-off events</span>
               <v-btn variant="text" :prepend-icon="mdiPlus" data-test="add-one-off" @click="openOneOff">Add</v-btn>
             </div>
             <v-list v-if="inputs.oneOffs.length" density="compact" class="pa-0">
