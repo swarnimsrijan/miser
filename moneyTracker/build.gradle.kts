@@ -83,3 +83,18 @@ tasks.withType<Test> {
 		environment("TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE", "/var/run/docker.sock")
 	}
 }
+
+// Fake bank + card statements for demos and dev accounts (never real data):
+//   ./gradlew syntheticStatements -Pmonths=18 -Pseed=42   -> build/synthetic/{bank,card}.csv
+tasks.register<JavaExec>("syntheticStatements") {
+	group = "miser"
+	description = "Generate synthetic bank and card CSV statements"
+	dependsOn("testClasses")
+	classpath = sourceSets["test"].runtimeClasspath
+	mainClass.set("com.miser.moneyTracker.synthetic.SyntheticLedger")
+	args(
+		(project.findProperty("months") ?: "18").toString(),
+		(project.findProperty("seed") ?: "42").toString(),
+		layout.buildDirectory.dir("synthetic").get().asFile.absolutePath,
+	)
+}
