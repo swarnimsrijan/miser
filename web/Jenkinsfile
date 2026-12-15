@@ -1,4 +1,5 @@
-// Vue web CI: install, type-check, lint, test, build; archives dist/.
+// Vue web CI on the shared library's node_ci step: install, production
+// dependency audit, type-check, lint, test, build; archives dist/.
 // Production endpoints are baked in only when APP_DOMAIN/AUTH_DOMAIN are set
 // (Jenkins global env); otherwise the build targets the local dev stack.
 @Library('jenkins-shared-library') _
@@ -19,31 +20,23 @@ pipeline {
         npm_config_cache = "${WORKSPACE}/.npm"
     }
     stages {
-        stage('Install') {
+        stage('Web') {
             steps {
-                dir('web') { sh 'npm ci --no-audit --no-fund' }
-            }
-        }
-        stage('Check') {
-            steps {
-                dir('web') {
-                    sh 'npm run typecheck'
-                    sh 'npm run lint'
-                    sh 'npm test'
-                }
-            }
-        }
-        stage('Build') {
-            steps {
-                dir('web') {
-                    script {
-                        def buildEnv = env.APP_DOMAIN && env.AUTH_DOMAIN
-                            ? "VITE_API_BASE_URL=https://${env.APP_DOMAIN} VITE_OIDC_ISSUER=https://${env.AUTH_DOMAIN}/realms/miser "
-                            : ''
-                        sh "${buildEnv}npm run build"
+                script {
+                    def buildEnv = env.APP_DOMAIN && env.AUTH_DOMAIN ? [
+                        "VITE_API_BASE_URL=https://${env.APP_DOMAIN}",
+                        "VITE_OIDC_ISSUER=https://${env.AUTH_DOMAIN}/realms/miser",
+                    ] : []
+                    withEnv(buildEnv) {
+                        node_ci(dir: 'web', scripts: ['typecheck', 'lint', 'test', 'build'], archive: 'dist/**')
                     }
-                    archiveArtifacts artifacts: 'dist/**', fingerprint: true
                 }
+            }
+        }
+        stage('Audit') {
+            steps {
+                // Fail on high/critical advisories in production dependencies.
+                dir('web') { sh 'npm audit --omit=dev --audit-level=high' }
             }
         }
     }

@@ -8,7 +8,7 @@ Four pipelines, all built on the shared library
 | Job (Multibranch Pipeline) | Script path | Runs on | Does |
 |---|---|---|---|
 | `miser-backend` | `moneyTracker/Jenkinsfile` | every branch / PR | Gradle tests (Testcontainers) + bootJar, Trivy fs + image scan, image build; pushes `miser-backend:<sha>` on `main` |
-| `miser-web` | `web/Jenkinsfile` | every branch / PR | Vue web: `npm ci`, type-check, lint, Vitest, production build; `dist/` archived |
+| `miser-web` | `web/Jenkinsfile` | every branch / PR | Vue web via the library's `node_ci`: `npm ci`, type-check, lint, Vitest, production build (`dist/` archived), then `npm audit --omit=dev --audit-level=high` |
 | `miser-app` | `app/Jenkinsfile` | every branch / PR | Flutter mobile: `flutter analyze`, `flutter test`; on `main` the Android APK; artifacts archived |
 | `miser-images` | `deploy/Jenkinsfile.images` | `main` | Builds, scans, pushes `miser-keycloak` and `miser-web` (Vue web + Caddy) |
 | `miser-deploy` | `deploy/Jenkinsfile` | manual | Approval step, then SSH to the server: check out the ref, `compose pull`, `up -d --no-build` |
