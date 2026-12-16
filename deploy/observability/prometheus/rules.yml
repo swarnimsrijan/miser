@@ -39,6 +39,22 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: Backend heap above 90% for 15 minutes
+  - name: edge
+    rules:
+      - alert: EdgeServerErrors
+        expr: |
+          sum(rate(caddy_http_request_duration_seconds_count{job="caddy", code=~"5.."}[10m]))
+            / clamp_min(sum(rate(caddy_http_request_duration_seconds_count{job="caddy"}[10m])), 1e-9) > 0.05
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: More than 5% of requests at the edge (Caddy) return 5xx
+      - alert: CaddyDown
+        expr: up{job="caddy"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: Caddy (the public entry point) is not responding to Prometheus scrapes
   - name: host
     rules:
       - alert: DiskAlmostFull

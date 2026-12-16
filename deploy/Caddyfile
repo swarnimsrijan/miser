@@ -1,3 +1,17 @@
+{
+	# Prometheus metrics for every site (requests, status codes, latency, bytes),
+	# labelled per host. Served on :2020 below, never via the admin API.
+	metrics {
+		per_host
+	}
+}
+
+# Internal-only metrics endpoint for Prometheus on the compose network.
+# Port 2020 is not published in compose.prod.yaml.
+:2020 {
+	metrics /metrics
+}
+
 # Public entry point. Automatic HTTPS (Let's Encrypt) for both hosts.
 {$APP_DOMAIN} {
 	encode zstd gzip
@@ -6,6 +20,10 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Scripts only from this origin; API calls to this origin and Keycloak.
+		# Vuetify injects its theme as a <style> tag, hence 'unsafe-inline' for styles only.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://{$AUTH_DOMAIN}; frame-src https://{$AUTH_DOMAIN}; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://{$AUTH_DOMAIN}; object-src 'none'"
 		-Server
 	}
 	# API (every /api route requires a Keycloak token; enforced by the backend)
@@ -20,6 +38,25 @@
 	}
 	# Public readiness probe for uptime monitors (actuator itself is on the
 	# backend's internal management port and never proxied).
+	# Browser error reports (Sentry SDK "tunnel"), forwarded to GlitchTip on the
+	# private network: the web app never talks to GlitchTip directly, so the CSP
+	# stays connect-src 'self'. Only POSTs of up to 1 MB. Needs the
+	# crash-reporting profile and GLITCHTIP_WEB_PROJECT_ID / GLITCHTIP_WEB_PUBLIC_KEY.
+	@errors_tunnel {
+		path /errors-tunnel
+		method POST
+	}
+	handle @errors_tunnel {
+		request_body {
+			max_size 1MB
+		}
+		rewrite * /api/{$GLITCHTIP_WEB_PROJECT_ID:0}/envelope/?sentry_key={$GLITCHTIP_WEB_PUBLIC_KEY:none}
+		reverse_proxy glitchtip:8080
+	}
+	handle /errors-tunnel {
+		respond 405
+	}
+
 	handle /actuator/health {
 		rewrite * /readyz
 		reverse_proxy backend:8080
@@ -34,7 +71,12 @@
 	handle /actuator/* {
 		respond 404
 	}
-	# Flutter web app (single-page app routing)
+	# Vue web app (single-page app routing). Hashed assets are cached forever,
+	# index.html never, so a deploy takes effect on the next load.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	@spa not path /assets/*
+	header @spa Cache-Control "no-cache"
 	handle {
 		root * /srv
 		try_files {path} /index.html
