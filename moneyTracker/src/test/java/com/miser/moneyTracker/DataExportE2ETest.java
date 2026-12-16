@@ -49,7 +49,7 @@ class DataExportE2ETest {
         Map<String, byte[]> zip = download(token, "/api/me/export");
         assertTrue(zip.keySet().containsAll(java.util.List.of("README.txt", "profile.json", "accounts.json",
                 "credit_cards.json", "statements.json", "transactions.json", "transactions.csv", "budgets.json",
-                "goals.json", "goal_contributions.json")), zip.keySet().toString());
+                "goals.json", "goal_contributions.json", "suggestion_feedback.json")), zip.keySet().toString());
         assertTrue(zip.keySet().stream().noneMatch(k -> k.startsWith("statement-files/")));
 
         JsonNode profile = objectMapper.readTree(zip.get("profile.json"));

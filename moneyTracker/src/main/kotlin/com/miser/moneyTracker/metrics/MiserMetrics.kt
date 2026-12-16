@@ -54,6 +54,18 @@ class MiserMetrics(private val registry: MeterRegistry) {
     fun forecastModelSelected(model: String) =
         counter("miser.forecast.model.selected", "model", tag(model)).increment()
 
+    /** A suggestion shown to a user, with its estimated monthly saving in rupees. */
+    fun suggestionGenerated(rule: String, saving: Double) {
+        counter("miser.suggestions.generated", "rule", tag(rule)).increment()
+        registry.summary("miser.suggestions.estimated.saving.rupees", "rule", tag(rule)).record(saving)
+    }
+
+    /** [action] is accepted, dismissed or done. */
+    fun suggestionFeedback(rule: String, action: String) =
+        counter("miser.suggestions.feedback", "rule", tag(rule), "action", action).increment()
+
+    fun suggestionRuleFailed(rule: String) = counter("miser.suggestions.rule.failures", "rule", tag(rule)).increment()
+
     private fun counter(name: String, vararg tags: String): Counter = registry.counter(name, *tags)
 
     private fun tag(value: String?): String =

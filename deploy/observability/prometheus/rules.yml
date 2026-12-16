@@ -48,6 +48,20 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: More than 5% of forecast model runs failed in the last hour (see backend errors in GlitchTip)
+      - alert: SuggestionRuleFailing
+        expr: sum by (rule) (increase(miser_suggestions_rule_failures_total[1h])) >= 3
+        labels: { severity: warning }
+        annotations:
+          summary: Suggestion rule {{ $labels.rule }} failed 3+ times in the last hour (see backend errors in GlitchTip)
+      - alert: SuggestionRuleRarelyAccepted
+        expr: |
+          sum by (rule) (increase(miser_suggestions_feedback_total[30d])) >= 20
+            and
+          sum by (rule) (increase(miser_suggestions_feedback_total{action=~"accepted|done"}[30d]))
+            / clamp_min(sum by (rule) (increase(miser_suggestions_feedback_total[30d])), 1) < 0.05
+        labels: { severity: info }
+        annotations:
+          summary: Under 5% of feedback on rule {{ $labels.rule }} accepted it over 30 days; review or drop the rule
   - name: edge
     rules:
       - alert: EdgeServerErrors

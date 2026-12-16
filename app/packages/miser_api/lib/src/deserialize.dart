@@ -14,6 +14,9 @@ import 'package:miser_api/src/model/create_account_request.dart';
 import 'package:miser_api/src/model/create_credit_card_request.dart';
 import 'package:miser_api/src/model/create_goal_request.dart';
 import 'package:miser_api/src/model/credit_card_response.dart';
+import 'package:miser_api/src/model/evidence.dart';
+import 'package:miser_api/src/model/feedback_request.dart';
+import 'package:miser_api/src/model/feedback_response.dart';
 import 'package:miser_api/src/model/forecast_accuracy.dart';
 import 'package:miser_api/src/model/forecast_point.dart';
 import 'package:miser_api/src/model/goal_eta.dart';
@@ -37,6 +40,7 @@ import 'package:miser_api/src/model/spending_history.dart';
 import 'package:miser_api/src/model/statement_response.dart';
 import 'package:miser_api/src/model/store_links.dart';
 import 'package:miser_api/src/model/sub_category.dart';
+import 'package:miser_api/src/model/suggestion.dart';
 import 'package:miser_api/src/model/summary.dart';
 import 'package:miser_api/src/model/tip.dart';
 import 'package:miser_api/src/model/transaction_response.dart';
@@ -95,6 +99,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CreateGoalRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreditCardResponse':
           return CreditCardResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Evidence':
+          return Evidence.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'FeedbackRequest':
+          return FeedbackRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'FeedbackResponse':
+          return FeedbackResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ForecastAccuracy':
           return ForecastAccuracy.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ForecastPoint':
@@ -141,6 +151,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StoreLinks.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SubCategory':
           return SubCategory.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Suggestion':
+          return Suggestion.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Summary':
           return Summary.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Tip':

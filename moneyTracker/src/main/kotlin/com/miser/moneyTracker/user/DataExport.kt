@@ -69,6 +69,9 @@ class DataExportService(
                 """select gc.goal_id, gc.amount, gc.note, gc.created_at
                    from goal_contributions gc join savings_goals g on g.id = gc.goal_id
                    where g.user_id = :u order by gc.id""", userId),
+            "suggestion_feedback.json" to rows(
+                """select suggestion_key, rule, action, updated_at
+                   from suggestion_feedback where user_id = :u order by updated_at""", userId),
         )
         val transactions = rows(
             """select t.id, t.transaction_date, t.description, m.name as merchant, c.name as category,
@@ -137,6 +140,7 @@ class DataExportService(
         budgets.json             monthly category budgets
         goals.json               savings goals
         goal_contributions.json  money added to / withdrawn from goals
+        suggestion_feedback.json savings suggestions you accepted, dismissed or marked done
         statement-files/         original uploaded files (only if requested)
     """.trimIndent() + "\n"
 }

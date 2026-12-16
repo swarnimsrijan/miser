@@ -105,6 +105,8 @@ Class | Method | HTTP request | Description
 [*StatementControllerApi*](doc/StatementControllerApi.md) | [**delete2**](doc/StatementControllerApi.md#delete2) | **DELETE** /api/statements/{id} | 
 [*StatementControllerApi*](doc/StatementControllerApi.md) | [**getAll2**](doc/StatementControllerApi.md#getall2) | **GET** /api/statements | 
 [*StatementControllerApi*](doc/StatementControllerApi.md) | [**upload**](doc/StatementControllerApi.md#upload) | **POST** /api/statements/upload | 
+[*SuggestionControllerApi*](doc/SuggestionControllerApi.md) | [**listSuggestions**](doc/SuggestionControllerApi.md#listsuggestions) | **GET** /api/suggestions | 
+[*SuggestionControllerApi*](doc/SuggestionControllerApi.md) | [**suggestionFeedback**](doc/SuggestionControllerApi.md#suggestionfeedback) | **POST** /api/suggestions/{key}/feedback | 
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**search**](doc/TransactionControllerApi.md#search) | **GET** /api/transactions | 
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**updateCategory**](doc/TransactionControllerApi.md#updatecategory) | **PATCH** /api/transactions/{id}/category | 
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**updateTransfer**](doc/TransactionControllerApi.md#updatetransfer) | **PATCH** /api/transactions/{id}/transfer | 
@@ -128,6 +130,9 @@ Class | Method | HTTP request | Description
  - [CreateCreditCardRequest](doc/CreateCreditCardRequest.md)
  - [CreateGoalRequest](doc/CreateGoalRequest.md)
  - [CreditCardResponse](doc/CreditCardResponse.md)
+ - [Evidence](doc/Evidence.md)
+ - [FeedbackRequest](doc/FeedbackRequest.md)
+ - [FeedbackResponse](doc/FeedbackResponse.md)
  - [ForecastAccuracy](doc/ForecastAccuracy.md)
  - [ForecastPoint](doc/ForecastPoint.md)
  - [GoalEta](doc/GoalEta.md)
@@ -151,6 +156,7 @@ Class | Method | HTTP request | Description
  - [StatementResponse](doc/StatementResponse.md)
  - [StoreLinks](doc/StoreLinks.md)
  - [SubCategory](doc/SubCategory.md)
+ - [Suggestion](doc/Suggestion.md)
  - [Summary](doc/Summary.md)
  - [Tip](doc/Tip.md)
  - [TransactionResponse](doc/TransactionResponse.md)
