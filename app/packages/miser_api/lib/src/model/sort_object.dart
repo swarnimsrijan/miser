@@ -20,24 +20,12 @@ class SortObject {
   /// Returns a new [SortObject] instance.
   SortObject({
 
-     this.sorted,
-
      this.unsorted,
+
+     this.sorted,
 
      this.empty,
   });
-
-  @JsonKey(
-    
-    name: r'sorted',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final bool? sorted;
-
-
 
   @JsonKey(
     
@@ -48,6 +36,18 @@ class SortObject {
 
 
   final bool? unsorted;
+
+
+
+  @JsonKey(
+    
+    name: r'sorted',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? sorted;
 
 
 
@@ -67,14 +67,14 @@ class SortObject {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is SortObject &&
-      other.sorted == sorted &&
       other.unsorted == unsorted &&
+      other.sorted == sorted &&
       other.empty == empty;
 
     @override
     int get hashCode =>
-        sorted.hashCode +
         unsorted.hashCode +
+        sorted.hashCode +
         empty.hashCode;
 
   factory SortObject.fromJson(Map<String, dynamic> json) => _$SortObjectFromJson(json);

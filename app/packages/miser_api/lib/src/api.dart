@@ -20,8 +20,10 @@ import 'package:miser_api/src/api/goal_controller_api.dart';
 import 'package:miser_api/src/api/insight_controller_api.dart';
 import 'package:miser_api/src/api/me_controller_api.dart';
 import 'package:miser_api/src/api/planner_controller_api.dart';
+import 'package:miser_api/src/api/prediction_controller_api.dart';
 import 'package:miser_api/src/api/reconciliation_controller_api.dart';
 import 'package:miser_api/src/api/report_controller_api.dart';
+import 'package:miser_api/src/api/spending_series_controller_api.dart';
 import 'package:miser_api/src/api/statement_controller_api.dart';
 import 'package:miser_api/src/api/transaction_controller_api.dart';
 
@@ -194,6 +196,12 @@ class MiserApi {
     return PlannerControllerApi(dio);
   }
 
+  /// Get PredictionControllerApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  PredictionControllerApi getPredictionControllerApi() {
+    return PredictionControllerApi(dio);
+  }
+
   /// Get ReconciliationControllerApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   ReconciliationControllerApi getReconciliationControllerApi() {
@@ -204,6 +212,12 @@ class MiserApi {
   /// by doing that all interceptors will not be executed
   ReportControllerApi getReportControllerApi() {
     return ReportControllerApi(dio);
+  }
+
+  /// Get SpendingSeriesControllerApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  SpendingSeriesControllerApi getSpendingSeriesControllerApi() {
+    return SpendingSeriesControllerApi(dio);
   }
 
   /// Get StatementControllerApi instance, base route and serializer can be overridden by a given but be careful,

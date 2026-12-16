@@ -39,6 +39,15 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: Backend heap above 90% for 15 minutes
+      - alert: ForecastModelsFailing
+        expr: |
+          sum(increase(miser_forecast_runs_total{outcome="failed"}[1h])) >= 3
+            and
+          sum(increase(miser_forecast_runs_total{outcome="failed"}[1h]))
+            / clamp_min(sum(increase(miser_forecast_runs_total[1h])), 1) > 0.05
+        labels: { severity: warning }
+        annotations:
+          summary: More than 5% of forecast model runs failed in the last hour (see backend errors in GlitchTip)
   - name: edge
     rules:
       - alert: EdgeServerErrors

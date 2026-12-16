@@ -64,7 +64,7 @@ suggestion tests on every PR; the synthetic ledger gives them reproducible data.
 
 1. `feat(ml-foundation)`: series service and endpoint, synthetic ledger, the `syntheticStatements`
    Gradle task, an end-to-end ground-truth test, and this doc.
-2. `feat(forecasting)`: `Forecaster` interface; moving average, seasonal naive and Holt-Winters
+2. `feat(forecasting)` (done): `Forecaster` interface; moving average, seasonal naive and Holt-Winters
    (additive) models; rolling-origin backtest with MAE/MAPE; per-series model selection; prediction
    ranges from backtest residuals; `GET /api/predictions/spending?months=3`.
 3. `feat(suggestions)`: `SuggestionRule` interface, engine and ranking by expected saving × confidence;
@@ -72,6 +72,27 @@ suggestion tests on every PR; the synthetic ledger gives them reproducible data.
    shift, budget pace, goal gap); `GET /api/suggestions`; `POST /api/suggestions/{key}/feedback`
    (migration `V7`).
 4. UI in the web and mobile apps, then the LLM explanation layer.
+
+## Forecasting as built
+
+Code: `ml/Forecasting.kt` (models, backtest, selection; pure functions) and `ml/SpendingForecast.kt`
+(service and `GET /api/predictions/spending?months=1..12`).
+
+- **Training data**: up to 36 complete months from the series service, starting at the first month
+  with any activity. A partial current month is never trained on; it's the first forecast month.
+- **Models**: `moving_average` (last 3 months), `seasonal_naive` (same month last year, needs 12
+  months), `holt_winters` (additive, damped trend φ = 0.9, grid-searched α/β/γ, needs 24 months).
+- **Backtest**: one-month-ahead forecasts at each of the last 6 months (at least 3). A model is a
+  candidate only if it has enough history for 3 origins, so Holt-Winters joins at 27 months and
+  seasonal naive at 15.
+- **Selection**: lowest MAE wins per series; ties go to the simpler model.
+- **Range**: 80% range = point ± the 80th percentile of the winner's backtest errors × √h, floored at 0.
+- **Little history** (< 6 months): `fallback_average`, the 3-month average with a range of at least
+  ±40%. No transactions at all: `no_data` with zeros.
+- **Checked by** `ForecastingTest` (models, backtest, selection, ranges, failing model) and
+  `SpendingForecastE2ETest`: 24 synthetic months uploaded through the real pipeline; months 25–27
+  forecast within 15% on average with at least 2 of 3 actuals inside the range; another user sees
+  nothing.
 
 ## Generating synthetic statements
 

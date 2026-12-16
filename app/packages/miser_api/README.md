@@ -96,10 +96,12 @@ Class | Method | HTTP request | Description
 [*MeControllerApi*](doc/MeControllerApi.md) | [**me**](doc/MeControllerApi.md#me) | **GET** /api/me | 
 [*PlannerControllerApi*](doc/PlannerControllerApi.md) | [**forecast**](doc/PlannerControllerApi.md#forecast) | **GET** /api/planner/forecast | 
 [*PlannerControllerApi*](doc/PlannerControllerApi.md) | [**whatIf**](doc/PlannerControllerApi.md#whatif) | **POST** /api/planner/what-if | 
+[*PredictionControllerApi*](doc/PredictionControllerApi.md) | [**spending**](doc/PredictionControllerApi.md#spending) | **GET** /api/predictions/spending | 
 [*ReconciliationControllerApi*](doc/ReconciliationControllerApi.md) | [**run**](doc/ReconciliationControllerApi.md#run) | **POST** /api/reconciliation/run | 
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**csv**](doc/ReportControllerApi.md#csv) | **GET** /api/reports/csv | 
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**excel**](doc/ReportControllerApi.md#excel) | **GET** /api/reports/excel | 
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**pdf**](doc/ReportControllerApi.md#pdf) | **GET** /api/reports/pdf | 
+[*SpendingSeriesControllerApi*](doc/SpendingSeriesControllerApi.md) | [**history**](doc/SpendingSeriesControllerApi.md#history) | **GET** /api/insights/series | 
 [*StatementControllerApi*](doc/StatementControllerApi.md) | [**delete2**](doc/StatementControllerApi.md#delete2) | **DELETE** /api/statements/{id} | 
 [*StatementControllerApi*](doc/StatementControllerApi.md) | [**getAll2**](doc/StatementControllerApi.md#getall2) | **GET** /api/statements | 
 [*StatementControllerApi*](doc/StatementControllerApi.md) | [**upload**](doc/StatementControllerApi.md#upload) | **POST** /api/statements/upload | 
@@ -126,11 +128,14 @@ Class | Method | HTTP request | Description
  - [CreateCreditCardRequest](doc/CreateCreditCardRequest.md)
  - [CreateGoalRequest](doc/CreateGoalRequest.md)
  - [CreditCardResponse](doc/CreditCardResponse.md)
+ - [ForecastAccuracy](doc/ForecastAccuracy.md)
+ - [ForecastPoint](doc/ForecastPoint.md)
  - [GoalEta](doc/GoalEta.md)
  - [GoalResponse](doc/GoalResponse.md)
  - [MeResponse](doc/MeResponse.md)
  - [MerchantSpend](doc/MerchantSpend.md)
  - [MonthlyFlow](doc/MonthlyFlow.md)
+ - [MonthlySeries](doc/MonthlySeries.md)
  - [Networth](doc/Networth.md)
  - [OneOff](doc/OneOff.md)
  - [PageTransactionResponse](doc/PageTransactionResponse.md)
@@ -139,7 +144,10 @@ Class | Method | HTTP request | Description
  - [ReconciliationResult](doc/ReconciliationResult.md)
  - [RecurringPayment](doc/RecurringPayment.md)
  - [Scenario](doc/Scenario.md)
+ - [SeriesForecast](doc/SeriesForecast.md)
  - [SortObject](doc/SortObject.md)
+ - [SpendingForecast](doc/SpendingForecast.md)
+ - [SpendingHistory](doc/SpendingHistory.md)
  - [StatementResponse](doc/StatementResponse.md)
  - [StoreLinks](doc/StoreLinks.md)
  - [SubCategory](doc/SubCategory.md)

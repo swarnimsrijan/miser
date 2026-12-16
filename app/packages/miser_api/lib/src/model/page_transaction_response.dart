@@ -23,17 +23,17 @@ class PageTransactionResponse {
   /// Returns a new [PageTransactionResponse] instance.
   PageTransactionResponse({
 
-     this.totalPages,
-
      this.totalElements,
 
+     this.totalPages,
+
      this.pageable,
+
+     this.numberOfElements,
 
      this.first,
 
      this.last,
-
-     this.numberOfElements,
 
      this.size,
 
@@ -45,18 +45,6 @@ class PageTransactionResponse {
 
      this.empty,
   });
-
-  @JsonKey(
-    
-    name: r'totalPages',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final int? totalPages;
-
-
 
   @JsonKey(
     
@@ -72,6 +60,18 @@ class PageTransactionResponse {
 
   @JsonKey(
     
+    name: r'totalPages',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? totalPages;
+
+
+
+  @JsonKey(
+    
     name: r'pageable',
     required: false,
     includeIfNull: false,
@@ -79,6 +79,18 @@ class PageTransactionResponse {
 
 
   final PageableObject? pageable;
+
+
+
+  @JsonKey(
+    
+    name: r'numberOfElements',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? numberOfElements;
 
 
 
@@ -103,18 +115,6 @@ class PageTransactionResponse {
 
 
   final bool? last;
-
-
-
-  @JsonKey(
-    
-    name: r'numberOfElements',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final int? numberOfElements;
 
 
 
@@ -182,12 +182,12 @@ class PageTransactionResponse {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is PageTransactionResponse &&
-      other.totalPages == totalPages &&
       other.totalElements == totalElements &&
+      other.totalPages == totalPages &&
       other.pageable == pageable &&
+      other.numberOfElements == numberOfElements &&
       other.first == first &&
       other.last == last &&
-      other.numberOfElements == numberOfElements &&
       other.size == size &&
       other.content == content &&
       other.number == number &&
@@ -196,12 +196,12 @@ class PageTransactionResponse {
 
     @override
     int get hashCode =>
-        totalPages.hashCode +
         totalElements.hashCode +
+        totalPages.hashCode +
         pageable.hashCode +
+        numberOfElements.hashCode +
         first.hashCode +
         last.hashCode +
-        numberOfElements.hashCode +
         size.hashCode +
         content.hashCode +
         number.hashCode +

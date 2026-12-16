@@ -79,6 +79,7 @@ tasks.withType<Test> {
 	environment("STORAGE_TYPE", "local")
 	environment("S3_CREATE_BUCKET", "false")
 	environment("MANAGEMENT_PORT", "0") // random management port per test context
+	System.getProperty("openapi.out")?.let { systemProperty("openapi.out", it) } // OpenApiContractTest export
 	if (System.getenv("TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE") == null) {
 		environment("TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE", "/var/run/docker.sock")
 	}

@@ -14,11 +14,14 @@ import 'package:miser_api/src/model/create_account_request.dart';
 import 'package:miser_api/src/model/create_credit_card_request.dart';
 import 'package:miser_api/src/model/create_goal_request.dart';
 import 'package:miser_api/src/model/credit_card_response.dart';
+import 'package:miser_api/src/model/forecast_accuracy.dart';
+import 'package:miser_api/src/model/forecast_point.dart';
 import 'package:miser_api/src/model/goal_eta.dart';
 import 'package:miser_api/src/model/goal_response.dart';
 import 'package:miser_api/src/model/me_response.dart';
 import 'package:miser_api/src/model/merchant_spend.dart';
 import 'package:miser_api/src/model/monthly_flow.dart';
+import 'package:miser_api/src/model/monthly_series.dart';
 import 'package:miser_api/src/model/networth.dart';
 import 'package:miser_api/src/model/one_off.dart';
 import 'package:miser_api/src/model/page_transaction_response.dart';
@@ -27,7 +30,10 @@ import 'package:miser_api/src/model/projected_month.dart';
 import 'package:miser_api/src/model/reconciliation_result.dart';
 import 'package:miser_api/src/model/recurring_payment.dart';
 import 'package:miser_api/src/model/scenario.dart';
+import 'package:miser_api/src/model/series_forecast.dart';
 import 'package:miser_api/src/model/sort_object.dart';
+import 'package:miser_api/src/model/spending_forecast.dart';
+import 'package:miser_api/src/model/spending_history.dart';
 import 'package:miser_api/src/model/statement_response.dart';
 import 'package:miser_api/src/model/store_links.dart';
 import 'package:miser_api/src/model/sub_category.dart';
@@ -89,6 +95,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CreateGoalRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreditCardResponse':
           return CreditCardResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ForecastAccuracy':
+          return ForecastAccuracy.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ForecastPoint':
+          return ForecastPoint.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'GoalEta':
           return GoalEta.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'GoalResponse':
@@ -99,6 +109,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return MerchantSpend.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MonthlyFlow':
           return MonthlyFlow.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MonthlySeries':
+          return MonthlySeries.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Networth':
           return Networth.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OneOff':
@@ -115,8 +127,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return RecurringPayment.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Scenario':
           return Scenario.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SeriesForecast':
+          return SeriesForecast.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SortObject':
           return SortObject.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SpendingForecast':
+          return SpendingForecast.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SpendingHistory':
+          return SpendingHistory.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StatementResponse':
           return StatementResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StoreLinks':
