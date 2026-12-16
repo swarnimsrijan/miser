@@ -41,12 +41,12 @@ In another terminal (Node 22.12+):
 ```sh
 cd web
 npm install
-npm run dev        # http://localhost:5000
+npm run dev        # http://localhost:5173
 ```
 
 Mobile: `cd app && flutter run -d ios` (or an Android device). See `app/README.md`.
 
-Open http://localhost:5000, click **Sign in**, and register on the Keycloak page.
+Open http://localhost:5173, click **Sign in**, and register on the Keycloak page.
 Admin console: http://localhost:8180 (user `admin`, password `KEYCLOAK_ADMIN_PASSWORD` from `.env`).
 API docs: http://127.0.0.1:8080/swagger-ui.html
 

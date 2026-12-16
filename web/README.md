@@ -9,10 +9,9 @@ Node 22.12+ (`.nvmrc` → 24). The backend and Keycloak must be running (see the
 
 ```sh
 npm install
-npm run dev            # http://localhost:5000 (port fixed by the Keycloak redirect URIs)
+npm run dev            # http://localhost:5173 (matches the Keycloak redirect URIs)
 ```
 
-On macOS, turn off AirPlay Receiver if it holds port 5000.
 
 Config (Vite env, all optional; defaults target the local stack):
 
