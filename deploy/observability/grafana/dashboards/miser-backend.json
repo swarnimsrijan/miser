@@ -566,6 +566,95 @@
           "legendFormat": "{{model}} {{outcome}}"
         }
       ]
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Suggestions shown by rule (15m)",
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (rule) (increase(miser_suggestions_generated_total[15m]))",
+          "legendFormat": "{{rule}}"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Acceptance rate by rule (7d, accepted + done / all feedback)",
+      "gridPos": {
+        "x": 8,
+        "y": 64,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (rule) (increase(miser_suggestions_feedback_total{action=~\"accepted|done\"}[7d])) / clamp_min(sum by (rule) (increase(miser_suggestions_feedback_total[7d])), 1)",
+          "legendFormat": "{{rule}}"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Average estimated saving by rule (\u20b9 / month)",
+      "gridPos": {
+        "x": 16,
+        "y": 64,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (rule) (rate(miser_suggestions_estimated_saving_rupees_sum[1h])) / clamp_min(sum by (rule) (rate(miser_suggestions_estimated_saving_rupees_count[1h])), 1e-9)",
+          "legendFormat": "{{rule}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (rule) (increase(miser_suggestions_rule_failures_total[1h]))",
+          "legendFormat": "{{rule}} failures (1h)"
+        }
+      ]
     }
   ],
   "templating": {

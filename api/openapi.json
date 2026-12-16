@@ -79,6 +79,46 @@
                 }
             }
         },
+        "/api/suggestions/{key}/feedback": {
+            "post": {
+                "tags": [
+                    "suggestion-controller"
+                ],
+                "operationId": "suggestionFeedback",
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FeedbackRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedbackResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/statements/upload": {
             "post": {
                 "tags": [
@@ -601,6 +641,29 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/PageTransactionResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/suggestions": {
+            "get": {
+                "tags": [
+                    "suggestion-controller"
+                ],
+                "operationId": "listSuggestions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Suggestion"
+                                    }
                                 }
                             }
                         }
@@ -1416,6 +1479,38 @@
                     }
                 }
             },
+            "FeedbackRequest": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "ACCEPTED",
+                            "DISMISSED",
+                            "DONE"
+                        ]
+                    }
+                },
+                "required": [
+                    "action"
+                ]
+            },
+            "FeedbackResponse": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "ACCEPTED",
+                            "DISMISSED",
+                            "DONE"
+                        ]
+                    }
+                }
+            },
             "StatementUploadForm": {
                 "type": "object",
                 "properties": {
@@ -2038,13 +2133,13 @@
             "PageTransactionResponse": {
                 "type": "object",
                 "properties": {
-                    "totalElements": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
                     "totalPages": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "format": "int64"
                     },
                     "pageable": {
                         "$ref": "#/components/schemas/PageableObject"
@@ -2084,9 +2179,6 @@
             "PageableObject": {
                 "type": "object",
                 "properties": {
-                    "unpaged": {
-                        "type": "boolean"
-                    },
                     "paged": {
                         "type": "boolean"
                     },
@@ -2097,6 +2189,9 @@
                     "pageSize": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "unpaged": {
+                        "type": "boolean"
                     },
                     "offset": {
                         "type": "integer",
@@ -2118,6 +2213,54 @@
                     },
                     "empty": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "Evidence": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Suggestion": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "rule": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "estimatedMonthlySaving": {
+                        "type": "number"
+                    },
+                    "confidence": {
+                        "type": "number"
+                    },
+                    "evidence": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Evidence"
+                        }
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACCEPTED",
+                            "DISMISSED",
+                            "DONE"
+                        ]
                     }
                 }
             },
@@ -2280,13 +2423,13 @@
                             "format": "double"
                         }
                     },
-                    "nonZeroMonths": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
                     "total": {
                         "type": "number",
                         "format": "double"
+                    },
+                    "nonZeroMonths": {
+                        "type": "integer",
+                        "format": "int32"
                     }
                 }
             },

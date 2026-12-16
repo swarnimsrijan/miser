@@ -23,9 +23,9 @@ class PageTransactionResponse {
   /// Returns a new [PageTransactionResponse] instance.
   PageTransactionResponse({
 
-     this.totalElements,
-
      this.totalPages,
+
+     this.totalElements,
 
      this.pageable,
 
@@ -48,18 +48,6 @@ class PageTransactionResponse {
 
   @JsonKey(
     
-    name: r'totalElements',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final int? totalElements;
-
-
-
-  @JsonKey(
-    
     name: r'totalPages',
     required: false,
     includeIfNull: false,
@@ -67,6 +55,18 @@ class PageTransactionResponse {
 
 
   final int? totalPages;
+
+
+
+  @JsonKey(
+    
+    name: r'totalElements',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? totalElements;
 
 
 
@@ -182,8 +182,8 @@ class PageTransactionResponse {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is PageTransactionResponse &&
-      other.totalElements == totalElements &&
       other.totalPages == totalPages &&
+      other.totalElements == totalElements &&
       other.pageable == pageable &&
       other.numberOfElements == numberOfElements &&
       other.first == first &&
@@ -196,8 +196,8 @@ class PageTransactionResponse {
 
     @override
     int get hashCode =>
-        totalElements.hashCode +
         totalPages.hashCode +
+        totalElements.hashCode +
         pageable.hashCode +
         numberOfElements.hashCode +
         first.hashCode +

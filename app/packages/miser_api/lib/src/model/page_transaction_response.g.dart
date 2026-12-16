@@ -7,9 +7,9 @@ part of 'page_transaction_response.dart';
 // **************************************************************************
 
 abstract class _$PageTransactionResponseCWProxy {
-  PageTransactionResponse totalElements(int? totalElements);
-
   PageTransactionResponse totalPages(int? totalPages);
+
+  PageTransactionResponse totalElements(int? totalElements);
 
   PageTransactionResponse pageable(PageableObject? pageable);
 
@@ -37,8 +37,8 @@ abstract class _$PageTransactionResponseCWProxy {
   /// PageTransactionResponse(...).copyWith(id: 12, name: "My name")
   /// ```
   PageTransactionResponse call({
-    int? totalElements,
     int? totalPages,
+    int? totalElements,
     PageableObject? pageable,
     int? numberOfElements,
     bool? first,
@@ -60,12 +60,12 @@ class _$PageTransactionResponseCWProxyImpl
   final PageTransactionResponse _value;
 
   @override
-  PageTransactionResponse totalElements(int? totalElements) =>
-      call(totalElements: totalElements);
-
-  @override
   PageTransactionResponse totalPages(int? totalPages) =>
       call(totalPages: totalPages);
+
+  @override
+  PageTransactionResponse totalElements(int? totalElements) =>
+      call(totalElements: totalElements);
 
   @override
   PageTransactionResponse pageable(PageableObject? pageable) =>
@@ -106,8 +106,8 @@ class _$PageTransactionResponseCWProxyImpl
   /// PageTransactionResponse(...).copyWith(id: 12, name: "My name")
   /// ```
   PageTransactionResponse call({
-    Object? totalElements = const $CopyWithPlaceholder(),
     Object? totalPages = const $CopyWithPlaceholder(),
+    Object? totalElements = const $CopyWithPlaceholder(),
     Object? pageable = const $CopyWithPlaceholder(),
     Object? numberOfElements = const $CopyWithPlaceholder(),
     Object? first = const $CopyWithPlaceholder(),
@@ -119,14 +119,14 @@ class _$PageTransactionResponseCWProxyImpl
     Object? empty = const $CopyWithPlaceholder(),
   }) {
     return PageTransactionResponse(
-      totalElements: totalElements == const $CopyWithPlaceholder()
-          ? _value.totalElements
-          // ignore: cast_nullable_to_non_nullable
-          : totalElements as int?,
       totalPages: totalPages == const $CopyWithPlaceholder()
           ? _value.totalPages
           // ignore: cast_nullable_to_non_nullable
           : totalPages as int?,
+      totalElements: totalElements == const $CopyWithPlaceholder()
+          ? _value.totalElements
+          // ignore: cast_nullable_to_non_nullable
+          : totalElements as int?,
       pageable: pageable == const $CopyWithPlaceholder()
           ? _value.pageable
           // ignore: cast_nullable_to_non_nullable
@@ -183,11 +183,11 @@ PageTransactionResponse _$PageTransactionResponseFromJson(
   Map<String, dynamic> json,
 ) => $checkedCreate('PageTransactionResponse', json, ($checkedConvert) {
   final val = PageTransactionResponse(
+    totalPages: $checkedConvert('totalPages', (v) => (v as num?)?.toInt()),
     totalElements: $checkedConvert(
       'totalElements',
       (v) => (v as num?)?.toInt(),
     ),
-    totalPages: $checkedConvert('totalPages', (v) => (v as num?)?.toInt()),
     pageable: $checkedConvert(
       'pageable',
       (v) =>
@@ -219,8 +219,8 @@ PageTransactionResponse _$PageTransactionResponseFromJson(
 Map<String, dynamic> _$PageTransactionResponseToJson(
   PageTransactionResponse instance,
 ) => <String, dynamic>{
-  'totalElements': ?instance.totalElements,
   'totalPages': ?instance.totalPages,
+  'totalElements': ?instance.totalElements,
   'pageable': ?instance.pageable?.toJson(),
   'numberOfElements': ?instance.numberOfElements,
   'first': ?instance.first,

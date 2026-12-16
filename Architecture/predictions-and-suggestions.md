@@ -67,7 +67,7 @@ suggestion tests on every PR; the synthetic ledger gives them reproducible data.
 2. `feat(forecasting)` (done): `Forecaster` interface; moving average, seasonal naive and Holt-Winters
    (additive) models; rolling-origin backtest with MAE/MAPE; per-series model selection; prediction
    ranges from backtest residuals; `GET /api/predictions/spending?months=3`.
-3. `feat(suggestions)`: `SuggestionRule` interface, engine and ranking by expected saving × confidence;
+3. `feat(suggestions)` (done): `SuggestionRule` interface, engine and ranking by expected saving × confidence;
    first rules (overspend vs own baseline, recurring payments with no recent use, delivery vs grocery
    shift, budget pace, goal gap); `GET /api/suggestions`; `POST /api/suggestions/{key}/feedback`
    (migration `V7`).
@@ -93,6 +93,29 @@ Code: `ml/Forecasting.kt` (models, backtest, selection; pure functions) and `ml/
   `SpendingForecastE2ETest`: 24 synthetic months uploaded through the real pipeline; months 25–27
   forecast within 15% on average with at least 2 of 3 actuals inside the range; another user sees
   nothing.
+
+## Suggestions as built
+
+Code: `suggestions/Suggestions.kt` (rules and engine; pure functions of a `SuggestionContext`) and
+`suggestions/SuggestionService.kt` (context, feedback store, `GET /api/suggestions`,
+`POST /api/suggestions/{key}/feedback` with `{"action": "ACCEPTED" | "DISMISSED" | "DONE"}`).
+
+| Rule | Fires when | Estimated ₹/month | Confidence |
+|---|---|---|---|
+| `category_overspend` | last 3 complete months average ≥ 20% and ≥ ₹500 above the median of the 6 before (needs 9 months; skips Investment, Salary, Transfer) | the excess over the median | 0.6 |
+| `subscription_review` | an active, non-yearly recurring payment ≥ ₹100/month in a discretionary category | its monthly cost | 0.3 (usage is unknown) |
+| `delivery_to_groceries` | food delivery (sub-category Delivery) averages ≥ ₹2,000 over the last 3 complete months | 30% of it (half the meals, home-cooked at ~40% of the price) | 0.5 |
+| `budget_pace` | this month's budget is projected to be exceeded | the projected overrun | 0.8 |
+| `goal_gap` | an active goal is off track for its date | the monthly amount it needs (money to redirect) | 0.7 |
+
+- **Ranking**: saving × confidence, top 20. A rule that throws is skipped (and reported); the others
+  still answer.
+- **Feedback** (`suggestion_feedback`, migration V7): keyed by rule + subject. Dismissed and done
+  suggestions are hidden for 90 days, then come back if they still apply; accepted ones stay with
+  `status: ACCEPTED`. Feedback is only accepted for the user's current suggestions (else 404). It's
+  included in the data export and deleted with the account.
+- **Acceptance rate** for alerts and the dashboard = (accepted + done) / all feedback for the rule.
+  "Shown" counts every time a suggestion is returned, so it isn't used as the denominator.
 
 ## Generating synthetic statements
 

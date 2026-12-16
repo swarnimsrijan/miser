@@ -28,6 +28,9 @@ doc/CreditCardControllerApi.md
 doc/CreditCardResponse.md
 doc/DashboardControllerApi.md
 doc/DataExportControllerApi.md
+doc/Evidence.md
+doc/FeedbackRequest.md
+doc/FeedbackResponse.md
 doc/ForecastAccuracy.md
 doc/ForecastPoint.md
 doc/GoalControllerApi.md
@@ -60,6 +63,8 @@ doc/StatementControllerApi.md
 doc/StatementResponse.md
 doc/StoreLinks.md
 doc/SubCategory.md
+doc/Suggestion.md
+doc/SuggestionControllerApi.md
 doc/Summary.md
 doc/Tip.md
 doc/TransactionControllerApi.md
@@ -88,6 +93,7 @@ lib/src/api/reconciliation_controller_api.dart
 lib/src/api/report_controller_api.dart
 lib/src/api/spending_series_controller_api.dart
 lib/src/api/statement_controller_api.dart
+lib/src/api/suggestion_controller_api.dart
 lib/src/api/transaction_controller_api.dart
 lib/src/auth/api_key_auth.dart
 lib/src/auth/auth.dart
@@ -111,6 +117,9 @@ lib/src/model/create_account_request.dart
 lib/src/model/create_credit_card_request.dart
 lib/src/model/create_goal_request.dart
 lib/src/model/credit_card_response.dart
+lib/src/model/evidence.dart
+lib/src/model/feedback_request.dart
+lib/src/model/feedback_response.dart
 lib/src/model/forecast_accuracy.dart
 lib/src/model/forecast_point.dart
 lib/src/model/goal_eta.dart
@@ -134,6 +143,7 @@ lib/src/model/spending_history.dart
 lib/src/model/statement_response.dart
 lib/src/model/store_links.dart
 lib/src/model/sub_category.dart
+lib/src/model/suggestion.dart
 lib/src/model/summary.dart
 lib/src/model/tip.dart
 lib/src/model/transaction_response.dart
@@ -167,6 +177,9 @@ test/credit_card_controller_api_test.dart
 test/credit_card_response_test.dart
 test/dashboard_controller_api_test.dart
 test/data_export_controller_api_test.dart
+test/evidence_test.dart
+test/feedback_request_test.dart
+test/feedback_response_test.dart
 test/forecast_accuracy_test.dart
 test/forecast_point_test.dart
 test/goal_controller_api_test.dart
@@ -199,6 +212,8 @@ test/statement_controller_api_test.dart
 test/statement_response_test.dart
 test/store_links_test.dart
 test/sub_category_test.dart
+test/suggestion_controller_api_test.dart
+test/suggestion_test.dart
 test/summary_test.dart
 test/tip_test.dart
 test/transaction_controller_api_test.dart
