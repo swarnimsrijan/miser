@@ -43,6 +43,23 @@ transactions (parsed, categorized, transfers linked)
   card statements with known ground truth. Use it for tests, demos and the dev cloud account; never
   real statements.
 
+## Observability (required in each PR)
+
+Same stack as the rest of the app (`deploy/observability`, Micrometer, GlitchTip):
+
+| Signal | Where |
+|---|---|
+| `miser_forecast_runs_total{model,outcome}`, `miser_forecast_backtest_error{model,metric=mae\|mape}` (summary), `miser_forecast_model_selected_total{model}` | `MiserMetrics`, low-cardinality tags only (no user or category ids) |
+| `miser_suggestions_generated_total{rule}`, `miser_suggestions_feedback_total{rule,action=accepted\|dismissed\|done}`, `miser_suggestions_estimated_saving_rupees{rule}` (summary) | `MiserMetrics` |
+| Latency of `/api/predictions/**` and `/api/suggestions` | existing `http_server_requests` histograms |
+| Grafana row "Predictions and suggestions": model mix, backtest error by model, acceptance rate by rule | `deploy/observability/grafana/dashboards/` |
+| Alerts: forecast failures above 5%; a rule whose acceptance rate stays under 5% over 30 days (review or drop it) | `deploy/observability/prometheus/rules.yml` |
+| Errors in model code | GlitchTip via the backend Sentry SDK (already scrubbed) |
+| Structured log line per run (model, n months, error), **no amounts or user data** | ECS JSON logs → Loki |
+
+CI: the backend Jenkinsfile (shared library `gradle_build`) runs the forecasting backtests and
+suggestion tests on every PR; the synthetic ledger gives them reproducible data.
+
 ## Plan (one PR each)
 
 1. `feat(ml-foundation)`: series service and endpoint, synthetic ledger, the `syntheticStatements`
