@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/predictions/spending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["spending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/planner/forecast": {
         parameters: {
             query?: never;
@@ -316,6 +332,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["tips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/insights/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["history"];
         put?: never;
         post?: never;
         delete?: never;
@@ -784,15 +816,15 @@ export interface components {
             status?: "ACTIVE" | "ACHIEVED" | "PAUSED";
         };
         PageTransactionResponse: {
-            /** Format: int32 */
-            totalPages?: number;
             /** Format: int64 */
             totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
             pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
+            first?: boolean;
+            last?: boolean;
             /** Format: int32 */
             size?: number;
             content?: components["schemas"]["TransactionResponse"][];
@@ -802,20 +834,53 @@ export interface components {
             empty?: boolean;
         };
         PageableObject: {
+            unpaged?: boolean;
             paged?: boolean;
             /** Format: int32 */
             pageNumber?: number;
             /** Format: int32 */
             pageSize?: number;
-            unpaged?: boolean;
             /** Format: int64 */
             offset?: number;
             sort?: components["schemas"]["SortObject"];
         };
         SortObject: {
-            sorted?: boolean;
             unsorted?: boolean;
+            sorted?: boolean;
             empty?: boolean;
+        };
+        ForecastAccuracy: {
+            mae?: number;
+            mapePercent?: number;
+            /** Format: int32 */
+            backtestMonths?: number;
+        };
+        ForecastPoint: {
+            month?: string;
+            amount?: number;
+            low?: number;
+            high?: number;
+        };
+        SeriesForecast: {
+            key?: string;
+            label?: string;
+            /** Format: int64 */
+            categoryId?: number;
+            model?: string;
+            /** Format: int32 */
+            historyMonths?: number;
+            accuracy?: components["schemas"]["ForecastAccuracy"];
+            points?: components["schemas"]["ForecastPoint"][];
+        };
+        SpendingForecast: {
+            trainedFrom?: string;
+            trainedTo?: string;
+            /** Format: int32 */
+            historyMonths?: number;
+            lastMonthPartial?: boolean;
+            income?: components["schemas"]["SeriesForecast"];
+            expense?: components["schemas"]["SeriesForecast"];
+            categories?: components["schemas"]["SeriesForecast"][];
         };
         MeResponse: {
             /** Format: int64 */
@@ -830,6 +895,26 @@ export interface components {
             title?: string;
             message?: string;
             amount?: number;
+        };
+        MonthlySeries: {
+            key?: string;
+            label?: string;
+            /** Format: int64 */
+            categoryId?: number;
+            months?: string[];
+            values?: number[];
+            /** Format: int32 */
+            nonZeroMonths?: number;
+            /** Format: double */
+            total?: number;
+        };
+        SpendingHistory: {
+            from?: string;
+            to?: string;
+            lastMonthPartial?: boolean;
+            income?: components["schemas"]["MonthlySeries"];
+            expense?: components["schemas"]["MonthlySeries"];
+            categories?: components["schemas"]["MonthlySeries"][];
         };
         RecurringPayment: {
             name?: string;
@@ -1430,6 +1515,28 @@ export interface operations {
             };
         };
     };
+    spending: {
+        parameters: {
+            query?: {
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SpendingForecast"];
+                };
+            };
+        };
+    };
     forecast: {
         parameters: {
             query?: {
@@ -1528,6 +1635,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Tip"][];
+                };
+            };
+        };
+    };
+    history: {
+        parameters: {
+            query?: {
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SpendingHistory"];
                 };
             };
         };

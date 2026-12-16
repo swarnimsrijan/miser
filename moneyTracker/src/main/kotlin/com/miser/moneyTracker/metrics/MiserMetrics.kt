@@ -41,6 +41,19 @@ class MiserMetrics(private val registry: MeterRegistry) {
 
     fun dataExported(withFiles: Boolean) = counter("miser.data.exports", "files", withFiles.toString()).increment()
 
+    /** One candidate model backtested on one series; [outcome] is ok or failed. */
+    fun forecastRun(model: String, outcome: String) =
+        counter("miser.forecast.runs", "model", tag(model), "outcome", outcome).increment()
+
+    fun forecastBacktestError(model: String, mae: Double, mape: Double?) {
+        registry.summary("miser.forecast.backtest.error", "model", tag(model), "metric", "mae").record(mae)
+        mape?.let { registry.summary("miser.forecast.backtest.error", "model", tag(model), "metric", "mape").record(it) }
+    }
+
+    /** The model chosen for one series (including fallback_average and no_data). */
+    fun forecastModelSelected(model: String) =
+        counter("miser.forecast.model.selected", "model", tag(model)).increment()
+
     private fun counter(name: String, vararg tags: String): Counter = registry.counter(name, *tags)
 
     private fun tag(value: String?): String =

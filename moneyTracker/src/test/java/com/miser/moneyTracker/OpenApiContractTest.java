@@ -22,7 +22,12 @@ class OpenApiContractTest {
 
     @Test
     void specDescribesTheRealContract() throws Exception {
-        JsonNode spec = objectMapper.readTree(rest.getForObject("/v3/api-docs", String.class));
+        String raw = rest.getForObject("/v3/api-docs", String.class);
+        JsonNode spec = objectMapper.readTree(raw);
+        // ./gradlew test --tests '*OpenApiContractTest' -Dopenapi.out=<file> exports the spec
+        // without running the app on port 8080 (see the README, "Regenerate the API clients").
+        String out = System.getProperty("openapi.out");
+        if (out != null && !out.isBlank()) java.nio.file.Files.writeString(java.nio.file.Path.of(out), raw);
 
         JsonNode upload = spec.at("/paths/~1api~1statements~1upload/post");
         assertTrue(upload.path("parameters").isEmpty(), "upload takes no query parameters (password never in URL)");

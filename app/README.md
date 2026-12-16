@@ -121,6 +121,9 @@ tool/generate_api.sh            # or: tool/generate_api.sh path/to/openapi.json
 
 To refresh the spec from a running backend first:
 `curl -s http://127.0.0.1:8080/v3/api-docs > ../api/openapi.json`.
+Without a running backend (or when port 8080 is taken), export it from the contract test, then
+pretty-print it and reset `servers` to `http://127.0.0.1:8080`:
+`cd ../moneyTracker && ./gradlew test --tests '*OpenApiContractTest' -Dopenapi.out=/tmp/spec.json`.
 
 The script patches a temporary copy of the spec before generating. The real
 `POST /api/statements/upload` takes multipart form data (`file`, `accountId` /

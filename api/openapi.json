@@ -754,6 +754,38 @@
                 }
             }
         },
+        "/api/predictions/spending": {
+            "get": {
+                "tags": [
+                    "prediction-controller"
+                ],
+                "operationId": "spending",
+                "parameters": [
+                    {
+                        "name": "months",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 3
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SpendingForecast"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/planner/forecast": {
             "get": {
                 "tags": [
@@ -865,6 +897,38 @@
                                     "items": {
                                         "$ref": "#/components/schemas/Tip"
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/insights/series": {
+            "get": {
+                "tags": [
+                    "spending-series-controller"
+                ],
+                "operationId": "history",
+                "parameters": [
+                    {
+                        "name": "months",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 24
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SpendingHistory"
                                 }
                             }
                         }
@@ -1974,26 +2038,26 @@
             "PageTransactionResponse": {
                 "type": "object",
                 "properties": {
-                    "totalPages": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
                     "totalElements": {
                         "type": "integer",
                         "format": "int64"
                     },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
                     "pageable": {
                         "$ref": "#/components/schemas/PageableObject"
+                    },
+                    "numberOfElements": {
+                        "type": "integer",
+                        "format": "int32"
                     },
                     "first": {
                         "type": "boolean"
                     },
                     "last": {
                         "type": "boolean"
-                    },
-                    "numberOfElements": {
-                        "type": "integer",
-                        "format": "int32"
                     },
                     "size": {
                         "type": "integer",
@@ -2020,6 +2084,9 @@
             "PageableObject": {
                 "type": "object",
                 "properties": {
+                    "unpaged": {
+                        "type": "boolean"
+                    },
                     "paged": {
                         "type": "boolean"
                     },
@@ -2030,9 +2097,6 @@
                     "pageSize": {
                         "type": "integer",
                         "format": "int32"
-                    },
-                    "unpaged": {
-                        "type": "boolean"
                     },
                     "offset": {
                         "type": "integer",
@@ -2046,14 +2110,107 @@
             "SortObject": {
                 "type": "object",
                 "properties": {
-                    "sorted": {
+                    "unsorted": {
                         "type": "boolean"
                     },
-                    "unsorted": {
+                    "sorted": {
                         "type": "boolean"
                     },
                     "empty": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "ForecastAccuracy": {
+                "type": "object",
+                "properties": {
+                    "mae": {
+                        "type": "number"
+                    },
+                    "mapePercent": {
+                        "type": "number"
+                    },
+                    "backtestMonths": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "ForecastPoint": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "low": {
+                        "type": "number"
+                    },
+                    "high": {
+                        "type": "number"
+                    }
+                }
+            },
+            "SeriesForecast": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "model": {
+                        "type": "string"
+                    },
+                    "historyMonths": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "accuracy": {
+                        "$ref": "#/components/schemas/ForecastAccuracy"
+                    },
+                    "points": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ForecastPoint"
+                        }
+                    }
+                }
+            },
+            "SpendingForecast": {
+                "type": "object",
+                "properties": {
+                    "trainedFrom": {
+                        "type": "string"
+                    },
+                    "trainedTo": {
+                        "type": "string"
+                    },
+                    "historyMonths": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "lastMonthPartial": {
+                        "type": "boolean"
+                    },
+                    "income": {
+                        "$ref": "#/components/schemas/SeriesForecast"
+                    },
+                    "expense": {
+                        "$ref": "#/components/schemas/SeriesForecast"
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SeriesForecast"
+                        }
                     }
                 }
             },
@@ -2094,6 +2251,68 @@
                     },
                     "amount": {
                         "type": "number"
+                    }
+                }
+            },
+            "MonthlySeries": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "type": "number",
+                            "format": "double"
+                        }
+                    },
+                    "nonZeroMonths": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "total": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "SpendingHistory": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "lastMonthPartial": {
+                        "type": "boolean"
+                    },
+                    "income": {
+                        "$ref": "#/components/schemas/MonthlySeries"
+                    },
+                    "expense": {
+                        "$ref": "#/components/schemas/MonthlySeries"
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonthlySeries"
+                        }
                     }
                 }
             },
