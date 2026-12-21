@@ -40,6 +40,14 @@ function onUpdated(t: Transaction) {
   if (t.id != null) edited.value = new Map(edited.value).set(t.id, t)
   editing.value = null
 }
+// A payee rule recategorized many rows (possibly on other pages): refetch.
+const notice = ref<string | null>(null)
+function onUpdatedMany(count: number) {
+  editing.value = null
+  edited.value = new Map()
+  notice.value = `Updated ${count} transaction${count === 1 ? '' : 's'} from this payee. Future statements will follow.`
+  void page.run()
+}
 </script>
 
 <template>
@@ -73,5 +81,6 @@ function onUpdated(t: Transaction) {
     </AsyncView>
   </v-card>
 
-  <EditTransactionDialog :transaction="editing" :categories="categories.data.value ?? []" @updated="onUpdated" @close="editing = null" />
+  <EditTransactionDialog :transaction="editing" :categories="categories.data.value ?? []" @updated="onUpdated" @updated-many="onUpdatedMany" @close="editing = null" />
+  <v-snackbar :model-value="notice !== null" timeout="5000" data-test="payee-notice" @update:model-value="(v: boolean) => !v && (notice = null)">{{ notice }}</v-snackbar>
 </template>

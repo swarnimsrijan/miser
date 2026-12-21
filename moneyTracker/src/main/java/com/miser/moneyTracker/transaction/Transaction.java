@@ -69,6 +69,9 @@ public class Transaction {
     private String reference;
     private String remarks;
 
+    /** Brand behind the payee (e.g. "Zomato"), set by the user or a payee rule. */
+    private String brand;
+
     /** Movement between the user's own accounts/cards; excluded from income and spend. */
     @Column(name = "is_transfer", nullable = false)
     @Builder.Default

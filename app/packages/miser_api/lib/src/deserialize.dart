@@ -29,6 +29,10 @@ import 'package:miser_api/src/model/networth.dart';
 import 'package:miser_api/src/model/one_off.dart';
 import 'package:miser_api/src/model/page_transaction_response.dart';
 import 'package:miser_api/src/model/pageable_object.dart';
+import 'package:miser_api/src/model/payee_rule_preview.dart';
+import 'package:miser_api/src/model/payee_rule_request.dart';
+import 'package:miser_api/src/model/payee_rule_response.dart';
+import 'package:miser_api/src/model/payee_rule_result.dart';
 import 'package:miser_api/src/model/projected_month.dart';
 import 'package:miser_api/src/model/reconciliation_result.dart';
 import 'package:miser_api/src/model/recurring_payment.dart';
@@ -129,6 +133,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PageTransactionResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PageableObject':
           return PageableObject.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PayeeRulePreview':
+          return PayeeRulePreview.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PayeeRuleRequest':
+          return PayeeRuleRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PayeeRuleResponse':
+          return PayeeRuleResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PayeeRuleResult':
+          return PayeeRuleResult.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProjectedMonth':
           return ProjectedMonth.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReconciliationResult':

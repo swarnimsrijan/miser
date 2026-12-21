@@ -46,6 +46,11 @@ doc/Networth.md
 doc/OneOff.md
 doc/PageTransactionResponse.md
 doc/PageableObject.md
+doc/PayeeRuleControllerApi.md
+doc/PayeeRulePreview.md
+doc/PayeeRuleRequest.md
+doc/PayeeRuleResponse.md
+doc/PayeeRuleResult.md
 doc/PlannerControllerApi.md
 doc/PredictionControllerApi.md
 doc/ProjectedMonth.md
@@ -87,6 +92,7 @@ lib/src/api/data_export_controller_api.dart
 lib/src/api/goal_controller_api.dart
 lib/src/api/insight_controller_api.dart
 lib/src/api/me_controller_api.dart
+lib/src/api/payee_rule_controller_api.dart
 lib/src/api/planner_controller_api.dart
 lib/src/api/prediction_controller_api.dart
 lib/src/api/reconciliation_controller_api.dart
@@ -132,6 +138,10 @@ lib/src/model/networth.dart
 lib/src/model/one_off.dart
 lib/src/model/page_transaction_response.dart
 lib/src/model/pageable_object.dart
+lib/src/model/payee_rule_preview.dart
+lib/src/model/payee_rule_request.dart
+lib/src/model/payee_rule_response.dart
+lib/src/model/payee_rule_result.dart
 lib/src/model/projected_month.dart
 lib/src/model/reconciliation_result.dart
 lib/src/model/recurring_payment.dart
@@ -195,6 +205,11 @@ test/networth_test.dart
 test/one_off_test.dart
 test/page_transaction_response_test.dart
 test/pageable_object_test.dart
+test/payee_rule_controller_api_test.dart
+test/payee_rule_preview_test.dart
+test/payee_rule_request_test.dart
+test/payee_rule_response_test.dart
+test/payee_rule_result_test.dart
 test/planner_controller_api_test.dart
 test/prediction_controller_api_test.dart
 test/projected_month_test.dart

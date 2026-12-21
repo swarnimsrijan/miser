@@ -94,6 +94,10 @@ Class | Method | HTTP request | Description
 [*InsightControllerApi*](doc/InsightControllerApi.md) | [**recurring**](doc/InsightControllerApi.md#recurring) | **GET** /api/insights/recurring | 
 [*InsightControllerApi*](doc/InsightControllerApi.md) | [**tips**](doc/InsightControllerApi.md#tips) | **GET** /api/insights/tips | 
 [*MeControllerApi*](doc/MeControllerApi.md) | [**me**](doc/MeControllerApi.md#me) | **GET** /api/me | 
+[*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**deletePayeeRule**](doc/PayeeRuleControllerApi.md#deletepayeerule) | **DELETE** /api/payee-rules/{id} | 
+[*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**listPayeeRules**](doc/PayeeRuleControllerApi.md#listpayeerules) | **GET** /api/payee-rules | 
+[*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**previewPayeeRule**](doc/PayeeRuleControllerApi.md#previewpayeerule) | **GET** /api/payee-rules/preview | 
+[*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**savePayeeRule**](doc/PayeeRuleControllerApi.md#savepayeerule) | **POST** /api/payee-rules | 
 [*PlannerControllerApi*](doc/PlannerControllerApi.md) | [**forecast**](doc/PlannerControllerApi.md#forecast) | **GET** /api/planner/forecast | 
 [*PlannerControllerApi*](doc/PlannerControllerApi.md) | [**whatIf**](doc/PlannerControllerApi.md#whatif) | **POST** /api/planner/what-if | 
 [*PredictionControllerApi*](doc/PredictionControllerApi.md) | [**spending**](doc/PredictionControllerApi.md#spending) | **GET** /api/predictions/spending | 
@@ -145,6 +149,10 @@ Class | Method | HTTP request | Description
  - [OneOff](doc/OneOff.md)
  - [PageTransactionResponse](doc/PageTransactionResponse.md)
  - [PageableObject](doc/PageableObject.md)
+ - [PayeeRulePreview](doc/PayeeRulePreview.md)
+ - [PayeeRuleRequest](doc/PayeeRuleRequest.md)
+ - [PayeeRuleResponse](doc/PayeeRuleResponse.md)
+ - [PayeeRuleResult](doc/PayeeRuleResult.md)
  - [ProjectedMonth](doc/ProjectedMonth.md)
  - [ReconciliationResult](doc/ReconciliationResult.md)
  - [RecurringPayment](doc/RecurringPayment.md)

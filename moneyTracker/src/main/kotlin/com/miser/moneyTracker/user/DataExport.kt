@@ -69,13 +69,18 @@ class DataExportService(
                 """select gc.goal_id, gc.amount, gc.note, gc.created_at
                    from goal_contributions gc join savings_goals g on g.id = gc.goal_id
                    where g.user_id = :u order by gc.id""", userId),
+            "payee_rules.json" to rows(
+                """select r.pattern, c.name as category, sc.name as sub_category, r.brand, r.created_at, r.updated_at
+                   from payee_rules r join categories c on c.id = r.category_id
+                   left join sub_categories sc on sc.id = r.sub_category_id
+                   where r.user_id = :u order by r.pattern""", userId),
             "suggestion_feedback.json" to rows(
                 """select suggestion_key, rule, action, updated_at
                    from suggestion_feedback where user_id = :u order by updated_at""", userId),
         )
         val transactions = rows(
             """select t.id, t.transaction_date, t.description, m.name as merchant, c.name as category,
-                      sc.name as sub_category, t.amount, t.transaction_type, t.balance, t.currency, t.reference,
+                      sc.name as sub_category, t.brand, t.amount, t.transaction_type, t.balance, t.currency, t.reference,
                       t.is_transfer, t.account_id, t.credit_card_id, t.statement_id
                from transactions t
                left join merchants m on m.id = t.merchant_id
@@ -140,6 +145,7 @@ class DataExportService(
         budgets.json             monthly category budgets
         goals.json               savings goals
         goal_contributions.json  money added to / withdrawn from goals
+        payee_rules.json         your "this payee is always this category" rules
         suggestion_feedback.json savings suggestions you accepted, dismissed or marked done
         statement-files/         original uploaded files (only if requested)
     """.trimIndent() + "\n"

@@ -4,18 +4,25 @@ import { useApi, unwrap } from '@/core/api/client'
 import { toApiError } from '@/core/api/errors'
 import { formatDate, formatINR } from '@/shared/utils/format'
 import { sortByName, type Category, type SubCategory, type Transaction } from '../filters'
+import { brandSuggestions } from '../brands'
 
 /**
- * Recategorize a transaction (PATCH /category) and mark it as a transfer between
- * own accounts (PATCH /transfer). Emits the updated transaction.
+ * Recategorize a transaction and mark it as a transfer between own accounts.
+ * By default the category is saved as a payee rule (POST /api/payee-rules):
+ * every transaction from the same payee, by any payment method, and future
+ * imports get it too. Emits `updated` for one row, `updatedMany` when a rule ran.
  */
 const props = defineProps<{ transaction: Transaction | null; categories: Category[] }>()
-const emit = defineEmits<{ updated: [tx: Transaction]; close: [] }>()
+const emit = defineEmits<{ updated: [tx: Transaction]; updatedMany: [count: number]; close: [] }>()
 const api = useApi()
 
 const categoryId = ref<number | null>(null)
 const subCategoryId = ref<number | null>(null)
 const transfer = ref(false)
+const brand = ref<string | null>(null)
+const applyToPayee = ref(true)
+const payee = ref<{ pattern: string; matchingTransactions: number } | null>(null)
+let previewSeq = 0
 const subCategories = ref<SubCategory[]>([])
 const subLoading = ref(false)
 const saving = ref(false)
@@ -24,6 +31,15 @@ let subSeq = 0
 
 const open = computed(() => props.transaction !== null)
 const categoryItems = computed(() => props.categories.map((c) => ({ title: c.name ?? `#${c.id}`, value: c.id as number })))
+const categoryName = computed(() => props.categories.find((c) => c.id === categoryId.value)?.name)
+const subName = computed(() => subCategories.value.find((s) => s.id === subCategoryId.value)?.name)
+const brandItems = computed(() => brandSuggestions(categoryName.value, subName.value))
+const payeeLabel = computed(() => {
+  const p = payee.value
+  if (!p) return ''
+  const n = p.matchingTransactions
+  return `Apply to ${n === 1 ? 'this and future' : `all ${n}`} transactions from “${p.pattern}”${n === 1 ? '' : ' and future ones'}`
+})
 const subItems = computed(() => [{ title: 'None', value: null as number | null }, ...subCategories.value.map((s) => ({ title: s.name ?? `#${s.id}`, value: s.id as number | null }))])
 
 watch(
@@ -33,8 +49,11 @@ watch(
     categoryId.value = t.categoryId ?? null
     subCategoryId.value = t.subCategoryId ?? null
     transfer.value = t.transfer ?? false
+    brand.value = t.brand ?? null
+    applyToPayee.value = true
     error.value = null
     void loadSubCategories(categoryId.value)
+    void loadPayee(t.id)
   },
   { immediate: true },
 )
@@ -54,6 +73,18 @@ async function loadSubCategories(id: number | null) {
   }
 }
 
+async function loadPayee(id: number | undefined) {
+  const mine = ++previewSeq
+  payee.value = null
+  if (id == null) return
+  try {
+    const p = await unwrap(api.GET('/api/payee-rules/preview', { params: { query: { transactionId: id } } }))
+    if (mine === previewSeq && p.pattern) payee.value = { pattern: p.pattern, matchingTransactions: p.matchingTransactions ?? 0 }
+  } catch {
+    // No payee to match (e.g. an empty description): only this transaction is updated.
+  }
+}
+
 function onCategory(id: number | null) {
   categoryId.value = id
   subCategoryId.value = null
@@ -67,18 +98,40 @@ async function save() {
   error.value = null
   try {
     let updated = t
-    if (categoryId.value != null && (categoryId.value !== (t.categoryId ?? null) || subCategoryId.value !== (t.subCategoryId ?? null))) {
+    let ruleCount: number | null = null
+    const brandValue = brand.value?.trim() ?? ''
+    const changed =
+      categoryId.value !== (t.categoryId ?? null) || subCategoryId.value !== (t.subCategoryId ?? null) || brandValue !== (t.brand ?? '')
+    if (categoryId.value != null && applyToPayee.value && payee.value) {
+      // Saved even when unchanged here, so the other payment methods follow this one.
+      const res = await unwrap(
+        api.POST('/api/payee-rules', {
+          body: {
+            transactionId: t.id,
+            categoryId: categoryId.value,
+            ...(subCategoryId.value != null ? { subCategoryId: subCategoryId.value } : {}),
+            ...(brandValue ? { brand: brandValue } : {}),
+          },
+        }),
+      )
+      ruleCount = res.updatedTransactions ?? 0
+    } else if (categoryId.value != null && changed) {
       updated = await unwrap(
         api.PATCH('/api/transactions/{id}/category', {
           params: { path: { id: t.id } },
-          body: { categoryId: categoryId.value, ...(subCategoryId.value != null ? { subCategoryId: subCategoryId.value } : {}) },
+          body: {
+            categoryId: categoryId.value,
+            ...(subCategoryId.value != null ? { subCategoryId: subCategoryId.value } : {}),
+            ...(brandValue !== (t.brand ?? '') ? { brand: brandValue } : {}),
+          },
         }),
       )
     }
     if (transfer.value !== (t.transfer ?? false)) {
       updated = await unwrap(api.PATCH('/api/transactions/{id}/transfer', { params: { path: { id: t.id } }, body: { transfer: transfer.value } }))
     }
-    emit('updated', updated)
+    if (ruleCount !== null) emit('updatedMany', ruleCount)
+    else emit('updated', updated)
   } catch (e) {
     error.value = toApiError(e).message
   } finally {
@@ -106,6 +159,25 @@ async function save() {
           :items="subItems"
           :loading="subLoading"
           data-test="edit-subcategory"
+        />
+        <v-combobox
+          v-model="brand"
+          label="Brand (optional)"
+          :items="brandItems"
+          hint="e.g. Zomato or Swiggy for a food-delivery payee"
+          persistent-hint
+          clearable
+          class="mb-2"
+          data-test="edit-brand"
+        />
+        <v-switch
+          v-if="payee"
+          v-model="applyToPayee"
+          color="primary"
+          :label="payeeLabel"
+          messages="Any payment method: UPI, card or another bank"
+          inset
+          data-test="edit-apply-payee"
         />
         <v-switch
           v-model="transfer"

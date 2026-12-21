@@ -40,6 +40,11 @@ public class CategorizationService {
             new Rule("swiggy", "Food", "Delivery"),
             new Rule("zomato", "Food", "Delivery"),
             new Rule("eatclub", "Food", "Delivery"),
+            new Rule("eatsure", "Food", "Delivery"),
+            new Rule("faasos", "Food", "Delivery"),
+            new Rule("box8", "Food", "Delivery"),
+            new Rule("magicpin", "Food", "Delivery"),
+            new Rule("rebel foods", "Food", "Delivery"),
             new Rule("blinkit", "Food", "Grocery"),
             new Rule("zepto", "Food", "Grocery"),
             new Rule("bigbasket", "Food", "Grocery"),
@@ -146,6 +151,11 @@ public class CategorizationService {
 
     private static final Pattern NON_ALNUM = Pattern.compile("[^a-z0-9 ]+");
 
+    /** Built-in merchant keywords, lower-case (e.g. "swiggy", "swiggy instamart"). */
+    public static List<String> keywords() {
+        return RULES.stream().map(Rule::keyword).toList();
+    }
+
     private Map<String, Category> categoriesByName;
     private Map<String, SubCategory> subCategoriesByKey;
 
@@ -194,7 +204,7 @@ public class CategorizationService {
      * Pulls a plausible merchant out of narrations like
      * "UPI-SWIGGY-swiggy@icici-123456" or "POS 411111 BIG BAZAAR MUMBAI".
      */
-    static String extractMerchantName(String lowerDescription) {
+    public static String extractMerchantName(String lowerDescription) {
         if (lowerDescription == null || lowerDescription.isBlank()) return null;
         for (String segment : lowerDescription.split("[/\\-|]")) {
             String cleaned = NON_ALNUM.matcher(segment.replaceAll("@\\S*", ""))
