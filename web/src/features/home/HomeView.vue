@@ -1,43 +1,85 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { mdiBankOutline, mdiChartBar, mdiChartDonut, mdiRefresh, mdiThumbUpOutline, mdiTrayArrowUp } from '@mdi/js'
+import { computed, ref, watch } from 'vue'
+import { mdiBankOutline, mdiChartBar, mdiChartDonut, mdiRefresh, mdiThumbUpOutline, mdiTrayArrowUp, mdiTuneVariant } from '@mdi/js'
 import { useApi, unwrap } from '@/core/api/client'
+import { useAuthStore } from '@/core/stores/auth'
 import { useAsync } from '@/shared/composables/useAsync'
 import AsyncView from '@/shared/components/AsyncView.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
+import MonthStepper from '@/shared/components/MonthStepper.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
-import { formatDate, formatINR, formatPercent } from '@/shared/utils/format'
-import { categorySlices, isNewUser, severityLabel, severityType, topTips } from './dashboard'
+import { formatDate, formatINR, formatMonth, formatPercent, isoMonth } from '@/shared/utils/format'
+import { greeting, highlights, isNewUser, monthRange, severityLabel, severityType, topTips } from './dashboard'
+import { useHomeSections } from './useHomeSections'
 import StatTile from './components/StatTile.vue'
 import MonthlyChart from './components/MonthlyChart.vue'
-import CategoryChart from './components/CategoryChart.vue'
+import MonthlyBySourceChart from './components/MonthlyBySourceChart.vue'
+import HighlightsStrip from './components/HighlightsStrip.vue'
+import SourceBreakdown from './components/SourceBreakdown.vue'
+import MethodBreakdown from './components/MethodBreakdown.vue'
+import CategoryTree from './components/CategoryTree.vue'
+import CustomizeDialog from './components/CustomizeDialog.vue'
 
 const api = useApi()
+const auth = useAuthStore()
+const sections = useHomeSections()
+const customizing = ref(false)
 
-// Each card loads (and fails, and retries) on its own. Backend defaults:
-// summary and category = this month; monthly = the last 12 months.
-const summary = useAsync(() => unwrap(api.GET('/api/dashboard/summary')))
+// The month everything month-specific is about; defaults to this month.
+const now = new Date()
+const month = ref(new Date(now.getFullYear(), now.getMonth(), 1))
+const range = computed(() => monthRange(month.value))
+const monthLabel = computed(() => formatMonth(isoMonth(month.value)))
+const isCurrent = computed(() => isoMonth(month.value) === isoMonth(now))
+/** A bar in "Month by month" was clicked: everything month-specific follows. */
+function selectMonth(ym: string) {
+  const [y, m] = ym.split('-').map(Number)
+  if (y && m) month.value = new Date(y, m - 1, 1)
+}
+
+// Each card loads (and fails, and retries) on its own.
+const summary = useAsync(() => unwrap(api.GET('/api/dashboard/summary', { params: { query: range.value } })))
+const breakdown = useAsync(() => unwrap(api.GET('/api/dashboard/breakdown', { params: { query: range.value } })))
 const networth = useAsync(() => unwrap(api.GET('/api/dashboard/networth')))
 const monthly = useAsync(() => unwrap(api.GET('/api/dashboard/monthly')))
-const category = useAsync(() => unwrap(api.GET('/api/dashboard/category')))
+const bySource = useAsync(() => unwrap(api.GET('/api/dashboard/monthly-by-source', { params: { query: { months: 12 } } })))
 const tips = useAsync(() => unwrap(api.GET('/api/insights/tips')))
+const all = [summary, breakdown, networth, monthly, bySource, tips]
 
+watch(month, () => {
+  void summary.run()
+  void breakdown.run()
+})
+
+const title = computed(() => greeting(auth.displayName, now.getHours()))
 const newUser = computed(() => isNewUser(monthly.data.value))
-const slices = computed(() => categorySlices(category.data.value ?? []))
+const total = computed(() => Number(breakdown.data.value?.totalSpent ?? 0))
 const shownTips = computed(() => topTips(tips.data.value ?? []))
+const notes = computed(() =>
+  highlights({
+    month: isoMonth(month.value),
+    monthLabel: monthLabel.value,
+    current: isCurrent.value,
+    summary: summary.data.value,
+    monthly: monthly.data.value,
+    breakdown: breakdown.data.value,
+    formatMoney: (n) => formatINR(n, { whole: true }),
+  }),
+)
+const chartView = ref<'sources' | 'flow'>('sources')
 const palette = ['#2E7D5B', '#4F6B8A', '#B26A00', '#E07A5F', '#3D85C6', '#8E7CC3', '#C9A227', '#8A8F8C']
 
 const signed = (n: number) => `${n > 0 ? '+' : ''}${formatINR(n)}`
-const loading = computed(() => [summary, networth, monthly, category, tips].some((s) => s.loading.value))
-
+const loading = computed(() => all.some((s) => s.loading.value))
 function refresh() {
-  for (const s of [summary, networth, monthly, category, tips]) void s.run()
+  for (const s of all) void s.run()
 }
 </script>
 
 <template>
-  <PageHeader title="Home" subtitle="Your money at a glance">
+  <PageHeader :title="title" :subtitle="isCurrent ? 'Here’s how this month is going' : `Looking back at ${monthLabel}`">
     <template #actions>
+      <v-btn :icon="mdiTuneVariant" variant="text" aria-label="Customize Home" data-test="customize" @click="customizing = true" />
       <v-btn :icon="mdiRefresh" variant="text" aria-label="Refresh" :loading="loading" @click="refresh" />
     </template>
   </PageHeader>
@@ -55,21 +97,26 @@ function refresh() {
     </EmptyState>
   </v-card>
 
-  <h2 class="text-title-medium mb-2">This month</h2>
-  <section data-test="summary-card" class="mb-3">
+  <MonthStepper v-model="month" :max="now" class="mb-3" />
+
+  <section v-if="sections.visible('highlights') && notes.length" class="mb-3" data-test="highlights">
+    <HighlightsStrip :items="notes" />
+  </section>
+
+  <section v-if="sections.visible('summary')" data-test="summary-card" class="mb-3">
     <AsyncView :data="summary.data.value" :error="summary.error.value" :loading="summary.loading.value" compact @retry="summary.run">
       <template #default="{ data: s }">
         <v-row dense>
-          <v-col cols="12" sm="6" lg="3">
-            <StatTile label="Income" :value="formatINR(s.totalIncome ?? 0)" color="success" />
+          <v-col cols="6" lg="3">
+            <StatTile label="Money in" :value="formatINR(s.totalIncome ?? 0)" color="success" />
           </v-col>
-          <v-col cols="12" sm="6" lg="3">
-            <StatTile label="Expense" :value="formatINR(s.totalExpense ?? 0)" color="error" />
+          <v-col cols="6" lg="3">
+            <StatTile label="Spent" :value="formatINR(s.totalExpense ?? 0)" color="error" />
           </v-col>
-          <v-col cols="12" sm="6" lg="3">
+          <v-col cols="6" lg="3">
             <StatTile label="Net" :value="signed(s.net ?? 0)" :color="(s.net ?? 0) >= 0 ? 'success' : 'error'" />
           </v-col>
-          <v-col cols="12" sm="6" lg="3">
+          <v-col cols="6" lg="3">
             <StatTile
               label="Savings rate"
               :value="formatPercent(s.savingsRatePercent ?? 0)"
@@ -81,7 +128,7 @@ function refresh() {
     </AsyncView>
   </section>
 
-  <section data-test="networth-card" class="mb-4">
+  <section v-if="sections.visible('networth')" data-test="networth-card" class="mb-4">
     <AsyncView :data="networth.data.value" :error="networth.error.value" :loading="networth.loading.value" compact @retry="networth.run">
       <template #default="{ data: n }">
         <StatTile
@@ -95,45 +142,71 @@ function refresh() {
   </section>
 
   <v-row>
-    <v-col cols="12" md="7">
-      <v-card class="h-100" title="Income vs expense (12 months)" data-test="monthly-card">
+    <v-col v-if="sections.visible('sources')" cols="12" md="6">
+      <v-card class="h-100" :title="`Spend by account & card`" :subtitle="monthLabel" data-test="sources-card">
         <v-card-text>
-          <AsyncView :data="monthly.data.value" :error="monthly.error.value" :loading="monthly.loading.value" compact @retry="monthly.run">
+          <AsyncView :data="breakdown.data.value" :error="breakdown.error.value" :loading="breakdown.loading.value" compact @retry="breakdown.run">
+            <template #default="{ data: b }">
+              <EmptyState v-if="!b.sources?.length" :icon="mdiBankOutline" title="No accounts or cards yet." />
+              <SourceBreakdown v-else :sources="b.sources" :total="total" :from="range.from" :to="range.to" />
+            </template>
+          </AsyncView>
+        </v-card-text>
+      </v-card>
+    </v-col>
+
+    <v-col v-if="sections.visible('methods')" cols="12" md="6">
+      <v-card class="h-100" title="How you paid" :subtitle="monthLabel" data-test="methods-card">
+        <v-card-text>
+          <AsyncView :data="breakdown.data.value" :error="breakdown.error.value" :loading="breakdown.loading.value" compact @retry="breakdown.run">
+            <template #default="{ data: b }">
+              <EmptyState v-if="!b.methods?.length" :icon="mdiChartBar" title="No spending recorded this month yet." />
+              <MethodBreakdown v-else :methods="b.methods" :total="total" />
+            </template>
+          </AsyncView>
+        </v-card-text>
+      </v-card>
+    </v-col>
+
+    <v-col v-if="sections.visible('categories')" cols="12" md="5">
+      <v-card class="h-100" title="Categories" :subtitle="`${monthLabel} · tap one to see what’s inside`" data-test="category-card">
+        <v-card-text>
+          <AsyncView :data="breakdown.data.value" :error="breakdown.error.value" :loading="breakdown.loading.value" compact @retry="breakdown.run">
+            <template #default="{ data: b }">
+              <EmptyState v-if="!b.categories?.length" :icon="mdiChartDonut" title="No spending recorded this month yet." />
+              <CategoryTree v-else :categories="b.categories" :total="total" :colors="palette" :from="range.from" :to="range.to" />
+            </template>
+          </AsyncView>
+        </v-card-text>
+      </v-card>
+    </v-col>
+
+    <v-col v-if="sections.visible('monthly')" cols="12" md="7">
+      <v-card class="h-100" title="Month by month" subtitle="Last 12 months · click a month to see it above" data-test="monthly-card">
+        <template #append>
+          <v-btn-toggle v-model="chartView" mandatory density="compact" variant="outlined" divided color="primary">
+            <v-btn value="sources" size="small" data-test="view-sources">By account</v-btn>
+            <v-btn value="flow" size="small" data-test="view-flow">In vs out</v-btn>
+          </v-btn-toggle>
+        </template>
+        <v-card-text>
+          <AsyncView v-if="chartView === 'sources'" :data="bySource.data.value" :error="bySource.error.value" :loading="bySource.loading.value" compact @retry="bySource.run">
+            <template #default="{ data: m }">
+              <EmptyState v-if="newUser" :icon="mdiChartBar" title="No transactions yet" text="Upload a statement to see your monthly trend." />
+              <MonthlyBySourceChart v-else :data="m" :colors="palette" :selected="isoMonth(month)" @select="selectMonth" />
+            </template>
+          </AsyncView>
+          <AsyncView v-else :data="monthly.data.value" :error="monthly.error.value" :loading="monthly.loading.value" compact @retry="monthly.run">
             <template #default="{ data: months }">
               <EmptyState v-if="newUser" :icon="mdiChartBar" title="No transactions yet" text="Upload a statement to see your monthly trend." />
-              <MonthlyChart v-else :months="months" />
+              <MonthlyChart v-else :months="months" :selected="isoMonth(month)" @select="selectMonth" />
             </template>
           </AsyncView>
         </v-card-text>
       </v-card>
     </v-col>
 
-    <v-col cols="12" md="5">
-      <v-card class="h-100" title="Spend by category (this month)" data-test="category-card">
-        <v-card-text>
-          <AsyncView :data="category.data.value" :error="category.error.value" :loading="category.loading.value" compact @retry="category.run">
-            <EmptyState v-if="slices.length === 0" :icon="mdiChartDonut" title="No spending recorded this month yet." />
-            <template v-else>
-              <CategoryChart :slices="slices" :colors="palette" />
-              <v-list density="compact" class="mt-2 bg-transparent">
-                <v-list-item v-for="(s, i) in slices" :key="s.category" class="px-0">
-                  <template #prepend>
-                    <span class="mr-3" :style="{ background: palette[i % palette.length], width: '10px', height: '10px', borderRadius: '50%', display: 'inline-block' }" />
-                  </template>
-                  <v-list-item-title>{{ s.category }}</v-list-item-title>
-                  <template #append>
-                    <span class="text-body-small text-medium-emphasis mr-3">{{ Math.round(s.percent) }}%</span>
-                    <span>{{ formatINR(s.totalSpent, { whole: true }) }}</span>
-                  </template>
-                </v-list-item>
-              </v-list>
-            </template>
-          </AsyncView>
-        </v-card-text>
-      </v-card>
-    </v-col>
-
-    <v-col cols="12">
+    <v-col v-if="sections.visible('tips')" cols="12">
       <v-card title="Tips" data-test="tips-card">
         <v-card-text>
           <AsyncView :data="tips.data.value" :error="tips.error.value" :loading="tips.loading.value" compact @retry="tips.run">
@@ -154,4 +227,6 @@ function refresh() {
       </v-card>
     </v-col>
   </v-row>
+
+  <CustomizeDialog v-model="customizing" :visible="sections.visible" @toggle="sections.setVisible" @reset="sections.reset" />
 </template>

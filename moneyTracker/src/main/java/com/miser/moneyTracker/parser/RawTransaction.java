@@ -14,4 +14,6 @@ public class RawTransaction {
     private String type;
     private BigDecimal balance;
     private String reference;
+    /** UPI, CARD, ... when the statement says; null to infer from the narration. */
+    private String paymentMethod;
 }

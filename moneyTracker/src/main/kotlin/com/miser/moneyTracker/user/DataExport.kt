@@ -80,7 +80,7 @@ class DataExportService(
         )
         val transactions = rows(
             """select t.id, t.transaction_date, t.description, m.name as merchant, c.name as category,
-                      sc.name as sub_category, t.brand, t.amount, t.transaction_type, t.balance, t.currency, t.reference,
+                      sc.name as sub_category, t.brand, t.payment_method, t.amount, t.transaction_type, t.balance, t.currency, t.reference,
                       t.is_transfer, t.account_id, t.credit_card_id, t.statement_id
                from transactions t
                left join merchants m on m.id = t.merchant_id

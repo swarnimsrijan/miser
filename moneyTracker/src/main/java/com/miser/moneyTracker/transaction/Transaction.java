@@ -72,6 +72,10 @@ public class Transaction {
     /** Brand behind the payee (e.g. "Zomato"), set by the user or a payee rule. */
     private String brand;
 
+    /** How it was paid: see {@link PaymentMethods}. */
+    @Column(name = "payment_method")
+    private String paymentMethod;
+
     /** Movement between the user's own accounts/cards; excluded from income and spend. */
     @Column(name = "is_transfer", nullable = false)
     @Builder.Default

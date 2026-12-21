@@ -1,10 +1,12 @@
 import 'package:miser_api/src/model/account_response.dart';
 import 'package:miser_api/src/model/bank.dart';
+import 'package:miser_api/src/model/brand_spend.dart';
 import 'package:miser_api/src/model/budget_request.dart';
 import 'package:miser_api/src/model/budget_response.dart';
 import 'package:miser_api/src/model/budget_status.dart';
 import 'package:miser_api/src/model/cashflow.dart';
 import 'package:miser_api/src/model/category.dart';
+import 'package:miser_api/src/model/category_breakdown.dart';
 import 'package:miser_api/src/model/category_change.dart';
 import 'package:miser_api/src/model/category_line.dart';
 import 'package:miser_api/src/model/category_spend.dart';
@@ -23,6 +25,9 @@ import 'package:miser_api/src/model/goal_eta.dart';
 import 'package:miser_api/src/model/goal_response.dart';
 import 'package:miser_api/src/model/me_response.dart';
 import 'package:miser_api/src/model/merchant_spend.dart';
+import 'package:miser_api/src/model/method_spend.dart';
+import 'package:miser_api/src/model/month_source_spend.dart';
+import 'package:miser_api/src/model/monthly_by_source.dart';
 import 'package:miser_api/src/model/monthly_flow.dart';
 import 'package:miser_api/src/model/monthly_series.dart';
 import 'package:miser_api/src/model/networth.dart';
@@ -39,11 +44,15 @@ import 'package:miser_api/src/model/recurring_payment.dart';
 import 'package:miser_api/src/model/scenario.dart';
 import 'package:miser_api/src/model/series_forecast.dart';
 import 'package:miser_api/src/model/sort_object.dart';
+import 'package:miser_api/src/model/source_month_spend.dart';
+import 'package:miser_api/src/model/spend_source.dart';
+import 'package:miser_api/src/model/spending_breakdown.dart';
 import 'package:miser_api/src/model/spending_forecast.dart';
 import 'package:miser_api/src/model/spending_history.dart';
 import 'package:miser_api/src/model/statement_response.dart';
 import 'package:miser_api/src/model/store_links.dart';
 import 'package:miser_api/src/model/sub_category.dart';
+import 'package:miser_api/src/model/sub_category_spend.dart';
 import 'package:miser_api/src/model/suggestion.dart';
 import 'package:miser_api/src/model/summary.dart';
 import 'package:miser_api/src/model/tip.dart';
@@ -75,6 +84,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AccountResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Bank':
           return Bank.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BrandSpend':
+          return BrandSpend.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BudgetRequest':
           return BudgetRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BudgetResponse':
@@ -85,6 +96,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return Cashflow.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Category':
           return Category.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CategoryBreakdown':
+          return CategoryBreakdown.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CategoryChange':
           return CategoryChange.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CategoryLine':
@@ -121,6 +134,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return MeResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MerchantSpend':
           return MerchantSpend.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MethodSpend':
+          return MethodSpend.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MonthSourceSpend':
+          return MonthSourceSpend.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MonthlyBySource':
+          return MonthlyBySource.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MonthlyFlow':
           return MonthlyFlow.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MonthlySeries':
@@ -153,6 +172,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SeriesForecast.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SortObject':
           return SortObject.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SourceMonthSpend':
+          return SourceMonthSpend.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SpendSource':
+          return SpendSource.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SpendingBreakdown':
+          return SpendingBreakdown.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SpendingForecast':
           return SpendingForecast.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SpendingHistory':
@@ -163,6 +188,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StoreLinks.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SubCategory':
           return SubCategory.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SubCategorySpend':
+          return SubCategorySpend.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Suggestion':
           return Suggestion.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Summary':

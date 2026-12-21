@@ -203,6 +203,9 @@ public class StatementService {
                     .category(payee != null ? payee.getCategory() : categorization.category())
                     .subCategory(payee != null ? payee.getSubCategory() : categorization.subCategory())
                     .brand(payee != null ? payee.getBrand() : null)
+                    .paymentMethod(raw.getPaymentMethod() != null ? raw.getPaymentMethod()
+                            : com.miser.moneyTracker.transaction.PaymentMethods.infer(
+                                    raw.getDescription(), statement.getCreditCard() != null))
                     .amount(raw.getAmount())
                     .transactionType("CREDIT".equals(raw.getType())
                             ? TransactionType.CREDIT : TransactionType.DEBIT)
