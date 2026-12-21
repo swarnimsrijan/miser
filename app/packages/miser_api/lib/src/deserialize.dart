@@ -45,6 +45,7 @@ import 'package:miser_api/src/model/scenario.dart';
 import 'package:miser_api/src/model/series_forecast.dart';
 import 'package:miser_api/src/model/sort_object.dart';
 import 'package:miser_api/src/model/source_month_spend.dart';
+import 'package:miser_api/src/model/source_usage.dart';
 import 'package:miser_api/src/model/spend_source.dart';
 import 'package:miser_api/src/model/spending_breakdown.dart';
 import 'package:miser_api/src/model/spending_forecast.dart';
@@ -180,6 +181,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SortObject.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SourceMonthSpend':
           return SourceMonthSpend.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SourceUsage':
+          return SourceUsage.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SpendSource':
           return SpendSource.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SpendingBreakdown':

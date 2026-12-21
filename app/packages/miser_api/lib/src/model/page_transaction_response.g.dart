@@ -11,14 +11,6 @@ abstract class _$PageTransactionResponseCWProxy {
 
   PageTransactionResponse totalElements(int? totalElements);
 
-  PageTransactionResponse size(int? size);
-
-  PageTransactionResponse content(List<TransactionResponse>? content);
-
-  PageTransactionResponse number(int? number);
-
-  PageTransactionResponse sort(SortObject? sort);
-
   PageTransactionResponse pageable(PageableObject? pageable);
 
   PageTransactionResponse numberOfElements(int? numberOfElements);
@@ -26,6 +18,14 @@ abstract class _$PageTransactionResponseCWProxy {
   PageTransactionResponse first(bool? first);
 
   PageTransactionResponse last(bool? last);
+
+  PageTransactionResponse size(int? size);
+
+  PageTransactionResponse content(List<TransactionResponse>? content);
+
+  PageTransactionResponse number(int? number);
+
+  PageTransactionResponse sort(SortObject? sort);
 
   PageTransactionResponse empty(bool? empty);
 
@@ -39,14 +39,14 @@ abstract class _$PageTransactionResponseCWProxy {
   PageTransactionResponse call({
     int? totalPages,
     int? totalElements,
-    int? size,
-    List<TransactionResponse>? content,
-    int? number,
-    SortObject? sort,
     PageableObject? pageable,
     int? numberOfElements,
     bool? first,
     bool? last,
+    int? size,
+    List<TransactionResponse>? content,
+    int? number,
+    SortObject? sort,
     bool? empty,
   });
 }
@@ -68,19 +68,6 @@ class _$PageTransactionResponseCWProxyImpl
       call(totalElements: totalElements);
 
   @override
-  PageTransactionResponse size(int? size) => call(size: size);
-
-  @override
-  PageTransactionResponse content(List<TransactionResponse>? content) =>
-      call(content: content);
-
-  @override
-  PageTransactionResponse number(int? number) => call(number: number);
-
-  @override
-  PageTransactionResponse sort(SortObject? sort) => call(sort: sort);
-
-  @override
   PageTransactionResponse pageable(PageableObject? pageable) =>
       call(pageable: pageable);
 
@@ -93,6 +80,19 @@ class _$PageTransactionResponseCWProxyImpl
 
   @override
   PageTransactionResponse last(bool? last) => call(last: last);
+
+  @override
+  PageTransactionResponse size(int? size) => call(size: size);
+
+  @override
+  PageTransactionResponse content(List<TransactionResponse>? content) =>
+      call(content: content);
+
+  @override
+  PageTransactionResponse number(int? number) => call(number: number);
+
+  @override
+  PageTransactionResponse sort(SortObject? sort) => call(sort: sort);
 
   @override
   PageTransactionResponse empty(bool? empty) => call(empty: empty);
@@ -108,14 +108,14 @@ class _$PageTransactionResponseCWProxyImpl
   PageTransactionResponse call({
     Object? totalPages = const $CopyWithPlaceholder(),
     Object? totalElements = const $CopyWithPlaceholder(),
-    Object? size = const $CopyWithPlaceholder(),
-    Object? content = const $CopyWithPlaceholder(),
-    Object? number = const $CopyWithPlaceholder(),
-    Object? sort = const $CopyWithPlaceholder(),
     Object? pageable = const $CopyWithPlaceholder(),
     Object? numberOfElements = const $CopyWithPlaceholder(),
     Object? first = const $CopyWithPlaceholder(),
     Object? last = const $CopyWithPlaceholder(),
+    Object? size = const $CopyWithPlaceholder(),
+    Object? content = const $CopyWithPlaceholder(),
+    Object? number = const $CopyWithPlaceholder(),
+    Object? sort = const $CopyWithPlaceholder(),
     Object? empty = const $CopyWithPlaceholder(),
   }) {
     return PageTransactionResponse(
@@ -127,22 +127,6 @@ class _$PageTransactionResponseCWProxyImpl
           ? _value.totalElements
           // ignore: cast_nullable_to_non_nullable
           : totalElements as int?,
-      size: size == const $CopyWithPlaceholder()
-          ? _value.size
-          // ignore: cast_nullable_to_non_nullable
-          : size as int?,
-      content: content == const $CopyWithPlaceholder()
-          ? _value.content
-          // ignore: cast_nullable_to_non_nullable
-          : content as List<TransactionResponse>?,
-      number: number == const $CopyWithPlaceholder()
-          ? _value.number
-          // ignore: cast_nullable_to_non_nullable
-          : number as int?,
-      sort: sort == const $CopyWithPlaceholder()
-          ? _value.sort
-          // ignore: cast_nullable_to_non_nullable
-          : sort as SortObject?,
       pageable: pageable == const $CopyWithPlaceholder()
           ? _value.pageable
           // ignore: cast_nullable_to_non_nullable
@@ -159,6 +143,22 @@ class _$PageTransactionResponseCWProxyImpl
           ? _value.last
           // ignore: cast_nullable_to_non_nullable
           : last as bool?,
+      size: size == const $CopyWithPlaceholder()
+          ? _value.size
+          // ignore: cast_nullable_to_non_nullable
+          : size as int?,
+      content: content == const $CopyWithPlaceholder()
+          ? _value.content
+          // ignore: cast_nullable_to_non_nullable
+          : content as List<TransactionResponse>?,
+      number: number == const $CopyWithPlaceholder()
+          ? _value.number
+          // ignore: cast_nullable_to_non_nullable
+          : number as int?,
+      sort: sort == const $CopyWithPlaceholder()
+          ? _value.sort
+          // ignore: cast_nullable_to_non_nullable
+          : sort as SortObject?,
       empty: empty == const $CopyWithPlaceholder()
           ? _value.empty
           // ignore: cast_nullable_to_non_nullable
@@ -188,6 +188,17 @@ PageTransactionResponse _$PageTransactionResponseFromJson(
       'totalElements',
       (v) => (v as num?)?.toInt(),
     ),
+    pageable: $checkedConvert(
+      'pageable',
+      (v) =>
+          v == null ? null : PageableObject.fromJson(v as Map<String, dynamic>),
+    ),
+    numberOfElements: $checkedConvert(
+      'numberOfElements',
+      (v) => (v as num?)?.toInt(),
+    ),
+    first: $checkedConvert('first', (v) => v as bool?),
+    last: $checkedConvert('last', (v) => v as bool?),
     size: $checkedConvert('size', (v) => (v as num?)?.toInt()),
     content: $checkedConvert(
       'content',
@@ -200,17 +211,6 @@ PageTransactionResponse _$PageTransactionResponseFromJson(
       'sort',
       (v) => v == null ? null : SortObject.fromJson(v as Map<String, dynamic>),
     ),
-    pageable: $checkedConvert(
-      'pageable',
-      (v) =>
-          v == null ? null : PageableObject.fromJson(v as Map<String, dynamic>),
-    ),
-    numberOfElements: $checkedConvert(
-      'numberOfElements',
-      (v) => (v as num?)?.toInt(),
-    ),
-    first: $checkedConvert('first', (v) => v as bool?),
-    last: $checkedConvert('last', (v) => v as bool?),
     empty: $checkedConvert('empty', (v) => v as bool?),
   );
   return val;
@@ -221,13 +221,13 @@ Map<String, dynamic> _$PageTransactionResponseToJson(
 ) => <String, dynamic>{
   'totalPages': ?instance.totalPages,
   'totalElements': ?instance.totalElements,
-  'size': ?instance.size,
-  'content': ?instance.content?.map((e) => e.toJson()).toList(),
-  'number': ?instance.number,
-  'sort': ?instance.sort?.toJson(),
   'pageable': ?instance.pageable?.toJson(),
   'numberOfElements': ?instance.numberOfElements,
   'first': ?instance.first,
   'last': ?instance.last,
+  'size': ?instance.size,
+  'content': ?instance.content?.map((e) => e.toJson()).toList(),
+  'number': ?instance.number,
+  'sort': ?instance.sort?.toJson(),
   'empty': ?instance.empty,
 };

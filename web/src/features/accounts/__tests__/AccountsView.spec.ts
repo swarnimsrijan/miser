@@ -251,6 +251,27 @@ describe('AccountsView', () => {
     wrapper.unmount()
   })
 
+  it('deletes a card only after saying what goes with it', async () => {
+    const card = { id: 7, bankId: 1, bankName: 'Axis Bank', cardName: 'Old card', maskedNumber: '1234', currency: 'INR', status: 'CLOSED' }
+    const api = fakeApi({
+      'GET /api/accounts': { body: [] },
+      'GET /api/credit-cards': [{ body: [card] }, { body: [] }],
+      'GET /api/upi-ids': { body: [] },
+      'GET /api/credit-cards/7/usage': { body: { statements: 2, transactions: 41, upiIds: 1 } },
+      'DELETE /api/credit-cards/7': { status: 204 },
+    })
+    const { wrapper } = await mountWithApp(Host, { attachTo: document.body })
+    await settle()
+    await click('delete-card')
+    expect(document.body.textContent).toContain('Delete Old card · 1234?')
+    expect(document.body.textContent).toContain('2 statements, 41 transactions, 1 UPI ID')
+    expect(api.calls('DELETE', '/api/credit-cards/7')).toHaveLength(0)
+    await click('confirm')
+    expect(api.calls('DELETE', '/api/credit-cards/7')).toHaveLength(1)
+    expect(wrapper.text()).toContain('No credit cards yet')
+    wrapper.unmount()
+  })
+
   it('does not post without a card name', async () => {
     const api = fakeApi({ 'GET /api/accounts': { body: [] }, 'GET /api/credit-cards': { body: [] }, 'GET /api/banks': { body: [banks[0]] } })
     const { wrapper } = await mountWithApp(Host, { attachTo: document.body })

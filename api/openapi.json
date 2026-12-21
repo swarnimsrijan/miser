@@ -117,6 +117,28 @@
                         }
                     }
                 }
+            },
+            "delete": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "deleteCreditCard",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
             }
         },
         "/api/budgets/{categoryId}": {
@@ -219,6 +241,28 @@
                                 }
                             }
                         }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "deleteAccount",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
                     }
                 }
             }
@@ -1618,6 +1662,37 @@
                 }
             }
         },
+        "/api/credit-cards/{id}/usage": {
+            "get": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "creditCardUsage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SourceUsage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/categories": {
             "get": {
                 "tags": [
@@ -1773,6 +1848,37 @@
                     }
                 },
                 "security": []
+            }
+        },
+        "/api/accounts/{id}/usage": {
+            "get": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "accountUsage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SourceUsage"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/statements/{id}": {
@@ -2748,6 +2854,19 @@
                         "type": "integer",
                         "format": "int64"
                     },
+                    "pageable": {
+                        "$ref": "#/components/schemas/PageableObject"
+                    },
+                    "numberOfElements": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "first": {
+                        "type": "boolean"
+                    },
+                    "last": {
+                        "type": "boolean"
+                    },
                     "size": {
                         "type": "integer",
                         "format": "int32"
@@ -2765,19 +2884,6 @@
                     "sort": {
                         "$ref": "#/components/schemas/SortObject"
                     },
-                    "pageable": {
-                        "$ref": "#/components/schemas/PageableObject"
-                    },
-                    "numberOfElements": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "first": {
-                        "type": "boolean"
-                    },
-                    "last": {
-                        "type": "boolean"
-                    },
                     "empty": {
                         "type": "boolean"
                     }
@@ -2786,13 +2892,6 @@
             "PageableObject": {
                 "type": "object",
                 "properties": {
-                    "offset": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "sort": {
-                        "$ref": "#/components/schemas/SortObject"
-                    },
                     "paged": {
                         "type": "boolean"
                     },
@@ -2806,19 +2905,26 @@
                     },
                     "unpaged": {
                         "type": "boolean"
+                    },
+                    "offset": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "sort": {
+                        "$ref": "#/components/schemas/SortObject"
                     }
                 }
             },
             "SortObject": {
                 "type": "object",
                 "properties": {
-                    "empty": {
-                        "type": "boolean"
-                    },
                     "sorted": {
                         "type": "boolean"
                     },
                     "unsorted": {
+                        "type": "boolean"
+                    },
+                    "empty": {
                         "type": "boolean"
                     }
                 }
@@ -3042,13 +3148,13 @@
                             "format": "double"
                         }
                     },
-                    "total": {
-                        "type": "number",
-                        "format": "double"
-                    },
                     "nonZeroMonths": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "total": {
+                        "type": "number",
+                        "format": "double"
                     }
                 }
             },
@@ -3486,6 +3592,23 @@
                         "items": {
                             "$ref": "#/components/schemas/UpiHandle"
                         }
+                    }
+                }
+            },
+            "SourceUsage": {
+                "type": "object",
+                "properties": {
+                    "statements": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "transactions": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "upiIds": {
+                        "type": "integer",
+                        "format": "int64"
                     }
                 }
             },

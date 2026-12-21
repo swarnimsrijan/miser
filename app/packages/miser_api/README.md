@@ -107,6 +107,10 @@ Class | Method | HTTP request | Description
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**csv**](doc/ReportControllerApi.md#csv) | **GET** /api/reports/csv | 
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**excel**](doc/ReportControllerApi.md#excel) | **GET** /api/reports/excel | 
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**pdf**](doc/ReportControllerApi.md#pdf) | **GET** /api/reports/pdf | 
+[*SourceDeletionControllerApi*](doc/SourceDeletionControllerApi.md) | [**accountUsage**](doc/SourceDeletionControllerApi.md#accountusage) | **GET** /api/accounts/{id}/usage | 
+[*SourceDeletionControllerApi*](doc/SourceDeletionControllerApi.md) | [**creditCardUsage**](doc/SourceDeletionControllerApi.md#creditcardusage) | **GET** /api/credit-cards/{id}/usage | 
+[*SourceDeletionControllerApi*](doc/SourceDeletionControllerApi.md) | [**deleteAccount**](doc/SourceDeletionControllerApi.md#deleteaccount) | **DELETE** /api/accounts/{id} | 
+[*SourceDeletionControllerApi*](doc/SourceDeletionControllerApi.md) | [**deleteCreditCard**](doc/SourceDeletionControllerApi.md#deletecreditcard) | **DELETE** /api/credit-cards/{id} | 
 [*SpendingBreakdownControllerApi*](doc/SpendingBreakdownControllerApi.md) | [**monthlyBySource**](doc/SpendingBreakdownControllerApi.md#monthlybysource) | **GET** /api/dashboard/monthly-by-source | 
 [*SpendingBreakdownControllerApi*](doc/SpendingBreakdownControllerApi.md) | [**spendingBreakdown**](doc/SpendingBreakdownControllerApi.md#spendingbreakdown) | **GET** /api/dashboard/breakdown | 
 [*SpendingSeriesControllerApi*](doc/SpendingSeriesControllerApi.md) | [**history**](doc/SpendingSeriesControllerApi.md#history) | **GET** /api/insights/series | 
@@ -173,6 +177,7 @@ Class | Method | HTTP request | Description
  - [SeriesForecast](doc/SeriesForecast.md)
  - [SortObject](doc/SortObject.md)
  - [SourceMonthSpend](doc/SourceMonthSpend.md)
+ - [SourceUsage](doc/SourceUsage.md)
  - [SpendSource](doc/SpendSource.md)
  - [SpendingBreakdown](doc/SpendingBreakdown.md)
  - [SpendingForecast](doc/SpendingForecast.md)

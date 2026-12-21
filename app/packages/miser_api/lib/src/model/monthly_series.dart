@@ -30,9 +30,9 @@ class MonthlySeries {
 
      this.values,
 
-     this.total,
-
      this.nonZeroMonths,
+
+     this.total,
   });
 
   @JsonKey(
@@ -97,18 +97,6 @@ class MonthlySeries {
 
   @JsonKey(
     
-    name: r'total',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final double? total;
-
-
-
-  @JsonKey(
-    
     name: r'nonZeroMonths',
     required: false,
     includeIfNull: false,
@@ -116,6 +104,18 @@ class MonthlySeries {
 
 
   final int? nonZeroMonths;
+
+
+
+  @JsonKey(
+    
+    name: r'total',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final double? total;
 
 
 
@@ -128,8 +128,8 @@ class MonthlySeries {
       other.categoryId == categoryId &&
       other.months == months &&
       other.values == values &&
-      other.total == total &&
-      other.nonZeroMonths == nonZeroMonths;
+      other.nonZeroMonths == nonZeroMonths &&
+      other.total == total;
 
     @override
     int get hashCode =>
@@ -138,8 +138,8 @@ class MonthlySeries {
         categoryId.hashCode +
         months.hashCode +
         values.hashCode +
-        total.hashCode +
-        nonZeroMonths.hashCode;
+        nonZeroMonths.hashCode +
+        total.hashCode;
 
   factory MonthlySeries.fromJson(Map<String, dynamic> json) => _$MonthlySeriesFromJson(json);
 

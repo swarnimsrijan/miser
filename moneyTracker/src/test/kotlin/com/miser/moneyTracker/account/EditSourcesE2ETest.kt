@@ -8,12 +8,14 @@ import org.springframework.boot.resttestclient.TestRestTemplate
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.Import
+import org.springframework.core.io.ByteArrayResource
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.util.LinkedMultiValueMap
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import kotlin.test.assertEquals
@@ -123,6 +125,69 @@ class EditSourcesE2ETest {
             assertEquals(HttpStatus.NOT_FOUND, call(other, HttpMethod.PUT, url, body, check = false).statusCode, url)
         }
         assertTrue(call(token, HttpMethod.GET, "/api/accounts").json().list().any { it["id"].asLong() == accountId })
+    }
+
+    @Test
+    fun `deleting a card takes its statements, transactions and UPI IDs, and frees the bank side of its bill payment`() {
+        val token = TestJwtConfiguration.token("kc-del-src", "delsrc@test.com", "Del")
+        val other = TestJwtConfiguration.token("kc-del-src-2", "delsrc2@test.com", "Other")
+        val bank = call(token, HttpMethod.GET, "/api/banks").json().list().first { it["kind"].asText() == "BANK" }["id"].asLong()
+        val accountId = call(token, HttpMethod.POST, "/api/accounts", mapOf(
+            "bankId" to bank, "nickname" to "Main", "accountType" to "SAVINGS", "currency" to "INR",
+        )).json()["id"].asLong()
+        val cardId = call(token, HttpMethod.POST, "/api/credit-cards", mapOf(
+            "bankId" to bank, "cardName" to "Old card", "currency" to "INR",
+        )).json()["id"].asLong()
+        call(token, HttpMethod.POST, "/api/upi-ids", mapOf("handle" to "old@okcard", "creditCardId" to cardId))
+        upload(token, "creditCardId", cardId, "card.csv", """
+            Date,Description,Amount
+            03/03/2026,Example Books,1000.00
+            20/03/2026,PAYMENT RECEIVED THANK YOU,-1000.00
+        """.trimIndent())
+        upload(token, "accountId", accountId, "bank.csv", """
+            Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance
+            19/03/2026,CC PAYMENT EXAMPLE CARD,1000.00,,9000.00
+            21/03/2026,UPI-CORNER SHOP-shop@okbank-1,80.00,,8920.00
+        """.trimIndent())
+        val billPaid = { txns(token).first { it["description"].asText().startsWith("CC PAYMENT") } }
+        assertTrue(billPaid()["transfer"].asBoolean(), "paired with the card's payment")
+
+        // Another user can't see or delete it.
+        assertEquals(HttpStatus.NOT_FOUND, call(other, HttpMethod.GET, "/api/credit-cards/$cardId/usage", check = false).statusCode)
+        assertEquals(HttpStatus.NOT_FOUND, call(other, HttpMethod.DELETE, "/api/credit-cards/$cardId", check = false).statusCode)
+
+        val usage = call(token, HttpMethod.GET, "/api/credit-cards/$cardId/usage").json()
+        assertEquals(1, usage["statements"].asInt())
+        assertEquals(2, usage["transactions"].asInt())
+        assertEquals(1, usage["upiIds"].asInt())
+
+        assertEquals(HttpStatus.NO_CONTENT, call(token, HttpMethod.DELETE, "/api/credit-cards/$cardId").statusCode)
+        assertTrue(call(token, HttpMethod.GET, "/api/credit-cards").json().isEmpty)
+        assertTrue(call(token, HttpMethod.GET, "/api/upi-ids").json().isEmpty)
+        assertEquals(1, call(token, HttpMethod.GET, "/api/statements").json().size(), "only the bank statement is left")
+        assertEquals(2, txns(token).size, "the card's two transactions are gone")
+        // With the card gone, the bill payment is money that left the bank again.
+        assertTrue(!billPaid()["transfer"].asBoolean())
+        assertEquals(HttpStatus.NOT_FOUND, call(token, HttpMethod.DELETE, "/api/credit-cards/$cardId", check = false).statusCode)
+
+        // An account goes the same way.
+        assertEquals(2, call(token, HttpMethod.GET, "/api/accounts/$accountId/usage").json()["transactions"].asInt())
+        assertEquals(HttpStatus.NO_CONTENT, call(token, HttpMethod.DELETE, "/api/accounts/$accountId").statusCode)
+        assertTrue(call(token, HttpMethod.GET, "/api/accounts").json().isEmpty)
+        assertTrue(txns(token).isEmpty())
+        assertTrue(call(token, HttpMethod.GET, "/api/statements").json().isEmpty)
+    }
+
+    private fun txns(token: String) = call(token, HttpMethod.GET, "/api/transactions?size=200").json()["content"].list()
+
+    private fun upload(token: String, field: String, id: Long, name: String, csv: String) {
+        val body = LinkedMultiValueMap<String, Any>().apply {
+            add("file", object : ByteArrayResource(csv.toByteArray()) { override fun getFilename() = name })
+            add(field, id.toString())
+        }
+        val headers = HttpHeaders().apply { setBearerAuth(token); contentType = MediaType.MULTIPART_FORM_DATA }
+        val r = rest.exchange("/api/statements/upload", HttpMethod.POST, HttpEntity(body, headers), String::class.java)
+        assertTrue(r.statusCode.is2xxSuccessful, "upload $name -> ${r.statusCode} ${r.body}")
     }
 
     private fun call(token: String, method: HttpMethod, url: String, body: Any? = null, check: Boolean = true): ResponseEntity<String> {

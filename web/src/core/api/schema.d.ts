@@ -30,7 +30,7 @@ export interface paths {
         get?: never;
         put: operations["updateCreditCard"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteCreditCard"];
         options?: never;
         head?: never;
         patch?: never;
@@ -62,7 +62,7 @@ export interface paths {
         get?: never;
         put: operations["updateAccount"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAccount"];
         options?: never;
         head?: never;
         patch?: never;
@@ -628,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/credit-cards/{id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["creditCardUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/categories": {
         parameters: {
             query?: never;
@@ -716,6 +732,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["config"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/accounts/{id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accountUsage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1082,34 +1114,34 @@ export interface components {
             totalPages?: number;
             /** Format: int64 */
             totalElements?: number;
+            pageable?: components["schemas"]["PageableObject"];
+            /** Format: int32 */
+            numberOfElements?: number;
+            first?: boolean;
+            last?: boolean;
             /** Format: int32 */
             size?: number;
             content?: components["schemas"]["TransactionResponse"][];
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
-            pageable?: components["schemas"]["PageableObject"];
-            /** Format: int32 */
-            numberOfElements?: number;
-            first?: boolean;
-            last?: boolean;
             empty?: boolean;
         };
         PageableObject: {
-            /** Format: int64 */
-            offset?: number;
-            sort?: components["schemas"]["SortObject"];
             paged?: boolean;
             /** Format: int32 */
             pageNumber?: number;
             /** Format: int32 */
             pageSize?: number;
             unpaged?: boolean;
+            /** Format: int64 */
+            offset?: number;
+            sort?: components["schemas"]["SortObject"];
         };
         SortObject: {
-            empty?: boolean;
             sorted?: boolean;
             unsorted?: boolean;
+            empty?: boolean;
         };
         Evidence: {
             label?: string;
@@ -1185,10 +1217,10 @@ export interface components {
             categoryId?: number;
             months?: string[];
             values?: number[];
-            /** Format: double */
-            total?: number;
             /** Format: int32 */
             nonZeroMonths?: number;
+            /** Format: double */
+            total?: number;
         };
         SpendingHistory: {
             from?: string;
@@ -1342,6 +1374,14 @@ export interface components {
             transactionCount?: number;
             upiIds?: components["schemas"]["UpiHandle"][];
         };
+        SourceUsage: {
+            /** Format: int64 */
+            statements?: number;
+            /** Format: int64 */
+            transactions?: number;
+            /** Format: int64 */
+            upiIds?: number;
+        };
         Category: {
             /** Format: int64 */
             id?: number;
@@ -1464,6 +1504,26 @@ export interface operations {
             };
         };
     };
+    deleteCreditCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     upsert: {
         parameters: {
             query?: never;
@@ -1533,6 +1593,26 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["AccountResponse"];
                 };
+            };
+        };
+    };
+    deleteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2485,6 +2565,28 @@ export interface operations {
             };
         };
     };
+    creditCardUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SourceUsage"];
+                };
+            };
+        };
+    };
     getAll_3: {
         parameters: {
             query?: never;
@@ -2605,6 +2707,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ClientConfig"];
+                };
+            };
+        };
+    };
+    accountUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SourceUsage"];
                 };
             };
         };

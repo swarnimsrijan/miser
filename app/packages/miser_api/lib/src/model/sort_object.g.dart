@@ -7,11 +7,11 @@ part of 'sort_object.dart';
 // **************************************************************************
 
 abstract class _$SortObjectCWProxy {
-  SortObject empty(bool? empty);
-
   SortObject sorted(bool? sorted);
 
   SortObject unsorted(bool? unsorted);
+
+  SortObject empty(bool? empty);
 
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SortObject(...).copyWith.fieldName(value)`.
@@ -20,7 +20,7 @@ abstract class _$SortObjectCWProxy {
   /// ```dart
   /// SortObject(...).copyWith(id: 12, name: "My name")
   /// ```
-  SortObject call({bool? empty, bool? sorted, bool? unsorted});
+  SortObject call({bool? sorted, bool? unsorted, bool? empty});
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -31,13 +31,13 @@ class _$SortObjectCWProxyImpl implements _$SortObjectCWProxy {
   final SortObject _value;
 
   @override
-  SortObject empty(bool? empty) => call(empty: empty);
-
-  @override
   SortObject sorted(bool? sorted) => call(sorted: sorted);
 
   @override
   SortObject unsorted(bool? unsorted) => call(unsorted: unsorted);
+
+  @override
+  SortObject empty(bool? empty) => call(empty: empty);
 
   @override
   /// Creates a new instance with the provided field values.
@@ -48,15 +48,11 @@ class _$SortObjectCWProxyImpl implements _$SortObjectCWProxy {
   /// SortObject(...).copyWith(id: 12, name: "My name")
   /// ```
   SortObject call({
-    Object? empty = const $CopyWithPlaceholder(),
     Object? sorted = const $CopyWithPlaceholder(),
     Object? unsorted = const $CopyWithPlaceholder(),
+    Object? empty = const $CopyWithPlaceholder(),
   }) {
     return SortObject(
-      empty: empty == const $CopyWithPlaceholder()
-          ? _value.empty
-          // ignore: cast_nullable_to_non_nullable
-          : empty as bool?,
       sorted: sorted == const $CopyWithPlaceholder()
           ? _value.sorted
           // ignore: cast_nullable_to_non_nullable
@@ -65,6 +61,10 @@ class _$SortObjectCWProxyImpl implements _$SortObjectCWProxy {
           ? _value.unsorted
           // ignore: cast_nullable_to_non_nullable
           : unsorted as bool?,
+      empty: empty == const $CopyWithPlaceholder()
+          ? _value.empty
+          // ignore: cast_nullable_to_non_nullable
+          : empty as bool?,
     );
   }
 }
@@ -83,16 +83,16 @@ extension $SortObjectCopyWith on SortObject {
 SortObject _$SortObjectFromJson(Map<String, dynamic> json) =>
     $checkedCreate('SortObject', json, ($checkedConvert) {
       final val = SortObject(
-        empty: $checkedConvert('empty', (v) => v as bool?),
         sorted: $checkedConvert('sorted', (v) => v as bool?),
         unsorted: $checkedConvert('unsorted', (v) => v as bool?),
+        empty: $checkedConvert('empty', (v) => v as bool?),
       );
       return val;
     });
 
 Map<String, dynamic> _$SortObjectToJson(SortObject instance) =>
     <String, dynamic>{
-      'empty': ?instance.empty,
       'sorted': ?instance.sorted,
       'unsorted': ?instance.unsorted,
+      'empty': ?instance.empty,
     };
