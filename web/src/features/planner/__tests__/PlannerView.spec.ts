@@ -1,7 +1,7 @@
 import { defineComponent, h } from 'vue'
 import { VApp } from 'vuetify/components'
 import PlannerView from '@/features/planner/PlannerView.vue'
-import SavingsChart from '@/features/planner/SavingsChart.vue'
+import SavingsChart from '@/features/planner/components/SavingsChart.vue'
 import {
   basedOnLabel,
   categoryChangeLabel,

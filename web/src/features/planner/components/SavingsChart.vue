@@ -16,7 +16,7 @@ import {
   type ChartOptions,
 } from 'chart.js'
 import { formatCompactINR } from '@/shared/utils/format'
-import type { ChartSeries } from './planner'
+import type { ChartSeries } from '../planner'
 
 ChartJS.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Legend, Filler)
 
