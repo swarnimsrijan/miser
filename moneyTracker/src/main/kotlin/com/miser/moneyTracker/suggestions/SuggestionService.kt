@@ -82,7 +82,8 @@ class SuggestionService(
     }
 
     private fun generate(userId: Long, today: LocalDate): List<Suggestion> {
-        val history = series.history(userId, 12, today)
+        // Two years, so overspend can compare with the same months last year.
+        val history = series.history(userId, HISTORY_MONTHS, today)
         val baseline = analytics.baseline(userId)
         val month = YearMonth.from(today)
         val ctx = SuggestionContext(
@@ -123,6 +124,8 @@ class SuggestionService(
             }.list().toMap()
 
     companion object {
+        const val HISTORY_MONTHS = 24
+
         /** Dismissed or done suggestions come back after this long if they still apply. */
         const val HIDE_DAYS = 90L
     }
