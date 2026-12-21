@@ -122,7 +122,7 @@ describe('UploadView', () => {
     await click('password-submit')
 
     expect(dialog().props('open')).toBe(false)
-    expect(byTest('upload-result')!.textContent).toContain('Imported 42 transactions from HDFC')
+    expect(byTest('upload-summary')!.textContent).toContain('Imported 42 transactions from HDFC')
     expect(byTest('upload-result')!.textContent).toContain('PROCESSED')
     expect(byTest('upload-result')!.textContent).toContain('hdfc-savings-v2')
 
@@ -216,9 +216,10 @@ describe('UploadView', () => {
     expect(uploads.every((r) => r.form!.get('creditCardId') === '7')).toBe(true)
     const ok = [...document.querySelectorAll('[data-test="upload-result"]')].map((e) => e.textContent)
     expect(ok).toHaveLength(2)
-    expect(ok[0]).toContain('jun.pdf: Imported 42 transactions')
-    expect(ok[1]).toContain('aug.pdf: Imported 7 transactions')
-    expect(byTest('upload-error')!.textContent).toContain('jul.pdf: Unsupported statement layout')
+    expect(ok[0]).toContain('jun.pdf · 42 transactions')
+    expect(ok[1]).toContain('aug.pdf · 7 transactions')
+    expect(byTest('upload-error')!.textContent).toContain('jul.pdf · Unsupported statement layout')
+    expect(byTest('upload-summary')!.textContent).toContain('Imported 2 statements · 49 transactions · 1 failed')
     // Each success refreshes the history.
     expect(api.calls('GET', '/api/statements')).toHaveLength(3)
     wrapper.unmount()
@@ -236,6 +237,41 @@ describe('UploadView', () => {
     expect(wrapper.findComponent(PasswordDialog).props('open')).toBe(false)
     expect(api.calls('POST', '/api/statements/upload').map((r) => r.form!.get('password'))).toEqual([null, 'shared', null, 'shared'])
     expect(document.querySelectorAll('[data-test="upload-result"]')).toHaveLength(2)
+    wrapper.unmount()
+  })
+
+  it('closes the results by itself when nothing failed, counting duplicates as skipped', async () => {
+    const duplicate = { status: 409, body: { status: 409, message: 'This statement has already been uploaded' } }
+    fakeApi(routes([{ status: 201, body: done }, duplicate]))
+    const wrapper = await mountUpload()
+    await chooseFiles(wrapper, ['a.pdf', 'b.pdf'])
+    vi.useFakeTimers()
+    try {
+      await click('upload')
+      expect(byTest('upload-summary')!.textContent).toContain('Imported 1 statement · 42 transactions · 1 already uploaded')
+      expect(byTest('upload-error')!.textContent).toContain('Already uploaded')
+      await vi.runOnlyPendingTimersAsync()
+      expect(byTest('upload-summary')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+    wrapper.unmount()
+  })
+
+  it('keeps failures until removed, one by one or all at once', async () => {
+    const unsupported = { status: 422, body: { status: 422, message: 'Unsupported statement layout' } }
+    fakeApi(routes([{ status: 201, body: done }, unsupported, unsupported]))
+    const wrapper = await mountUpload()
+    await chooseFiles(wrapper, ['a.pdf', 'b.pdf', 'c.pdf'])
+    await click('upload')
+    expect(document.querySelectorAll('[data-test="remove-result"]')).toHaveLength(3)
+    ;(document.querySelector('[data-test="remove-result"]') as HTMLElement).click()
+    await settle()
+    expect(document.querySelectorAll('[data-test="upload-result"]')).toHaveLength(0)
+    expect(document.querySelectorAll('[data-test="upload-error"]')).toHaveLength(2)
+    ;(byTest('upload-summary')!.querySelector('button[aria-label="Dismiss"]') as HTMLElement).click()
+    await settle()
+    expect(byTest('upload-summary')).toBeNull()
     wrapper.unmount()
   })
 

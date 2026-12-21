@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { mdiBankOutline, mdiCloudUploadOutline, mdiCreditCardOutline, mdiPaperclip } from '@mdi/js'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { mdiAlertCircle, mdiBankOutline, mdiCheckCircle, mdiClose, mdiCloudUploadOutline, mdiCreditCardOutline, mdiInformation, mdiPaperclip } from '@mdi/js'
 import { useApi } from '@/core/api/client'
 import type { AsyncState } from '@/shared/composables/useAsync'
 import { useAction } from '@/shared/composables/useAction'
@@ -12,7 +12,10 @@ import { toApiError } from '@/core/api/errors'
 import { usePasswordPrompt } from '../usePasswordPrompt'
 
 type Target = 'account' | 'card'
-type FileResult = { name: string; statement?: Statement; error?: string }
+type FileResult = { id: number; name: string; statement?: Statement; error?: string; skipped?: boolean }
+
+/** Results close by themselves after this long, unless something failed. */
+const AUTO_CLOSE_MS = 8000
 
 /**
  * New upload: pick account or card, pick one or more files, upload them one by
@@ -29,6 +32,36 @@ const files = ref<File[]>([])
 const current = ref<File | null>(null)
 const upload = useAction()
 const results = ref<FileResult[]>([])
+let resultSeq = 0
+let closeTimer: ReturnType<typeof setTimeout> | undefined
+const imported = computed(() => results.value.filter((r) => r.statement))
+const skipped = computed(() => results.value.filter((r) => r.skipped))
+const failed = computed(() => results.value.filter((r) => r.error && !r.skipped))
+const summaryType = computed(() => (failed.value.length === 0 ? 'success' : imported.value.length > 0 ? 'warning' : 'error'))
+const summary = computed(() => {
+  const ok = imported.value
+  const txns = ok.reduce((n, r) => n + (r.statement!.transactionCount ?? 0), 0)
+  const parts: string[] = []
+  if (results.value.length === 1 && ok.length === 1) {
+    const s = ok[0]!.statement!
+    parts.push(`Imported ${txns} transactions${s.issuer ? ` from ${s.issuer}` : ''}`)
+  } else if (ok.length > 0) {
+    parts.push(`Imported ${ok.length} statement${ok.length === 1 ? '' : 's'} · ${txns} transactions`)
+  }
+  if (skipped.value.length) parts.push(`${skipped.value.length} already uploaded`)
+  if (failed.value.length) parts.push(`${failed.value.length} failed`)
+  return parts.join(' · ')
+})
+
+function clearResults() {
+  clearTimeout(closeTimer)
+  results.value = []
+}
+function removeResult(id: number) {
+  results.value = results.value.filter((r) => r.id !== id)
+  if (results.value.length === 0) clearTimeout(closeTimer)
+}
+onBeforeUnmount(() => clearTimeout(closeTimer))
 const addingAccount = ref(false)
 const addingCard = ref(false)
 const password = usePasswordPrompt()
@@ -75,7 +108,7 @@ async function submit() {
   const picked = [...files.value]
   const id = selectedId.value
   if (picked.length === 0 || id == null) return
-  results.value = []
+  clearResults()
   const t = target.value === 'account' ? { accountId: id } : { creditCardId: id }
   // Statements from one card usually share a password: offer the last one that
   // worked before asking again. Held only for this batch, never stored or logged.
@@ -95,15 +128,18 @@ async function submit() {
       }
       try {
         const res = await uploadWithPasswordRetry(api, f, t, prompt)
-        results.value.push(res === null ? { name: f.name, error: 'Upload cancelled.' } : { name: f.name, statement: res })
+        results.value.push(res === null ? { id: ++resultSeq, name: f.name, error: 'Upload cancelled.' } : { id: ++resultSeq, name: f.name, statement: res })
         if (res !== null) emit('uploaded', res)
       } catch (e) {
-        results.value.push({ name: f.name, error: toApiError(e).message })
+        const err = toApiError(e)
+        // 409: same file uploaded before. Nothing went wrong, nothing to import.
+        results.value.push({ id: ++resultSeq, name: f.name, error: err.status === 409 ? 'Already uploaded' : err.message, skipped: err.status === 409 })
       }
     }
   })
   lastPassword = null
   current.value = null
+  if (results.value.length > 0 && failed.value.length === 0) closeTimer = setTimeout(clearResults, AUTO_CLOSE_MS)
   files.value = files.value.filter((f) => !results.value.some((r) => r.statement && r.name === f.name))
 }
 </script>
@@ -141,19 +177,50 @@ async function submit() {
       <v-alert v-if="upload.error.value" type="error" variant="tonal" class="my-3" closable data-test="upload-error" @click:close="upload.reset()">
         {{ upload.error.value }}
       </v-alert>
-      <template v-for="(r, i) in results" :key="i">
-        <v-alert v-if="r.statement" type="success" variant="tonal" class="my-3" data-test="upload-result">
-          <div class="font-weight-medium">
-            <span v-if="results.length > 1">{{ r.name }}: </span>Imported {{ r.statement.transactionCount ?? 0 }} transactions{{ r.statement.issuer ? ` from ${r.statement.issuer}` : '' }}.
-          </div>
-          <div class="text-body-medium">
-            Status: {{ r.statement.status ?? '—' }} · Issuer: {{ r.statement.issuer ?? 'Unknown' }} · Layout: {{ r.statement.parserLayout ?? '—' }}
-          </div>
-        </v-alert>
-        <v-alert v-else type="error" variant="tonal" class="my-3" data-test="upload-error">
-          <span v-if="results.length > 1">{{ r.name }}: </span>{{ r.error }}
-        </v-alert>
-      </template>
+      <v-alert
+        v-if="results.length"
+        :type="summaryType"
+        variant="tonal"
+        density="compact"
+        closable
+        close-label="Dismiss"
+        class="my-3"
+        data-test="upload-summary"
+        @click:close="clearResults"
+      >
+        <div class="font-weight-medium">{{ summary }}</div>
+        <v-list density="compact" bg-color="transparent" class="pa-0">
+          <v-list-item
+            v-for="r in results"
+            :key="r.id"
+            class="px-0"
+            min-height="32"
+            :data-test="r.statement ? 'upload-result' : 'upload-error'"
+          >
+            <template #prepend>
+              <v-icon
+                :icon="r.statement ? mdiCheckCircle : r.skipped ? mdiInformation : mdiAlertCircle"
+                :color="r.statement ? 'success' : r.skipped ? 'info' : 'error'"
+                size="18"
+                class="me-2"
+              />
+            </template>
+            <div class="text-body-medium text-truncate">
+              <span class="font-weight-medium">{{ r.name }}</span>
+              <span class="text-medium-emphasis">
+                ·
+                <template v-if="r.statement">
+                  {{ r.statement.transactionCount ?? 0 }} transactions · {{ r.statement.status ?? '—' }} · {{ r.statement.parserLayout ?? '—' }}
+                </template>
+                <template v-else>{{ r.error }}</template>
+              </span>
+            </div>
+            <template #append>
+              <v-btn :icon="mdiClose" size="x-small" variant="text" :aria-label="`Remove ${r.name}`" data-test="remove-result" @click="removeResult(r.id)" />
+            </template>
+          </v-list-item>
+        </v-list>
+      </v-alert>
     </v-card-text>
     <v-card-actions class="px-4 pb-4">
       <v-btn color="primary" variant="flat" :prepend-icon="mdiCloudUploadOutline" :disabled="!canUpload" :loading="upload.busy.value" data-test="upload" @click="submit">
