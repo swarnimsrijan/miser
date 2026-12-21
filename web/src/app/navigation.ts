@@ -1,23 +1,12 @@
-import { mdiAccountCircle, mdiBankOutline, mdiCalendarSync, mdiChartTimelineVariant, mdiDotsHorizontal, mdiFlagCheckered, mdiFormatListBulleted, mdiHomeOutline, mdiTrayArrowUp, mdiWalletOutline } from '@mdi/js'
+import { mdiDotsHorizontal } from '@mdi/js'
+import { features } from '@/features'
+import type { NavEntry } from './feature'
 
-export interface Destination {
+export interface Destination extends NavEntry {
   path: string
-  label: string
-  icon: string
-  /** Shown in the phone bottom bar (the rest live under More). */
-  primary?: boolean
 }
 
-export const destinations: Destination[] = [
-  { path: '/', label: 'Home', icon: mdiHomeOutline, primary: true },
-  { path: '/upload', label: 'Upload', icon: mdiTrayArrowUp, primary: true },
-  { path: '/transactions', label: 'Transactions', icon: mdiFormatListBulleted, primary: true },
-  { path: '/budgets', label: 'Budgets', icon: mdiWalletOutline, primary: true },
-  { path: '/goals', label: 'Goals', icon: mdiFlagCheckered },
-  { path: '/planner', label: 'Planner', icon: mdiChartTimelineVariant },
-  { path: '/recurring', label: 'Recurring', icon: mdiCalendarSync },
-  { path: '/accounts', label: 'Accounts', icon: mdiBankOutline },
-  { path: '/profile', label: 'Profile', icon: mdiAccountCircle },
-]
+/** Navigation entries, built from the feature list (see features/index.ts). */
+export const destinations: Destination[] = features.flatMap((f) => (f.nav ? [{ path: `/${f.path}`, ...f.nav }] : []))
 
 export const moreDestination: Destination = { path: '/more', label: 'More', icon: mdiDotsHorizontal }
