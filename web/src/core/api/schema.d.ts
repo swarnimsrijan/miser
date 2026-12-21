@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/upi-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listUpiIds"];
+        put?: never;
+        post: operations["createUpiId"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/suggestions/{key}/feedback": {
         parameters: {
             query?: never;
@@ -484,6 +500,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboard/monthly-by-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["monthlyBySource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard/merchant": {
         parameters: {
             query?: never;
@@ -524,6 +556,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["cashflow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/breakdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["spendingBreakdown"];
         put?: never;
         post?: never;
         delete?: never;
@@ -628,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/upi-ids/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteUpiId"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/statements/{id}": {
         parameters: {
             query?: never;
@@ -676,6 +740,27 @@ export interface components {
             monthlyLimit?: number;
             /** Format: int32 */
             alertThresholdPercent?: number;
+        };
+        UpiIdRequest: {
+            handle: string;
+            app?: string;
+            /** Format: int64 */
+            accountId?: number;
+            /** Format: int64 */
+            creditCardId?: number;
+        };
+        UpiIdResponse: {
+            /** Format: int64 */
+            id?: number;
+            handle?: string;
+            app?: string;
+            /** Format: int64 */
+            accountId?: number;
+            /** Format: int64 */
+            creditCardId?: number;
+            sourceKey?: string;
+            /** Format: date-time */
+            createdAt?: string;
         };
         FeedbackRequest: {
             /** @enum {string} */
@@ -873,7 +958,7 @@ export interface components {
             nickname?: string;
             accountNumberMasked?: string;
             /** @enum {string} */
-            accountType: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD";
+            accountType: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD" | "WALLET";
             currency: string;
         };
         AccountResponse: {
@@ -882,10 +967,11 @@ export interface components {
             /** Format: int64 */
             bankId?: number;
             bankName?: string;
+            bankKind?: string;
             nickname?: string;
             accountNumberMasked?: string;
             /** @enum {string} */
-            accountType?: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD";
+            accountType?: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD" | "WALLET";
             currency?: string;
             status?: string;
             /** Format: date-time */
@@ -916,6 +1002,7 @@ export interface components {
             creditCardId?: number;
             transfer?: boolean;
             brand?: string;
+            paymentMethod?: string;
         };
         UpdateTransactionCategoryRequest: {
             /** Format: int64 */
@@ -940,9 +1027,9 @@ export interface components {
             totalPages?: number;
             /** Format: int64 */
             totalElements?: number;
-            pageable?: components["schemas"]["PageableObject"];
             /** Format: int32 */
             numberOfElements?: number;
+            pageable?: components["schemas"]["PageableObject"];
             first?: boolean;
             last?: boolean;
             /** Format: int32 */
@@ -1093,6 +1180,35 @@ export interface components {
             expense?: number;
             net?: number;
         };
+        MonthSourceSpend: {
+            month?: string;
+            spent?: number;
+            sources?: components["schemas"]["SourceMonthSpend"][];
+        };
+        MonthlyBySource: {
+            sources?: components["schemas"]["SpendSource"][];
+            months?: components["schemas"]["MonthSourceSpend"][];
+        };
+        SourceMonthSpend: {
+            key?: string;
+            spent?: number;
+        };
+        SpendSource: {
+            key?: string;
+            /** @enum {string} */
+            type?: "ACCOUNT" | "CARD";
+            /** @enum {string} */
+            kind?: "BANK" | "WALLET" | "CARD";
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            bank?: string;
+            masked?: string;
+            spent?: number;
+            received?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+        };
         MerchantSpend: {
             merchant?: string;
             totalSpent?: number;
@@ -1115,6 +1231,61 @@ export interface components {
             net?: number;
             savingsRatePercent?: number;
             monthly?: components["schemas"]["MonthlyFlow"][];
+        };
+        BrandSpend: {
+            brand?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+        };
+        CategoryBreakdown: {
+            /** Format: int64 */
+            categoryId?: number;
+            category?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+            subCategories?: components["schemas"]["SubCategorySpend"][];
+        };
+        MethodSpend: {
+            method?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+        };
+        SpendingBreakdown: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            totalSpent?: number;
+            sources?: components["schemas"]["SpendSource"][];
+            methods?: components["schemas"]["MethodSpend"][];
+            upi?: components["schemas"]["UpiSourceSpend"][];
+            categories?: components["schemas"]["CategoryBreakdown"][];
+        };
+        SubCategorySpend: {
+            /** Format: int64 */
+            subCategoryId?: number;
+            subCategory?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+            brands?: components["schemas"]["BrandSpend"][];
+        };
+        UpiHandle: {
+            /** Format: int64 */
+            id?: number;
+            handle?: string;
+            app?: string;
+        };
+        UpiSourceSpend: {
+            sourceKey?: string;
+            sourceName?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+            upiIds?: components["schemas"]["UpiHandle"][];
         };
         Category: {
             /** Format: int64 */
@@ -1145,6 +1316,8 @@ export interface components {
             name?: string;
             logo?: string;
             country?: string;
+            kind?: string;
+            wallet?: boolean;
         };
         ClientConfig: {
             minSupportedVersion?: string;
@@ -1207,6 +1380,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listUpiIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpiIdResponse"][];
+                };
+            };
+        };
+    };
+    createUpiId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpiIdRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpiIdResponse"];
+                };
             };
         };
     };
@@ -2000,6 +2217,28 @@ export interface operations {
             };
         };
     };
+    monthlyBySource: {
+        parameters: {
+            query?: {
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MonthlyBySource"];
+                };
+            };
+        };
+    };
     byMerchant: {
         parameters: {
             query?: {
@@ -2066,6 +2305,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Cashflow"];
+                };
+            };
+        };
+    };
+    spendingBreakdown: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SpendingBreakdown"];
                 };
             };
         };
@@ -2191,6 +2453,26 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ClientConfig"];
                 };
+            };
+        };
+    };
+    deleteUpiId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

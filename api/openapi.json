@@ -78,6 +78,57 @@
                 }
             }
         },
+        "/api/upi-ids": {
+            "get": {
+                "tags": [
+                    "upi-id-controller"
+                ],
+                "operationId": "listUpiIds",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UpiIdResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "upi-id-controller"
+                ],
+                "operationId": "createUpiId",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpiIdRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UpiIdResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/suggestions/{key}/feedback": {
             "post": {
                 "tags": [
@@ -1214,6 +1265,38 @@
                 }
             }
         },
+        "/api/dashboard/monthly-by-source": {
+            "get": {
+                "tags": [
+                    "spending-breakdown-controller"
+                ],
+                "operationId": "monthlyBySource",
+                "parameters": [
+                    {
+                        "name": "months",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 12
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonthlyBySource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/dashboard/merchant": {
             "get": {
                 "tags": [
@@ -1343,6 +1426,46 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Cashflow"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/dashboard/breakdown": {
+            "get": {
+                "tags": [
+                    "spending-breakdown-controller"
+                ],
+                "operationId": "spendingBreakdown",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SpendingBreakdown"
                                 }
                             }
                         }
@@ -1507,6 +1630,30 @@
                 "security": []
             }
         },
+        "/api/upi-ids/{id}": {
+            "delete": {
+                "tags": [
+                    "upi-id-controller"
+                ],
+                "operationId": "deleteUpiId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
         "/api/statements/{id}": {
             "delete": {
                 "tags": [
@@ -1589,6 +1736,63 @@
                     "alertThresholdPercent": {
                         "type": "integer",
                         "format": "int32"
+                    }
+                }
+            },
+            "UpiIdRequest": {
+                "type": "object",
+                "properties": {
+                    "handle": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "pattern": "^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,32}$"
+                    },
+                    "app": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "minLength": 0
+                    },
+                    "accountId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "creditCardId": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "handle"
+                ]
+            },
+            "UpiIdResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "handle": {
+                        "type": "string"
+                    },
+                    "app": {
+                        "type": "string"
+                    },
+                    "accountId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "creditCardId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "sourceKey": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
                     }
                 }
             },
@@ -2149,7 +2353,8 @@
                             "CURRENT",
                             "SALARY",
                             "FD",
-                            "RD"
+                            "RD",
+                            "WALLET"
                         ]
                     },
                     "currency": {
@@ -2177,6 +2382,9 @@
                     "bankName": {
                         "type": "string"
                     },
+                    "bankKind": {
+                        "type": "string"
+                    },
                     "nickname": {
                         "type": "string"
                     },
@@ -2190,7 +2398,8 @@
                             "CURRENT",
                             "SALARY",
                             "FD",
-                            "RD"
+                            "RD",
+                            "WALLET"
                         ]
                     },
                     "currency": {
@@ -2268,6 +2477,9 @@
                     },
                     "brand": {
                         "type": "string"
+                    },
+                    "paymentMethod": {
+                        "type": "string"
                     }
                 }
             },
@@ -2338,12 +2550,12 @@
                         "type": "integer",
                         "format": "int64"
                     },
-                    "pageable": {
-                        "$ref": "#/components/schemas/PageableObject"
-                    },
                     "numberOfElements": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "pageable": {
+                        "$ref": "#/components/schemas/PageableObject"
                     },
                     "first": {
                         "type": "boolean"
@@ -2768,6 +2980,97 @@
                     }
                 }
             },
+            "MonthSourceSpend": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SourceMonthSpend"
+                        }
+                    }
+                }
+            },
+            "MonthlyBySource": {
+                "type": "object",
+                "properties": {
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SpendSource"
+                        }
+                    },
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonthSourceSpend"
+                        }
+                    }
+                }
+            },
+            "SourceMonthSpend": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    }
+                }
+            },
+            "SpendSource": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "ACCOUNT",
+                            "CARD"
+                        ]
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "BANK",
+                            "WALLET",
+                            "CARD"
+                        ]
+                    },
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "bank": {
+                        "type": "string"
+                    },
+                    "masked": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "received": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
             "MerchantSpend": {
                 "type": "object",
                 "properties": {
@@ -2825,6 +3128,165 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/MonthlyFlow"
+                        }
+                    }
+                }
+            },
+            "BrandSpend": {
+                "type": "object",
+                "properties": {
+                    "brand": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "CategoryBreakdown": {
+                "type": "object",
+                "properties": {
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SubCategorySpend"
+                        }
+                    }
+                }
+            },
+            "MethodSpend": {
+                "type": "object",
+                "properties": {
+                    "method": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "SpendingBreakdown": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "totalSpent": {
+                        "type": "number"
+                    },
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SpendSource"
+                        }
+                    },
+                    "methods": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MethodSpend"
+                        }
+                    },
+                    "upi": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UpiSourceSpend"
+                        }
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryBreakdown"
+                        }
+                    }
+                }
+            },
+            "SubCategorySpend": {
+                "type": "object",
+                "properties": {
+                    "subCategoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategory": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "brands": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BrandSpend"
+                        }
+                    }
+                }
+            },
+            "UpiHandle": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "handle": {
+                        "type": "string"
+                    },
+                    "app": {
+                        "type": "string"
+                    }
+                }
+            },
+            "UpiSourceSpend": {
+                "type": "object",
+                "properties": {
+                    "sourceKey": {
+                        "type": "string"
+                    },
+                    "sourceName": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "upiIds": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UpiHandle"
                         }
                     }
                 }
@@ -2906,6 +3368,12 @@
                     },
                     "country": {
                         "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "wallet": {
+                        "type": "boolean"
                     }
                 }
             },

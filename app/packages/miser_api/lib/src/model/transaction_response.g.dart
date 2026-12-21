@@ -43,6 +43,8 @@ abstract class _$TransactionResponseCWProxy {
 
   TransactionResponse brand(String? brand);
 
+  TransactionResponse paymentMethod(String? paymentMethod);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `TransactionResponse(...).copyWith.fieldName(value)`.
   ///
@@ -68,6 +70,7 @@ abstract class _$TransactionResponseCWProxy {
     int? creditCardId,
     bool? transfer,
     String? brand,
+    String? paymentMethod,
   });
 }
 
@@ -139,6 +142,10 @@ class _$TransactionResponseCWProxyImpl implements _$TransactionResponseCWProxy {
   TransactionResponse brand(String? brand) => call(brand: brand);
 
   @override
+  TransactionResponse paymentMethod(String? paymentMethod) =>
+      call(paymentMethod: paymentMethod);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `TransactionResponse(...).copyWith.fieldName(value)`.
   ///
@@ -164,6 +171,7 @@ class _$TransactionResponseCWProxyImpl implements _$TransactionResponseCWProxy {
     Object? creditCardId = const $CopyWithPlaceholder(),
     Object? transfer = const $CopyWithPlaceholder(),
     Object? brand = const $CopyWithPlaceholder(),
+    Object? paymentMethod = const $CopyWithPlaceholder(),
   }) {
     return TransactionResponse(
       id: id == const $CopyWithPlaceholder()
@@ -234,6 +242,10 @@ class _$TransactionResponseCWProxyImpl implements _$TransactionResponseCWProxy {
           ? _value.brand
           // ignore: cast_nullable_to_non_nullable
           : brand as String?,
+      paymentMethod: paymentMethod == const $CopyWithPlaceholder()
+          ? _value.paymentMethod
+          // ignore: cast_nullable_to_non_nullable
+          : paymentMethod as String?,
     );
   }
 }
@@ -285,6 +297,7 @@ TransactionResponse _$TransactionResponseFromJson(Map<String, dynamic> json) =>
         ),
         transfer: $checkedConvert('transfer', (v) => v as bool?),
         brand: $checkedConvert('brand', (v) => v as String?),
+        paymentMethod: $checkedConvert('paymentMethod', (v) => v as String?),
       );
       return val;
     });
@@ -311,6 +324,7 @@ Map<String, dynamic> _$TransactionResponseToJson(
   'creditCardId': ?instance.creditCardId,
   'transfer': ?instance.transfer,
   'brand': ?instance.brand,
+  'paymentMethod': ?instance.paymentMethod,
 };
 
 const _$TransactionResponseTransactionTypeEnumEnumMap = {

@@ -21,6 +21,7 @@ public class CreditCardService {
     public CreditCardResponse create(CreateCreditCardRequest request) {
         var bank = bankRepository.findById(request.getBankId())
                 .orElseThrow(() -> new ResourceNotFoundException("Bank not found"));
+        if (bank.isWallet()) throw new IllegalArgumentException("A credit card needs a bank or card issuer, not a wallet");
         CreditCard card = CreditCard.builder()
                 .user(currentUserService.getCurrentUser())
                 .bank(bank)

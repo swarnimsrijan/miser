@@ -105,6 +105,8 @@ Class | Method | HTTP request | Description
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**csv**](doc/ReportControllerApi.md#csv) | **GET** /api/reports/csv | 
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**excel**](doc/ReportControllerApi.md#excel) | **GET** /api/reports/excel | 
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**pdf**](doc/ReportControllerApi.md#pdf) | **GET** /api/reports/pdf | 
+[*SpendingBreakdownControllerApi*](doc/SpendingBreakdownControllerApi.md) | [**monthlyBySource**](doc/SpendingBreakdownControllerApi.md#monthlybysource) | **GET** /api/dashboard/monthly-by-source | 
+[*SpendingBreakdownControllerApi*](doc/SpendingBreakdownControllerApi.md) | [**spendingBreakdown**](doc/SpendingBreakdownControllerApi.md#spendingbreakdown) | **GET** /api/dashboard/breakdown | 
 [*SpendingSeriesControllerApi*](doc/SpendingSeriesControllerApi.md) | [**history**](doc/SpendingSeriesControllerApi.md#history) | **GET** /api/insights/series | 
 [*StatementControllerApi*](doc/StatementControllerApi.md) | [**delete2**](doc/StatementControllerApi.md#delete2) | **DELETE** /api/statements/{id} | 
 [*StatementControllerApi*](doc/StatementControllerApi.md) | [**getAll2**](doc/StatementControllerApi.md#getall2) | **GET** /api/statements | 
@@ -114,17 +116,22 @@ Class | Method | HTTP request | Description
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**search**](doc/TransactionControllerApi.md#search) | **GET** /api/transactions | 
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**updateCategory**](doc/TransactionControllerApi.md#updatecategory) | **PATCH** /api/transactions/{id}/category | 
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**updateTransfer**](doc/TransactionControllerApi.md#updatetransfer) | **PATCH** /api/transactions/{id}/transfer | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**createUpiId**](doc/UpiIdControllerApi.md#createupiid) | **POST** /api/upi-ids | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**deleteUpiId**](doc/UpiIdControllerApi.md#deleteupiid) | **DELETE** /api/upi-ids/{id} | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**listUpiIds**](doc/UpiIdControllerApi.md#listupiids) | **GET** /api/upi-ids | 
 
 
 ## Documentation For Models
 
  - [AccountResponse](doc/AccountResponse.md)
  - [Bank](doc/Bank.md)
+ - [BrandSpend](doc/BrandSpend.md)
  - [BudgetRequest](doc/BudgetRequest.md)
  - [BudgetResponse](doc/BudgetResponse.md)
  - [BudgetStatus](doc/BudgetStatus.md)
  - [Cashflow](doc/Cashflow.md)
  - [Category](doc/Category.md)
+ - [CategoryBreakdown](doc/CategoryBreakdown.md)
  - [CategoryChange](doc/CategoryChange.md)
  - [CategoryLine](doc/CategoryLine.md)
  - [CategorySpend](doc/CategorySpend.md)
@@ -143,6 +150,9 @@ Class | Method | HTTP request | Description
  - [GoalResponse](doc/GoalResponse.md)
  - [MeResponse](doc/MeResponse.md)
  - [MerchantSpend](doc/MerchantSpend.md)
+ - [MethodSpend](doc/MethodSpend.md)
+ - [MonthSourceSpend](doc/MonthSourceSpend.md)
+ - [MonthlyBySource](doc/MonthlyBySource.md)
  - [MonthlyFlow](doc/MonthlyFlow.md)
  - [MonthlySeries](doc/MonthlySeries.md)
  - [Networth](doc/Networth.md)
@@ -159,17 +169,25 @@ Class | Method | HTTP request | Description
  - [Scenario](doc/Scenario.md)
  - [SeriesForecast](doc/SeriesForecast.md)
  - [SortObject](doc/SortObject.md)
+ - [SourceMonthSpend](doc/SourceMonthSpend.md)
+ - [SpendSource](doc/SpendSource.md)
+ - [SpendingBreakdown](doc/SpendingBreakdown.md)
  - [SpendingForecast](doc/SpendingForecast.md)
  - [SpendingHistory](doc/SpendingHistory.md)
  - [StatementResponse](doc/StatementResponse.md)
  - [StoreLinks](doc/StoreLinks.md)
  - [SubCategory](doc/SubCategory.md)
+ - [SubCategorySpend](doc/SubCategorySpend.md)
  - [Suggestion](doc/Suggestion.md)
  - [Summary](doc/Summary.md)
  - [Tip](doc/Tip.md)
  - [TransactionResponse](doc/TransactionResponse.md)
  - [UpdateGoalRequest](doc/UpdateGoalRequest.md)
  - [UpdateTransactionCategoryRequest](doc/UpdateTransactionCategoryRequest.md)
+ - [UpiHandle](doc/UpiHandle.md)
+ - [UpiIdRequest](doc/UpiIdRequest.md)
+ - [UpiIdResponse](doc/UpiIdResponse.md)
+ - [UpiSourceSpend](doc/UpiSourceSpend.md)
  - [WhatIfRequest](doc/WhatIfRequest.md)
  - [WhatIfResponse](doc/WhatIfResponse.md)
 

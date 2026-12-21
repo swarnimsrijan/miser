@@ -27,9 +27,9 @@ class PageTransactionResponse {
 
      this.totalElements,
 
-     this.pageable,
-
      this.numberOfElements,
+
+     this.pageable,
 
      this.first,
 
@@ -72,18 +72,6 @@ class PageTransactionResponse {
 
   @JsonKey(
     
-    name: r'pageable',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final PageableObject? pageable;
-
-
-
-  @JsonKey(
-    
     name: r'numberOfElements',
     required: false,
     includeIfNull: false,
@@ -91,6 +79,18 @@ class PageTransactionResponse {
 
 
   final int? numberOfElements;
+
+
+
+  @JsonKey(
+    
+    name: r'pageable',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final PageableObject? pageable;
 
 
 
@@ -184,8 +184,8 @@ class PageTransactionResponse {
     bool operator ==(Object other) => identical(this, other) || other is PageTransactionResponse &&
       other.totalPages == totalPages &&
       other.totalElements == totalElements &&
-      other.pageable == pageable &&
       other.numberOfElements == numberOfElements &&
+      other.pageable == pageable &&
       other.first == first &&
       other.last == last &&
       other.size == size &&
@@ -198,8 +198,8 @@ class PageTransactionResponse {
     int get hashCode =>
         totalPages.hashCode +
         totalElements.hashCode +
-        pageable.hashCode +
         numberOfElements.hashCode +
+        pageable.hashCode +
         first.hashCode +
         last.hashCode +
         size.hashCode +
