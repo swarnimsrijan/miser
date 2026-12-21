@@ -100,6 +100,8 @@ Class | Method | HTTP request | Description
 [*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**listPayeeRules**](doc/PayeeRuleControllerApi.md#listpayeerules) | **GET** /api/payee-rules | 
 [*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**previewPayeeRule**](doc/PayeeRuleControllerApi.md#previewpayeerule) | **GET** /api/payee-rules/preview | 
 [*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**savePayeeRule**](doc/PayeeRuleControllerApi.md#savepayeerule) | **POST** /api/payee-rules | 
+[*PeriodComparisonControllerApi*](doc/PeriodComparisonControllerApi.md) | [**comparePeriods**](doc/PeriodComparisonControllerApi.md#compareperiods) | **GET** /api/dashboard/compare | 
+[*PeriodComparisonControllerApi*](doc/PeriodComparisonControllerApi.md) | [**spendingTimeline**](doc/PeriodComparisonControllerApi.md#spendingtimeline) | **GET** /api/dashboard/timeline | 
 [*PlannerControllerApi*](doc/PlannerControllerApi.md) | [**forecast**](doc/PlannerControllerApi.md#forecast) | **GET** /api/planner/forecast | 
 [*PlannerControllerApi*](doc/PlannerControllerApi.md) | [**whatIf**](doc/PlannerControllerApi.md#whatif) | **POST** /api/planner/what-if | 
 [*PredictionControllerApi*](doc/PredictionControllerApi.md) | [**spending**](doc/PredictionControllerApi.md#spending) | **GET** /api/predictions/spending | 
@@ -140,8 +142,10 @@ Class | Method | HTTP request | Description
  - [Category](doc/Category.md)
  - [CategoryBreakdown](doc/CategoryBreakdown.md)
  - [CategoryChange](doc/CategoryChange.md)
+ - [CategoryComparison](doc/CategoryComparison.md)
  - [CategoryLine](doc/CategoryLine.md)
  - [CategorySpend](doc/CategorySpend.md)
+ - [Change](doc/Change.md)
  - [ClientConfig](doc/ClientConfig.md)
  - [ContributionRequest](doc/ContributionRequest.md)
  - [CreateAccountRequest](doc/CreateAccountRequest.md)
@@ -170,6 +174,9 @@ Class | Method | HTTP request | Description
  - [PayeeRuleRequest](doc/PayeeRuleRequest.md)
  - [PayeeRuleResponse](doc/PayeeRuleResponse.md)
  - [PayeeRuleResult](doc/PayeeRuleResult.md)
+ - [PeriodComparisonResponse](doc/PeriodComparisonResponse.md)
+ - [PeriodPoint](doc/PeriodPoint.md)
+ - [PeriodTotals](doc/PeriodTotals.md)
  - [ProjectedMonth](doc/ProjectedMonth.md)
  - [ReconciliationResult](doc/ReconciliationResult.md)
  - [RecurringPayment](doc/RecurringPayment.md)
@@ -185,9 +192,12 @@ Class | Method | HTTP request | Description
  - [StatementResponse](doc/StatementResponse.md)
  - [StoreLinks](doc/StoreLinks.md)
  - [SubCategory](doc/SubCategory.md)
+ - [SubCategoryComparison](doc/SubCategoryComparison.md)
  - [SubCategorySpend](doc/SubCategorySpend.md)
  - [Suggestion](doc/Suggestion.md)
  - [Summary](doc/Summary.md)
+ - [Timeline](doc/Timeline.md)
+ - [TimelineBucket](doc/TimelineBucket.md)
  - [Tip](doc/Tip.md)
  - [TransactionResponse](doc/TransactionResponse.md)
  - [UpdateAccountRequest](doc/UpdateAccountRequest.md)

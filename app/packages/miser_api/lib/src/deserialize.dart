@@ -8,8 +8,10 @@ import 'package:miser_api/src/model/cashflow.dart';
 import 'package:miser_api/src/model/category.dart';
 import 'package:miser_api/src/model/category_breakdown.dart';
 import 'package:miser_api/src/model/category_change.dart';
+import 'package:miser_api/src/model/category_comparison.dart';
 import 'package:miser_api/src/model/category_line.dart';
 import 'package:miser_api/src/model/category_spend.dart';
+import 'package:miser_api/src/model/change.dart';
 import 'package:miser_api/src/model/client_config.dart';
 import 'package:miser_api/src/model/contribution_request.dart';
 import 'package:miser_api/src/model/create_account_request.dart';
@@ -38,6 +40,9 @@ import 'package:miser_api/src/model/payee_rule_preview.dart';
 import 'package:miser_api/src/model/payee_rule_request.dart';
 import 'package:miser_api/src/model/payee_rule_response.dart';
 import 'package:miser_api/src/model/payee_rule_result.dart';
+import 'package:miser_api/src/model/period_comparison_response.dart';
+import 'package:miser_api/src/model/period_point.dart';
+import 'package:miser_api/src/model/period_totals.dart';
 import 'package:miser_api/src/model/projected_month.dart';
 import 'package:miser_api/src/model/reconciliation_result.dart';
 import 'package:miser_api/src/model/recurring_payment.dart';
@@ -53,9 +58,12 @@ import 'package:miser_api/src/model/spending_history.dart';
 import 'package:miser_api/src/model/statement_response.dart';
 import 'package:miser_api/src/model/store_links.dart';
 import 'package:miser_api/src/model/sub_category.dart';
+import 'package:miser_api/src/model/sub_category_comparison.dart';
 import 'package:miser_api/src/model/sub_category_spend.dart';
 import 'package:miser_api/src/model/suggestion.dart';
 import 'package:miser_api/src/model/summary.dart';
+import 'package:miser_api/src/model/timeline.dart';
+import 'package:miser_api/src/model/timeline_bucket.dart';
 import 'package:miser_api/src/model/tip.dart';
 import 'package:miser_api/src/model/transaction_response.dart';
 import 'package:miser_api/src/model/update_account_request.dart';
@@ -107,10 +115,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CategoryBreakdown.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CategoryChange':
           return CategoryChange.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CategoryComparison':
+          return CategoryComparison.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CategoryLine':
           return CategoryLine.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CategorySpend':
           return CategorySpend.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Change':
+          return Change.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ClientConfig':
           return ClientConfig.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ContributionRequest':
@@ -167,6 +179,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PayeeRuleResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PayeeRuleResult':
           return PayeeRuleResult.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PeriodComparisonResponse':
+          return PeriodComparisonResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PeriodPoint':
+          return PeriodPoint.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PeriodTotals':
+          return PeriodTotals.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProjectedMonth':
           return ProjectedMonth.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReconciliationResult':
@@ -197,12 +215,18 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StoreLinks.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SubCategory':
           return SubCategory.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SubCategoryComparison':
+          return SubCategoryComparison.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SubCategorySpend':
           return SubCategorySpend.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Suggestion':
           return Suggestion.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Summary':
           return Summary.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Timeline':
+          return Timeline.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TimelineBucket':
+          return TimelineBucket.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Tip':
           return Tip.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TransactionResponse':

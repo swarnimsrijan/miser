@@ -15,7 +15,7 @@ describe('feature registry', () => {
   })
 
   it('builds the navigation in feature order with four primary entries', () => {
-    expect(destinations.map((d) => d.path)).toEqual(['/', '/upload', '/transactions', '/budgets', '/goals', '/planner', '/recurring', '/accounts', '/profile'])
+    expect(destinations.map((d) => d.path)).toEqual(['/', '/explore', '/upload', '/transactions', '/budgets', '/goals', '/planner', '/recurring', '/accounts', '/profile'])
     expect(destinations.filter((d) => d.primary).map((d) => d.label)).toEqual(['Home', 'Upload', 'Transactions', 'Budgets'])
   })
 })

@@ -500,6 +500,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboard/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["spendingTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard/summary": {
         parameters: {
             query?: never;
@@ -572,6 +588,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["byMerchant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["comparePeriods"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1217,10 +1249,10 @@ export interface components {
             categoryId?: number;
             months?: string[];
             values?: number[];
-            /** Format: int32 */
-            nonZeroMonths?: number;
             /** Format: double */
             total?: number;
+            /** Format: int32 */
+            nonZeroMonths?: number;
         };
         SpendingHistory: {
             from?: string;
@@ -1244,6 +1276,23 @@ export interface components {
             /** Format: date */
             nextExpectedDate?: string;
             active?: boolean;
+        };
+        Timeline: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /** @enum {string} */
+            granularity?: "DAY" | "WEEK" | "MONTH";
+            buckets?: components["schemas"]["TimelineBucket"][];
+        };
+        TimelineBucket: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            spent?: number;
+            income?: number;
         };
         Summary: {
             /** Format: date */
@@ -1301,6 +1350,54 @@ export interface components {
             totalSpent?: number;
             /** Format: int64 */
             transactionCount?: number;
+        };
+        CategoryComparison: {
+            /** Format: int64 */
+            categoryId?: number;
+            category?: string;
+            current?: number;
+            previous?: number;
+            change?: components["schemas"]["Change"];
+            subCategories?: components["schemas"]["SubCategoryComparison"][];
+        };
+        Change: {
+            amount?: number;
+            percent?: number;
+        };
+        PeriodComparisonResponse: {
+            /** @enum {string} */
+            period?: "WEEK" | "MONTH" | "YEAR";
+            current?: components["schemas"]["PeriodTotals"];
+            previous?: components["schemas"]["PeriodTotals"];
+            spentChange?: components["schemas"]["Change"];
+            incomeChange?: components["schemas"]["Change"];
+            categories?: components["schemas"]["CategoryComparison"][];
+            history?: components["schemas"]["PeriodPoint"][];
+        };
+        PeriodPoint: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            spent?: number;
+        };
+        PeriodTotals: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            spent?: number;
+            income?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+        };
+        SubCategoryComparison: {
+            /** Format: int64 */
+            subCategoryId?: number;
+            subCategory?: string;
+            current?: number;
+            previous?: number;
+            change?: components["schemas"]["Change"];
         };
         CategorySpend: {
             category?: string;
@@ -2384,6 +2481,29 @@ export interface operations {
             };
         };
     };
+    spendingTimeline: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Timeline"];
+                };
+            };
+        };
+    };
     summary: {
         parameters: {
             query?: {
@@ -2492,6 +2612,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MerchantSpend"][];
+                };
+            };
+        };
+    };
+    comparePeriods: {
+        parameters: {
+            query?: {
+                period?: "WEEK" | "MONTH" | "YEAR";
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PeriodComparisonResponse"];
                 };
             };
         };

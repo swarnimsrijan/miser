@@ -17,9 +17,9 @@ abstract class _$MonthlySeriesCWProxy {
 
   MonthlySeries values(List<double>? values);
 
-  MonthlySeries nonZeroMonths(int? nonZeroMonths);
-
   MonthlySeries total(double? total);
+
+  MonthlySeries nonZeroMonths(int? nonZeroMonths);
 
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `MonthlySeries(...).copyWith.fieldName(value)`.
@@ -34,8 +34,8 @@ abstract class _$MonthlySeriesCWProxy {
     int? categoryId,
     List<String>? months,
     List<double>? values,
-    int? nonZeroMonths,
     double? total,
+    int? nonZeroMonths,
   });
 }
 
@@ -62,11 +62,11 @@ class _$MonthlySeriesCWProxyImpl implements _$MonthlySeriesCWProxy {
   MonthlySeries values(List<double>? values) => call(values: values);
 
   @override
-  MonthlySeries nonZeroMonths(int? nonZeroMonths) =>
-      call(nonZeroMonths: nonZeroMonths);
+  MonthlySeries total(double? total) => call(total: total);
 
   @override
-  MonthlySeries total(double? total) => call(total: total);
+  MonthlySeries nonZeroMonths(int? nonZeroMonths) =>
+      call(nonZeroMonths: nonZeroMonths);
 
   @override
   /// Creates a new instance with the provided field values.
@@ -82,8 +82,8 @@ class _$MonthlySeriesCWProxyImpl implements _$MonthlySeriesCWProxy {
     Object? categoryId = const $CopyWithPlaceholder(),
     Object? months = const $CopyWithPlaceholder(),
     Object? values = const $CopyWithPlaceholder(),
-    Object? nonZeroMonths = const $CopyWithPlaceholder(),
     Object? total = const $CopyWithPlaceholder(),
+    Object? nonZeroMonths = const $CopyWithPlaceholder(),
   }) {
     return MonthlySeries(
       key: key == const $CopyWithPlaceholder()
@@ -106,14 +106,14 @@ class _$MonthlySeriesCWProxyImpl implements _$MonthlySeriesCWProxy {
           ? _value.values
           // ignore: cast_nullable_to_non_nullable
           : values as List<double>?,
-      nonZeroMonths: nonZeroMonths == const $CopyWithPlaceholder()
-          ? _value.nonZeroMonths
-          // ignore: cast_nullable_to_non_nullable
-          : nonZeroMonths as int?,
       total: total == const $CopyWithPlaceholder()
           ? _value.total
           // ignore: cast_nullable_to_non_nullable
           : total as double?,
+      nonZeroMonths: nonZeroMonths == const $CopyWithPlaceholder()
+          ? _value.nonZeroMonths
+          // ignore: cast_nullable_to_non_nullable
+          : nonZeroMonths as int?,
     );
   }
 }
@@ -144,11 +144,11 @@ MonthlySeries _$MonthlySeriesFromJson(Map<String, dynamic> json) =>
           (v) =>
               (v as List<dynamic>?)?.map((e) => (e as num).toDouble()).toList(),
         ),
+        total: $checkedConvert('total', (v) => (v as num?)?.toDouble()),
         nonZeroMonths: $checkedConvert(
           'nonZeroMonths',
           (v) => (v as num?)?.toInt(),
         ),
-        total: $checkedConvert('total', (v) => (v as num?)?.toDouble()),
       );
       return val;
     });
@@ -160,6 +160,6 @@ Map<String, dynamic> _$MonthlySeriesToJson(MonthlySeries instance) =>
       'categoryId': ?instance.categoryId,
       'months': ?instance.months,
       'values': ?instance.values,
-      'nonZeroMonths': ?instance.nonZeroMonths,
       'total': ?instance.total,
+      'nonZeroMonths': ?instance.nonZeroMonths,
     };

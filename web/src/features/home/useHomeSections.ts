@@ -4,6 +4,7 @@ import { ref, watch } from 'vue'
 export const HOME_SECTIONS = [
   { id: 'highlights', label: 'Highlights' },
   { id: 'summary', label: 'Income, spend and savings' },
+  { id: 'compare', label: 'Compared with before (WoW, MoM, YoY)' },
   { id: 'networth', label: 'Net worth' },
   { id: 'sources', label: 'Spend by account & card' },
   { id: 'methods', label: 'How you paid' },

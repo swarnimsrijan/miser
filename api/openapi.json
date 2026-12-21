@@ -1351,6 +1351,46 @@
                 }
             }
         },
+        "/api/dashboard/timeline": {
+            "get": {
+                "tags": [
+                    "period-comparison-controller"
+                ],
+                "operationId": "spendingTimeline",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Timeline"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/dashboard/summary": {
             "get": {
                 "tags": [
@@ -1532,6 +1572,51 @@
                                     "items": {
                                         "$ref": "#/components/schemas/MerchantSpend"
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/dashboard/compare": {
+            "get": {
+                "tags": [
+                    "period-comparison-controller"
+                ],
+                "operationId": "comparePeriods",
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "MONTH",
+                            "enum": [
+                                "WEEK",
+                                "MONTH",
+                                "YEAR"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PeriodComparisonResponse"
                                 }
                             }
                         }
@@ -3148,13 +3233,13 @@
                             "format": "double"
                         }
                     },
-                    "nonZeroMonths": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
                     "total": {
                         "type": "number",
                         "format": "double"
+                    },
+                    "nonZeroMonths": {
+                        "type": "integer",
+                        "format": "int32"
                     }
                 }
             },
@@ -3222,6 +3307,52 @@
                     },
                     "active": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "Timeline": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "granularity": {
+                        "type": "string",
+                        "enum": [
+                            "DAY",
+                            "WEEK",
+                            "MONTH"
+                        ]
+                    },
+                    "buckets": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TimelineBucket"
+                        }
+                    }
+                }
+            },
+            "TimelineBucket": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "income": {
+                        "type": "number"
                     }
                 }
             },
@@ -3387,6 +3518,141 @@
                     "transactionCount": {
                         "type": "integer",
                         "format": "int64"
+                    }
+                }
+            },
+            "CategoryComparison": {
+                "type": "object",
+                "properties": {
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "current": {
+                        "type": "number"
+                    },
+                    "previous": {
+                        "type": "number"
+                    },
+                    "change": {
+                        "$ref": "#/components/schemas/Change"
+                    },
+                    "subCategories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SubCategoryComparison"
+                        }
+                    }
+                }
+            },
+            "Change": {
+                "type": "object",
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "percent": {
+                        "type": "number"
+                    }
+                }
+            },
+            "PeriodComparisonResponse": {
+                "type": "object",
+                "properties": {
+                    "period": {
+                        "type": "string",
+                        "enum": [
+                            "WEEK",
+                            "MONTH",
+                            "YEAR"
+                        ]
+                    },
+                    "current": {
+                        "$ref": "#/components/schemas/PeriodTotals"
+                    },
+                    "previous": {
+                        "$ref": "#/components/schemas/PeriodTotals"
+                    },
+                    "spentChange": {
+                        "$ref": "#/components/schemas/Change"
+                    },
+                    "incomeChange": {
+                        "$ref": "#/components/schemas/Change"
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryComparison"
+                        }
+                    },
+                    "history": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PeriodPoint"
+                        }
+                    }
+                }
+            },
+            "PeriodPoint": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "spent": {
+                        "type": "number"
+                    }
+                }
+            },
+            "PeriodTotals": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "income": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "SubCategoryComparison": {
+                "type": "object",
+                "properties": {
+                    "subCategoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategory": {
+                        "type": "string"
+                    },
+                    "current": {
+                        "type": "number"
+                    },
+                    "previous": {
+                        "type": "number"
+                    },
+                    "change": {
+                        "$ref": "#/components/schemas/Change"
                     }
                 }
             },
