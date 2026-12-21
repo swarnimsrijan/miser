@@ -2,6 +2,7 @@ import { defineComponent, h } from 'vue'
 import { VApp, VFileInput, VSelect } from 'vuetify/components'
 import UploadView from '@/features/statements/UploadView.vue'
 import AccountDialog from '@/features/accounts/components/AccountDialog.vue'
+import CardDialog from '@/features/accounts/components/CardDialog.vue'
 import PasswordDialog from '@/features/statements/components/PasswordDialog.vue'
 import { mountWithApp } from '@/test/mount'
 import { byTest, click, fakeApi, settle, type } from '@/test/fakeBackend'
@@ -26,6 +27,11 @@ async function mountUpload() {
   const { wrapper } = await mountWithApp(Host, { attachTo: document.body })
   await settle()
   return wrapper
+}
+
+async function chooseFiles(wrapper: Awaited<ReturnType<typeof mountUpload>>, names: string[]) {
+  wrapper.findComponent(VFileInput).vm.$emit('update:modelValue', names.map((n) => new NodeFile(['%PDF-1.7 fake'], n, { type: 'application/pdf' })))
+  await settle()
 }
 
 async function chooseFile(wrapper: Awaited<ReturnType<typeof mountUpload>>, name = 'march.pdf') {
@@ -116,7 +122,7 @@ describe('UploadView', () => {
     await click('password-submit')
 
     expect(dialog().props('open')).toBe(false)
-    expect(byTest('upload-result')!.textContent).toContain('Imported 42 transactions from HDFC')
+    expect(byTest('upload-summary')!.textContent).toContain('Imported 42 transactions from HDFC')
     expect(byTest('upload-result')!.textContent).toContain('PROCESSED')
     expect(byTest('upload-result')!.textContent).toContain('hdfc-savings-v2')
 
@@ -194,6 +200,87 @@ describe('UploadView', () => {
     await settle()
     expect(api.calls('DELETE', '/api/statements/30')).toHaveLength(1)
     expect(wrapper.text()).toContain('No statements uploaded yet')
+    wrapper.unmount()
+  })
+  it('uploads several files to the same card, one by one, and reports each', async () => {
+    const card = { id: 7, cardName: 'Ace' }
+    const unsupported = { status: 422, body: { status: 422, message: 'Unsupported statement layout' } }
+    const api = fakeApi(routes([{ status: 201, body: { ...done, id: 31 } }, unsupported, { status: 201, body: { ...done, id: 32, transactionCount: 7 } }], { 'GET /api/credit-cards': { body: [card] } }))
+    const wrapper = await mountUpload()
+    await click('target-card')
+    await chooseFiles(wrapper, ['jun.pdf', 'jul.pdf', 'aug.pdf'])
+    await click('upload')
+
+    const uploads = api.calls('POST', '/api/statements/upload')
+    expect(uploads.map((r) => (r.form!.get('file') as File).name)).toEqual(['jun.pdf', 'jul.pdf', 'aug.pdf'])
+    expect(uploads.every((r) => r.form!.get('creditCardId') === '7')).toBe(true)
+    const ok = [...document.querySelectorAll('[data-test="upload-result"]')].map((e) => e.textContent)
+    expect(ok).toHaveLength(2)
+    expect(ok[0]).toContain('jun.pdf · 42 transactions')
+    expect(ok[1]).toContain('aug.pdf · 7 transactions')
+    expect(byTest('upload-error')!.textContent).toContain('jul.pdf · Unsupported statement layout')
+    expect(byTest('upload-summary')!.textContent).toContain('Imported 2 statements · 49 transactions · 1 failed')
+    // Each success refreshes the history.
+    expect(api.calls('GET', '/api/statements')).toHaveLength(3)
+    wrapper.unmount()
+  })
+
+  it('offers the password that worked for the previous file before asking again', async () => {
+    const api = fakeApi(routes([needsPassword, { status: 201, body: done }, needsPassword, { status: 201, body: done }]))
+    const wrapper = await mountUpload()
+    await chooseFiles(wrapper, ['a.pdf', 'b.pdf'])
+    await click('upload')
+    expect(wrapper.findComponent(PasswordDialog).props('open')).toBe(true)
+    await type('password-field', 'shared')
+    await click('password-submit')
+
+    expect(wrapper.findComponent(PasswordDialog).props('open')).toBe(false)
+    expect(api.calls('POST', '/api/statements/upload').map((r) => r.form!.get('password'))).toEqual([null, 'shared', null, 'shared'])
+    expect(document.querySelectorAll('[data-test="upload-result"]')).toHaveLength(2)
+    wrapper.unmount()
+  })
+
+  it('closes the results by itself when nothing failed, counting duplicates as skipped', async () => {
+    const duplicate = { status: 409, body: { status: 409, message: 'This statement has already been uploaded' } }
+    fakeApi(routes([{ status: 201, body: done }, duplicate]))
+    const wrapper = await mountUpload()
+    await chooseFiles(wrapper, ['a.pdf', 'b.pdf'])
+    vi.useFakeTimers()
+    try {
+      await click('upload')
+      expect(byTest('upload-summary')!.textContent).toContain('Imported 1 statement · 42 transactions · 1 already uploaded')
+      expect(byTest('upload-error')!.textContent).toContain('Already uploaded')
+      await vi.runOnlyPendingTimersAsync()
+      expect(byTest('upload-summary')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+    wrapper.unmount()
+  })
+
+  it('keeps failures until removed, one by one or all at once', async () => {
+    const unsupported = { status: 422, body: { status: 422, message: 'Unsupported statement layout' } }
+    fakeApi(routes([{ status: 201, body: done }, unsupported, unsupported]))
+    const wrapper = await mountUpload()
+    await chooseFiles(wrapper, ['a.pdf', 'b.pdf', 'c.pdf'])
+    await click('upload')
+    expect(document.querySelectorAll('[data-test="remove-result"]')).toHaveLength(3)
+    ;(document.querySelector('[data-test="remove-result"]') as HTMLElement).click()
+    await settle()
+    expect(document.querySelectorAll('[data-test="upload-result"]')).toHaveLength(0)
+    expect(document.querySelectorAll('[data-test="upload-error"]')).toHaveLength(2)
+    ;(byTest('upload-summary')!.querySelector('button[aria-label="Dismiss"]') as HTMLElement).click()
+    await settle()
+    expect(byTest('upload-summary')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('can add another card when one already exists', async () => {
+    fakeApi(routes({ status: 201, body: done }, { 'GET /api/credit-cards': { body: [{ id: 7, cardName: 'Ace' }] }, 'GET /api/banks': { body: [] } }))
+    const wrapper = await mountUpload()
+    await click('target-card')
+    await click('add-another')
+    expect(wrapper.findComponent(CardDialog).props('modelValue')).toBe(true)
     wrapper.unmount()
   })
 })
