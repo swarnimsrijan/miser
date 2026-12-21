@@ -39,13 +39,19 @@ public final class IssuerDetector {
         add("UNION", "\\bUNION\\s+BANK\\s+OF\\s+INDIA\\b");
         add("SCB", "\\bSTANDARD\\s+CHARTERED\\b");
         add("HSBC", "\\bHSBC\\b");
+        add("SLICE", "\\bslice\\s+credit\\s+card\\b|\\bslice\\.bank\\.in\\b");
     }
+
+    // Issuers whose name is not in the header; matched anywhere in the document
+    // (slice only names itself in the glossary at the end).
+    private static final Map<String, Pattern> DOCUMENT_ISSUERS = Map.of(
+            "SLICE", ISSUERS.get("SLICE"));
 
     private static void add(String code, String regex) {
         ISSUERS.put(code, Pattern.compile(regex, Pattern.CASE_INSENSITIVE));
     }
 
-    /** @return the issuer mentioned most often in the header, if any. */
+    /** @return the issuer mentioned most often in the header, else one named anywhere in the document, if any. */
     public static Optional<String> detect(List<String> lines) {
         String header = String.join("\n", lines.subList(0, Math.min(lines.size(), HEADER_LINES)));
         String best = null;
@@ -55,6 +61,12 @@ public final class IssuerDetector {
             if (count > bestCount) {
                 best = entry.getKey();
                 bestCount = count;
+            }
+        }
+        if (best == null) {
+            String document = String.join("\n", lines);
+            for (Map.Entry<String, Pattern> entry : DOCUMENT_ISSUERS.entrySet()) {
+                if (entry.getValue().matcher(document).find()) return Optional.of(entry.getKey());
             }
         }
         return Optional.ofNullable(best);
