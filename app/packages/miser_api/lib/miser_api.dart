@@ -92,6 +92,8 @@ export 'package:miser_api/src/model/suggestion.dart';
 export 'package:miser_api/src/model/summary.dart';
 export 'package:miser_api/src/model/tip.dart';
 export 'package:miser_api/src/model/transaction_response.dart';
+export 'package:miser_api/src/model/update_account_request.dart';
+export 'package:miser_api/src/model/update_credit_card_request.dart';
 export 'package:miser_api/src/model/update_goal_request.dart';
 export 'package:miser_api/src/model/update_transaction_category_request.dart';
 export 'package:miser_api/src/model/upi_handle.dart';

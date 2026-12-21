@@ -21,6 +21,10 @@ class PageableObject {
   /// Returns a new [PageableObject] instance.
   PageableObject({
 
+     this.offset,
+
+     this.sort,
+
      this.paged,
 
      this.pageNumber,
@@ -28,11 +32,31 @@ class PageableObject {
      this.pageSize,
 
      this.unpaged,
-
-     this.offset,
-
-     this.sort,
   });
+
+  @JsonKey(
+    
+    name: r'offset',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? offset;
+
+
+
+  @JsonKey(
+    
+    name: r'sort',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final SortObject? sort;
+
+
 
   @JsonKey(
     
@@ -82,49 +106,25 @@ class PageableObject {
 
 
 
-  @JsonKey(
-    
-    name: r'offset',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final int? offset;
-
-
-
-  @JsonKey(
-    
-    name: r'sort',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final SortObject? sort;
-
-
-
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is PageableObject &&
+      other.offset == offset &&
+      other.sort == sort &&
       other.paged == paged &&
       other.pageNumber == pageNumber &&
       other.pageSize == pageSize &&
-      other.unpaged == unpaged &&
-      other.offset == offset &&
-      other.sort == sort;
+      other.unpaged == unpaged;
 
     @override
     int get hashCode =>
+        offset.hashCode +
+        sort.hashCode +
         paged.hashCode +
         pageNumber.hashCode +
         pageSize.hashCode +
-        unpaged.hashCode +
-        offset.hashCode +
-        sort.hashCode;
+        unpaged.hashCode;
 
   factory PageableObject.fromJson(Map<String, dynamic> json) => _$PageableObjectFromJson(json);
 

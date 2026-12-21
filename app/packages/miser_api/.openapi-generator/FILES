@@ -84,6 +84,8 @@ doc/Summary.md
 doc/Tip.md
 doc/TransactionControllerApi.md
 doc/TransactionResponse.md
+doc/UpdateAccountRequest.md
+doc/UpdateCreditCardRequest.md
 doc/UpdateGoalRequest.md
 doc/UpdateTransactionCategoryRequest.md
 doc/UpiHandle.md
@@ -183,6 +185,8 @@ lib/src/model/suggestion.dart
 lib/src/model/summary.dart
 lib/src/model/tip.dart
 lib/src/model/transaction_response.dart
+lib/src/model/update_account_request.dart
+lib/src/model/update_credit_card_request.dart
 lib/src/model/update_goal_request.dart
 lib/src/model/update_transaction_category_request.dart
 lib/src/model/upi_handle.dart
@@ -273,6 +277,8 @@ test/summary_test.dart
 test/tip_test.dart
 test/transaction_controller_api_test.dart
 test/transaction_response_test.dart
+test/update_account_request_test.dart
+test/update_credit_card_request_test.dart
 test/update_goal_request_test.dart
 test/update_transaction_category_request_test.dart
 test/upi_handle_test.dart

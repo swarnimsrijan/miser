@@ -4,14 +4,17 @@ import { useTheme } from 'vuetify'
 import { Bar } from 'vue-chartjs'
 import { BarElement, CategoryScale, Chart, Legend, LinearScale, Tooltip, type ChartData, type ChartOptions } from 'chart.js'
 import { formatCompactINR, formatINR, formatMonth } from '@/shared/utils/format'
+import { useSourceColors } from '@/shared/composables/useSourceColors'
 import { sourceLabel, type MonthlyBySource } from '../dashboard'
 
 Chart.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend)
 
 /** Spend per month, stacked by account and card. Clicking a month selects it (yyyy-MM). */
-const props = defineProps<{ data: MonthlyBySource; colors: string[]; selected?: string }>()
+const props = defineProps<{ data: MonthlyBySource; selected?: string }>()
 const emit = defineEmits<{ select: [month: string] }>()
 const fade = (hex: string, on: boolean) => (on ? hex : `${hex}55`)
+// Each account and card keeps the colour it has on Accounts & cards.
+const colors = useSourceColors()
 const theme = useTheme()
 
 const chart = computed<ChartData<'bar'>>(() => {
@@ -19,10 +22,10 @@ const chart = computed<ChartData<'bar'>>(() => {
   const used = (props.data.sources ?? []).filter((s) => months.some((m) => m.sources?.some((p) => p.key === s.key)))
   return {
     labels: months.map((m) => formatMonth(m.month)),
-    datasets: used.map((s, i) => ({
+    datasets: used.map((s) => ({
       label: sourceLabel(s),
       data: months.map((m) => Number(m.sources?.find((p) => p.key === s.key)?.spent ?? 0)),
-      backgroundColor: months.map((m) => fade(props.colors[i % props.colors.length]!, !props.selected || m.month === props.selected)),
+      backgroundColor: months.map((m) => fade(colors.color(s.key), !props.selected || m.month === props.selected)),
       borderRadius: 2,
       stack: 'spend',
     })),

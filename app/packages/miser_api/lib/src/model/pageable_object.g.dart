@@ -7,6 +7,10 @@ part of 'pageable_object.dart';
 // **************************************************************************
 
 abstract class _$PageableObjectCWProxy {
+  PageableObject offset(int? offset);
+
+  PageableObject sort(SortObject? sort);
+
   PageableObject paged(bool? paged);
 
   PageableObject pageNumber(int? pageNumber);
@@ -14,10 +18,6 @@ abstract class _$PageableObjectCWProxy {
   PageableObject pageSize(int? pageSize);
 
   PageableObject unpaged(bool? unpaged);
-
-  PageableObject offset(int? offset);
-
-  PageableObject sort(SortObject? sort);
 
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `PageableObject(...).copyWith.fieldName(value)`.
@@ -27,12 +27,12 @@ abstract class _$PageableObjectCWProxy {
   /// PageableObject(...).copyWith(id: 12, name: "My name")
   /// ```
   PageableObject call({
+    int? offset,
+    SortObject? sort,
     bool? paged,
     int? pageNumber,
     int? pageSize,
     bool? unpaged,
-    int? offset,
-    SortObject? sort,
   });
 }
 
@@ -42,6 +42,12 @@ class _$PageableObjectCWProxyImpl implements _$PageableObjectCWProxy {
   const _$PageableObjectCWProxyImpl(this._value);
 
   final PageableObject _value;
+
+  @override
+  PageableObject offset(int? offset) => call(offset: offset);
+
+  @override
+  PageableObject sort(SortObject? sort) => call(sort: sort);
 
   @override
   PageableObject paged(bool? paged) => call(paged: paged);
@@ -56,12 +62,6 @@ class _$PageableObjectCWProxyImpl implements _$PageableObjectCWProxy {
   PageableObject unpaged(bool? unpaged) => call(unpaged: unpaged);
 
   @override
-  PageableObject offset(int? offset) => call(offset: offset);
-
-  @override
-  PageableObject sort(SortObject? sort) => call(sort: sort);
-
-  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `PageableObject(...).copyWith.fieldName(value)`.
   ///
@@ -70,14 +70,22 @@ class _$PageableObjectCWProxyImpl implements _$PageableObjectCWProxy {
   /// PageableObject(...).copyWith(id: 12, name: "My name")
   /// ```
   PageableObject call({
+    Object? offset = const $CopyWithPlaceholder(),
+    Object? sort = const $CopyWithPlaceholder(),
     Object? paged = const $CopyWithPlaceholder(),
     Object? pageNumber = const $CopyWithPlaceholder(),
     Object? pageSize = const $CopyWithPlaceholder(),
     Object? unpaged = const $CopyWithPlaceholder(),
-    Object? offset = const $CopyWithPlaceholder(),
-    Object? sort = const $CopyWithPlaceholder(),
   }) {
     return PageableObject(
+      offset: offset == const $CopyWithPlaceholder()
+          ? _value.offset
+          // ignore: cast_nullable_to_non_nullable
+          : offset as int?,
+      sort: sort == const $CopyWithPlaceholder()
+          ? _value.sort
+          // ignore: cast_nullable_to_non_nullable
+          : sort as SortObject?,
       paged: paged == const $CopyWithPlaceholder()
           ? _value.paged
           // ignore: cast_nullable_to_non_nullable
@@ -94,14 +102,6 @@ class _$PageableObjectCWProxyImpl implements _$PageableObjectCWProxy {
           ? _value.unpaged
           // ignore: cast_nullable_to_non_nullable
           : unpaged as bool?,
-      offset: offset == const $CopyWithPlaceholder()
-          ? _value.offset
-          // ignore: cast_nullable_to_non_nullable
-          : offset as int?,
-      sort: sort == const $CopyWithPlaceholder()
-          ? _value.sort
-          // ignore: cast_nullable_to_non_nullable
-          : sort as SortObject?,
     );
   }
 }
@@ -120,26 +120,26 @@ extension $PageableObjectCopyWith on PageableObject {
 PageableObject _$PageableObjectFromJson(Map<String, dynamic> json) =>
     $checkedCreate('PageableObject', json, ($checkedConvert) {
       final val = PageableObject(
-        paged: $checkedConvert('paged', (v) => v as bool?),
-        pageNumber: $checkedConvert('pageNumber', (v) => (v as num?)?.toInt()),
-        pageSize: $checkedConvert('pageSize', (v) => (v as num?)?.toInt()),
-        unpaged: $checkedConvert('unpaged', (v) => v as bool?),
         offset: $checkedConvert('offset', (v) => (v as num?)?.toInt()),
         sort: $checkedConvert(
           'sort',
           (v) =>
               v == null ? null : SortObject.fromJson(v as Map<String, dynamic>),
         ),
+        paged: $checkedConvert('paged', (v) => v as bool?),
+        pageNumber: $checkedConvert('pageNumber', (v) => (v as num?)?.toInt()),
+        pageSize: $checkedConvert('pageSize', (v) => (v as num?)?.toInt()),
+        unpaged: $checkedConvert('unpaged', (v) => v as bool?),
       );
       return val;
     });
 
 Map<String, dynamic> _$PageableObjectToJson(PageableObject instance) =>
     <String, dynamic>{
+      'offset': ?instance.offset,
+      'sort': ?instance.sort?.toJson(),
       'paged': ?instance.paged,
       'pageNumber': ?instance.pageNumber,
       'pageSize': ?instance.pageSize,
       'unpaged': ?instance.unpaged,
-      'offset': ?instance.offset,
-      'sort': ?instance.sort?.toJson(),
     };

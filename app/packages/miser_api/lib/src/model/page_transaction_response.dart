@@ -27,14 +27,6 @@ class PageTransactionResponse {
 
      this.totalElements,
 
-     this.numberOfElements,
-
-     this.pageable,
-
-     this.first,
-
-     this.last,
-
      this.size,
 
      this.content,
@@ -42,6 +34,14 @@ class PageTransactionResponse {
      this.number,
 
      this.sort,
+
+     this.pageable,
+
+     this.numberOfElements,
+
+     this.first,
+
+     this.last,
 
      this.empty,
   });
@@ -67,54 +67,6 @@ class PageTransactionResponse {
 
 
   final int? totalElements;
-
-
-
-  @JsonKey(
-    
-    name: r'numberOfElements',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final int? numberOfElements;
-
-
-
-  @JsonKey(
-    
-    name: r'pageable',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final PageableObject? pageable;
-
-
-
-  @JsonKey(
-    
-    name: r'first',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final bool? first;
-
-
-
-  @JsonKey(
-    
-    name: r'last',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final bool? last;
 
 
 
@@ -168,6 +120,54 @@ class PageTransactionResponse {
 
   @JsonKey(
     
+    name: r'pageable',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final PageableObject? pageable;
+
+
+
+  @JsonKey(
+    
+    name: r'numberOfElements',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? numberOfElements;
+
+
+
+  @JsonKey(
+    
+    name: r'first',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? first;
+
+
+
+  @JsonKey(
+    
+    name: r'last',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? last;
+
+
+
+  @JsonKey(
+    
     name: r'empty',
     required: false,
     includeIfNull: false,
@@ -184,28 +184,28 @@ class PageTransactionResponse {
     bool operator ==(Object other) => identical(this, other) || other is PageTransactionResponse &&
       other.totalPages == totalPages &&
       other.totalElements == totalElements &&
-      other.numberOfElements == numberOfElements &&
-      other.pageable == pageable &&
-      other.first == first &&
-      other.last == last &&
       other.size == size &&
       other.content == content &&
       other.number == number &&
       other.sort == sort &&
+      other.pageable == pageable &&
+      other.numberOfElements == numberOfElements &&
+      other.first == first &&
+      other.last == last &&
       other.empty == empty;
 
     @override
     int get hashCode =>
         totalPages.hashCode +
         totalElements.hashCode +
-        numberOfElements.hashCode +
-        pageable.hashCode +
-        first.hashCode +
-        last.hashCode +
         size.hashCode +
         content.hashCode +
         number.hashCode +
         sort.hashCode +
+        pageable.hashCode +
+        numberOfElements.hashCode +
+        first.hashCode +
+        last.hashCode +
         empty.hashCode;
 
   factory PageTransactionResponse.fromJson(Map<String, dynamic> json) => _$PageTransactionResponseFromJson(json);

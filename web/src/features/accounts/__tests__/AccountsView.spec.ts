@@ -4,7 +4,7 @@ import AccountsView from '@/features/accounts/AccountsView.vue'
 import AccountDialog from '@/features/accounts/components/AccountDialog.vue'
 import { accountLabel, cardLabel } from '@/features/accounts/labels'
 import { mountWithApp } from '@/test/mount'
-import { click, fakeApi, settle, type } from '@/test/fakeBackend'
+import { byTest, click, fakeApi, settle, type } from '@/test/fakeBackend'
 
 const Host = defineComponent({ render: () => h(VApp, () => h(AccountsView)) })
 const banks = [
@@ -14,6 +14,7 @@ const banks = [
 
 afterEach(() => {
   document.body.innerHTML = ''
+  localStorage.clear()
 })
 
 describe('AccountsView', () => {
@@ -140,6 +141,113 @@ describe('AccountsView', () => {
       { bankId: 2, cardName: 'Ace', creditLimit: 150000, billingDate: 5, currency: 'INR' },
     ])
     expect(api.calls('GET', '/api/credit-cards')).toHaveLength(2)
+    wrapper.unmount()
+  })
+
+  it('edits a card in place, keeping what was not touched, and can close it', async () => {
+    const card = { id: 7, bankId: 1, bankName: 'Axis Bank', cardName: 'Ace', maskedNumber: 'XXXX9876', creditLimit: 150000, billingDate: 5, dueDate: 25, currency: 'INR', status: 'ACTIVE' }
+    const edited = { ...card, cardName: 'Ace Rewards', status: 'CLOSED' }
+    const api = fakeApi({
+      'GET /api/accounts': { body: [] },
+      'GET /api/credit-cards': [{ body: [card] }, { body: [edited] }],
+      'GET /api/upi-ids': { body: [] },
+      'GET /api/banks': { body: banks },
+      'PUT /api/credit-cards/7': { body: edited },
+    })
+    const { wrapper } = await mountWithApp(Host, { attachTo: document.body })
+    await settle()
+    await click('edit-card')
+    expect(document.body.textContent).toContain('Edit credit card')
+    // The form opens with the card's current values.
+    expect((byTest('card-name')!.querySelector('input') as HTMLInputElement).value).toBe('Ace')
+    expect((byTest('card-billing')!.querySelector('input') as HTMLInputElement).value).toBe('5')
+    await type('card-name', 'Ace Rewards')
+    ;(byTest('card-closed')!.querySelector('input') as HTMLInputElement).click()
+    await settle()
+    await click('card-save')
+    expect(api.calls('POST', '/api/credit-cards')).toHaveLength(0)
+    expect(api.calls('PUT', '/api/credit-cards/7').map((r) => r.json)).toEqual([
+      { bankId: 1, cardName: 'Ace Rewards', maskedNumber: 'XXXX9876', creditLimit: 150000, billingDate: 5, dueDate: 25, currency: 'INR', status: 'CLOSED' },
+    ])
+    expect(wrapper.text()).toContain('Ace Rewards · XXXX9876')
+    wrapper.unmount()
+  })
+
+  it('edits a bank account, then Add opens an empty form again', async () => {
+    const account = { id: 1, bankId: 2, bankName: 'HDFC Bank', nickname: 'Salry', accountType: 'SALARY', currency: 'INR', status: 'ACTIVE' }
+    const api = fakeApi({
+      'GET /api/accounts': [{ body: [account] }, { body: [{ ...account, nickname: 'Salary' }] }],
+      'GET /api/credit-cards': { body: [] },
+      'GET /api/upi-ids': { body: [] },
+      'GET /api/banks': { body: banks },
+      'PUT /api/accounts/1': { body: { ...account, nickname: 'Salary' } },
+    })
+    const { wrapper } = await mountWithApp(Host, { attachTo: document.body })
+    await settle()
+    await click('edit-account')
+    expect((byTest('account-nickname')!.querySelector('input') as HTMLInputElement).value).toBe('Salry')
+    await type('account-nickname', 'Salary')
+    await click('account-save')
+    expect(api.calls('PUT', '/api/accounts/1')[0]!.json).toEqual({ bankId: 2, nickname: 'Salary', accountType: 'SALARY', currency: 'INR', status: 'ACTIVE' })
+    expect(wrapper.text()).toContain('Salary')
+
+    await click('add-account')
+    expect(document.body.textContent).toContain('Add bank account')
+    expect((byTest('account-nickname')!.querySelector('input') as HTMLInputElement).value).toBe('')
+    wrapper.unmount()
+  })
+
+  it('re-points a UPI ID at another source', async () => {
+    const account = { id: 1, bankName: 'HDFC Bank', nickname: 'Salary', accountType: 'SALARY', currency: 'INR' }
+    const card = { id: 7, bankName: 'Axis Bank', cardName: 'Ace' }
+    const upi = { id: 3, handle: 'asha@okbank', app: 'Google Pay', accountId: 1, sourceKey: 'ACCOUNT-1' }
+    const moved = { ...upi, accountId: undefined, creditCardId: 7, sourceKey: 'CARD-7' }
+    const api = fakeApi({
+      'GET /api/accounts': { body: [account] },
+      'GET /api/credit-cards': { body: [card] },
+      'GET /api/upi-ids': [{ body: [upi] }, { body: [moved] }],
+      'PUT /api/upi-ids/3': { body: moved },
+    })
+    const { wrapper } = await mountWithApp(Host, { attachTo: document.body })
+    await settle()
+    await click('edit-upi')
+    expect(document.body.textContent).toContain('Edit UPI ID')
+    const source = wrapper.findAllComponents(VSelect).find((s) => s.attributes('data-test') === 'upi-source')!
+    expect(source.props('modelValue')).toBe('ACCOUNT-1')
+    await source.setValue('CARD-7')
+    await click('upi-save')
+    expect(api.calls('POST', '/api/upi-ids')).toHaveLength(0)
+    expect(api.calls('PUT', '/api/upi-ids/3').map((r) => r.json)).toEqual([{ handle: 'asha@okbank', app: 'Google Pay', creditCardId: 7 }])
+    expect(document.querySelector('[data-test="upi-list"]')!.textContent).toContain('pays from Ace')
+    wrapper.unmount()
+  })
+
+  it('gives each card its own colour, and a picked colour is kept in the browser only', async () => {
+    const cards = [
+      { id: 7, bankId: 1, bankName: 'Axis Bank', cardName: 'Ace', currency: 'INR', status: 'ACTIVE' },
+      { id: 8, bankId: 1, bankName: 'Axis Bank', cardName: 'Neo', currency: 'INR', status: 'ACTIVE' },
+    ]
+    const api = fakeApi({
+      'GET /api/accounts': { body: [] },
+      'GET /api/credit-cards': { body: cards },
+      'GET /api/upi-ids': { body: [] },
+      'GET /api/banks': { body: banks },
+      'PUT /api/credit-cards/7': { body: cards[0] },
+    })
+    const { wrapper } = await mountWithApp(Host, { attachTo: document.body })
+    await settle()
+    const avatars = () => [...document.querySelectorAll('[data-test="card-list"] .v-avatar')].map((a) => (a as HTMLElement).style.color)
+    const [first, second] = avatars()
+    expect(first).toBeTruthy()
+    expect(first).not.toBe(second)
+
+    await click('edit-card')
+    await click('color-#8A4F6D')
+    await click('card-save')
+    // The server never hears about colours.
+    expect(JSON.stringify(api.calls('PUT', '/api/credit-cards/7')[0]!.json)).not.toMatch(/colou?r/i)
+    expect(JSON.parse(localStorage.getItem('miser.source.colors')!)).toEqual({ 'CARD-7': '#8A4F6D' })
+    expect(avatars()[0]).toBe('rgb(138, 79, 109)')
     wrapper.unmount()
   })
 

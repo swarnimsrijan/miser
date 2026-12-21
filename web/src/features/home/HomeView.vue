@@ -194,7 +194,7 @@ function refresh() {
           <AsyncView v-if="chartView === 'sources'" :data="bySource.data.value" :error="bySource.error.value" :loading="bySource.loading.value" compact @retry="bySource.run">
             <template #default="{ data: m }">
               <EmptyState v-if="newUser" :icon="mdiChartBar" title="No transactions yet" text="Upload a statement to see your monthly trend." />
-              <MonthlyBySourceChart v-else :data="m" :colors="palette" :selected="isoMonth(month)" @select="selectMonth" />
+              <MonthlyBySourceChart v-else :data="m" :selected="isoMonth(month)" @select="selectMonth" />
             </template>
           </AsyncView>
           <AsyncView v-else :data="monthly.data.value" :error="monthly.error.value" :loading="monthly.loading.value" compact @retry="monthly.run">

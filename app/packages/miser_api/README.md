@@ -68,6 +68,7 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AccountControllerApi*](doc/AccountControllerApi.md) | [**create2**](doc/AccountControllerApi.md#create2) | **POST** /api/accounts | 
 [*AccountControllerApi*](doc/AccountControllerApi.md) | [**getAll1**](doc/AccountControllerApi.md#getall1) | **GET** /api/accounts | 
+[*AccountControllerApi*](doc/AccountControllerApi.md) | [**updateAccount**](doc/AccountControllerApi.md#updateaccount) | **PUT** /api/accounts/{id} | 
 [*AccountDeletionControllerApi*](doc/AccountDeletionControllerApi.md) | [**deleteMe**](doc/AccountDeletionControllerApi.md#deleteme) | **DELETE** /api/me | 
 [*BankControllerApi*](doc/BankControllerApi.md) | [**getAll4**](doc/BankControllerApi.md#getall4) | **GET** /api/banks | 
 [*BudgetControllerApi*](doc/BudgetControllerApi.md) | [**delete**](doc/BudgetControllerApi.md#delete) | **DELETE** /api/budgets/{categoryId} | 
@@ -79,6 +80,7 @@ Class | Method | HTTP request | Description
 [*ClientConfigControllerApi*](doc/ClientConfigControllerApi.md) | [**config**](doc/ClientConfigControllerApi.md#config) | **GET** /api/app/config | 
 [*CreditCardControllerApi*](doc/CreditCardControllerApi.md) | [**create1**](doc/CreditCardControllerApi.md#create1) | **POST** /api/credit-cards | 
 [*CreditCardControllerApi*](doc/CreditCardControllerApi.md) | [**getAll**](doc/CreditCardControllerApi.md#getall) | **GET** /api/credit-cards | 
+[*CreditCardControllerApi*](doc/CreditCardControllerApi.md) | [**updateCreditCard**](doc/CreditCardControllerApi.md#updatecreditcard) | **PUT** /api/credit-cards/{id} | 
 [*DashboardControllerApi*](doc/DashboardControllerApi.md) | [**byCategory**](doc/DashboardControllerApi.md#bycategory) | **GET** /api/dashboard/category | 
 [*DashboardControllerApi*](doc/DashboardControllerApi.md) | [**byMerchant**](doc/DashboardControllerApi.md#bymerchant) | **GET** /api/dashboard/merchant | 
 [*DashboardControllerApi*](doc/DashboardControllerApi.md) | [**cashflow**](doc/DashboardControllerApi.md#cashflow) | **GET** /api/dashboard/cashflow | 
@@ -119,6 +121,7 @@ Class | Method | HTTP request | Description
 [*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**createUpiId**](doc/UpiIdControllerApi.md#createupiid) | **POST** /api/upi-ids | 
 [*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**deleteUpiId**](doc/UpiIdControllerApi.md#deleteupiid) | **DELETE** /api/upi-ids/{id} | 
 [*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**listUpiIds**](doc/UpiIdControllerApi.md#listupiids) | **GET** /api/upi-ids | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**updateUpiId**](doc/UpiIdControllerApi.md#updateupiid) | **PUT** /api/upi-ids/{id} | 
 
 
 ## Documentation For Models
@@ -182,6 +185,8 @@ Class | Method | HTTP request | Description
  - [Summary](doc/Summary.md)
  - [Tip](doc/Tip.md)
  - [TransactionResponse](doc/TransactionResponse.md)
+ - [UpdateAccountRequest](doc/UpdateAccountRequest.md)
+ - [UpdateCreditCardRequest](doc/UpdateCreditCardRequest.md)
  - [UpdateGoalRequest](doc/UpdateGoalRequest.md)
  - [UpdateTransactionCategoryRequest](doc/UpdateTransactionCategoryRequest.md)
  - [UpiHandle](doc/UpiHandle.md)
