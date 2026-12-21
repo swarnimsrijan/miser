@@ -60,6 +60,19 @@ export type CategoryBreakdown = components['schemas']['CategoryBreakdown']
 export type MonthlyBySource = components['schemas']['MonthlyBySource']
 export type UpiSourceSpend = components['schemas']['UpiSourceSpend']
 
+/** The API's placeholder for spend it couldn't put in a subcategory, said plainly. */
+export const subCategoryLabel = (s?: string | null) => (s && s !== 'No subcategory' ? s : 'Uncategorized')
+
+/** The same donut slices as [categorySlices], but for one category's parts. */
+export function subCategorySlices(category: CategoryBreakdown, max = 7): CategorySlice[] {
+  const parts = (category.subCategories ?? []).map((s) => ({
+    category: subCategoryLabel(s.subCategory),
+    totalSpent: Number(s.spent ?? 0),
+    transactionCount: s.transactionCount,
+  }))
+  return categorySlices(parts, max)
+}
+
 /** "Good evening, Asha" (first name only); "Welcome back" without a name. */
 export function greeting(displayName: string, hour: number): string {
   const part = hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'

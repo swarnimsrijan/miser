@@ -7,7 +7,9 @@ import type { CategorySlice } from '../dashboard'
 
 Chart.register(ArcElement, Tooltip)
 
-const props = defineProps<{ slices: CategorySlice[]; colors: string[] }>()
+/** A spend donut. Clicking a slice emits its label so the parent can drill into it. */
+const props = defineProps<{ slices: CategorySlice[]; colors: string[]; label?: string }>()
+const emit = defineEmits<{ select: [category: string] }>()
 
 const data = computed<ChartData<'doughnut'>>(() => ({
   labels: props.slices.map((s) => s.category),
@@ -24,6 +26,14 @@ const options: ChartOptions<'doughnut'> = {
   responsive: true,
   maintainAspectRatio: false,
   cutout: '62%',
+  onClick: (_e, elements) => {
+    const slice = props.slices[elements[0]?.index ?? -1]
+    if (slice) emit('select', slice.category)
+  },
+  onHover: (e, elements) => {
+    const target = e.native?.target as HTMLElement | undefined
+    if (target) target.style.cursor = elements.length ? 'pointer' : 'default'
+  },
   plugins: {
     legend: { display: false },
     tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${formatINR(Number(ctx.raw), { whole: true })}` } },
@@ -32,7 +42,7 @@ const options: ChartOptions<'doughnut'> = {
 </script>
 
 <template>
-  <div style="height: 180px" role="img" aria-label="Spend by category">
+  <div style="height: 180px" role="img" :aria-label="label ?? 'Spend by category'">
     <Doughnut :data="data" :options="options" />
   </div>
 </template>
