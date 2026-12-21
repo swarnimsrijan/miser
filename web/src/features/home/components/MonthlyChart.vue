@@ -32,6 +32,8 @@ const options = computed<ChartOptions<'bar'>>(() => {
   return {
     responsive: true,
     maintainAspectRatio: false,
+    // Anywhere in a month's column counts, not only on a bar.
+    interaction: { mode: 'index', intersect: false },
     onClick: (_e, elements) => {
       const month = props.months[elements[0]?.index ?? -1]?.month
       if (month) emit('select', month)
