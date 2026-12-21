@@ -116,7 +116,7 @@ class SyntheticLedger(
                     out += Txn(date, name, jitter(base, 0.35), true, Source.BANK, "Food")
                 }
                 if (random.nextDouble() < 0.18) {
-                    out += Txn(date, "UPI UBER RIDE", jitter(260.0, 0.4), true, Source.BANK, "Travel")
+                    out += Txn(date, "UPI UBER RIDE", jitter(260.0, 0.4), true, Source.BANK, "Commute")
                 }
             }
             // card shopping, with a festive spike in Oct/Nov
