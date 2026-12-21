@@ -63,6 +63,10 @@ object PayeeText {
     /** True when [pattern] (normalized) starts at a word inside [normalizedText]. */
     fun matches(normalizedText: String, pattern: String): Boolean =
         pattern.isNotEmpty() && " $normalizedText ".contains(" $pattern")
+
+    /** Names longer than [pattern] that contain it at a word start ("swiggy instamart" for "swiggy"). */
+    fun moreSpecific(pattern: String, names: Collection<String>): List<String> =
+        names.filter { it.length > pattern.length && matches(it, pattern) }.distinct()
 }
 
 /**
@@ -110,13 +114,14 @@ class PayeeRuleService(
         ).param("u", userId).param("p", pattern).param("c", category.id).param("s", subCategoryId).param("b", brand)
             .query(Long::class.java).single()
 
+        val (notMatching, excluded) = exclusions(userId, pattern)
         val updated = jdbc.sql(
             """
             update transactions t set category_id = :c, sub_category_id = :s, brand = :b
-            where t.user_id = :u and $MATCHES
+            where t.user_id = :u and $MATCHES $notMatching
             """
-        ).param("u", userId).param("p", pattern).param("c", category.id).param("s", subCategoryId).param("b", brand)
-            .update()
+        ).params(excluded).param("u", userId).param("p", pattern).param("c", category.id).param("s", subCategoryId)
+            .param("b", brand).update()
 
         val rule = jdbc.sql("$SELECT_RULES where r.id = :id").param("id", id).query(::toResponse).single()
         return PayeeRuleResult(rule, updated)
@@ -145,9 +150,13 @@ class PayeeRuleService(
 
         val categoryById = categories.findAllById(rules.map { it.categoryId }.toSet()).associateBy { it.id }
         val subById = subCategories.findAllById(rules.mapNotNull { it.subCategoryId }.toSet()).associateBy { it.id }
+        val shadowing = rules.associate { it.pattern to PayeeText.moreSpecific(it.pattern, BUILT_IN) }
         return { description ->
             val text = PayeeText.normalize(description)
-            rules.firstOrNull { PayeeText.matches(text, it.pattern) }?.let { rule ->
+            // Longest first, so a more specific user rule is found before a shorter one.
+            rules.firstOrNull { rule ->
+                PayeeText.matches(text, rule.pattern) && shadowing[rule.pattern].orEmpty().none { PayeeText.matches(text, it) }
+            }?.let { rule ->
                 categoryById[rule.categoryId]?.let { PayeeOverride(it, rule.subCategoryId?.let(subById::get), rule.brand) }
             }
         }
@@ -184,9 +193,24 @@ class PayeeRuleService(
         return pattern.take(MAX_PATTERN).trim()
     }
 
-    private fun countMatching(userId: Long, pattern: String): Int =
-        jdbc.sql("select count(*) from transactions t where t.user_id = :u and $MATCHES")
-            .param("u", userId).param("p", pattern).query(Int::class.java).single()
+    private fun countMatching(userId: Long, pattern: String): Int {
+        val (notMatching, excluded) = exclusions(userId, pattern)
+        return jdbc.sql("select count(*) from transactions t where t.user_id = :u and $MATCHES $notMatching")
+            .params(excluded).param("u", userId).param("p", pattern).query(Int::class.java).single()
+    }
+
+    /**
+     * Longer names that contain [pattern] belong to someone else: "swiggy"
+     * must not swallow "swiggy instamart" (a built-in grocery brand) or the
+     * user's own more specific rule. Returns the SQL to add and its params.
+     */
+    private fun exclusions(userId: Long, pattern: String): Pair<String, Map<String, Any>> {
+        val others = jdbc.sql("select pattern from payee_rules where user_id = :u and pattern <> :p")
+            .param("u", userId).param("p", pattern).query(String::class.java).list().filterNotNull()
+        val longer = PayeeText.moreSpecific(pattern, BUILT_IN + others)
+        val params = longer.mapIndexed { i, k -> "x$i" to "% $k%" }.toMap()
+        return params.keys.joinToString("") { " and $NORMALIZED_SQL not like :$it" } to params
+    }
 
     private fun toResponse(rs: java.sql.ResultSet, @Suppress("UNUSED_PARAMETER") row: Int) = PayeeRuleResponse(
         id = rs.getLong("id"),
@@ -200,6 +224,8 @@ class PayeeRuleService(
     )
 
     companion object {
+        private val BUILT_IN: List<String> = CategorizationService.keywords().map(PayeeText::normalize)
+
         const val MIN_PATTERN = 3
         const val MAX_PATTERN = 120
 

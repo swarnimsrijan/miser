@@ -151,6 +151,11 @@ public class CategorizationService {
 
     private static final Pattern NON_ALNUM = Pattern.compile("[^a-z0-9 ]+");
 
+    /** Built-in merchant keywords, lower-case (e.g. "swiggy", "swiggy instamart"). */
+    public static List<String> keywords() {
+        return RULES.stream().map(Rule::keyword).toList();
+    }
+
     private Map<String, Category> categoriesByName;
     private Map<String, SubCategory> subCategoriesByKey;
 

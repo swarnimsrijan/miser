@@ -42,6 +42,8 @@ class PayeeRulesE2ETest {
         01/03/2026,UPI-ACME FOODTECH PVT-acmefood@okbank-111,250.00,,9750.00
         02/03/2026,UPI-CORNER TEA STALL-tea@okbank-222,40.00,,9710.00
         05/03/2026,UPI-ACME FOODTECH PVT-acmefood@okbank-333,310.00,,9400.00
+        06/03/2026,UPI-SWIGGY-swiggy@okbank-444,180.00,,9220.00
+        07/03/2026,UPI-SWIGGY INSTAMART-instamart@okbank-555,640.00,,8580.00
     """.trimIndent()
     private val cardCsv = """
         Date,Description,Amount
@@ -103,6 +105,18 @@ class PayeeRulesE2ETest {
         assertEquals(HttpStatus.NOT_FOUND, call(other, HttpMethod.DELETE, "/api/payee-rules/$ruleId", check = false).statusCode)
         assertEquals(HttpStatus.NOT_FOUND, call(other, HttpMethod.GET,
             "/api/payee-rules/preview?transactionId=${cardTxn["id"].asLong()}", check = false).statusCode)
+
+        // "swiggy" doesn't swallow Swiggy Instamart (a built-in, more specific brand).
+        val swiggy = transactions(token).first { it["description"].asText() == "UPI-SWIGGY-swiggy@okbank-444" }
+        assertEquals(1, call(token, HttpMethod.GET, "/api/payee-rules/preview?transactionId=${swiggy["id"].asLong()}")
+            .json()["matchingTransactions"].asInt())
+        call(token, HttpMethod.POST, "/api/payee-rules", mapOf("transactionId" to swiggy["id"].asLong(),
+            "categoryId" to food, "subCategoryId" to delivery, "brand" to "Swiggy"))
+        val instamart = transactions(token).first { it["description"].asText().contains("INSTAMART") }
+        assertEquals("Grocery", instamart["subCategory"].asText())
+        assertTrue(instamart["brand"].isNull)
+        call(token, HttpMethod.DELETE, "/api/payee-rules/" + call(token, HttpMethod.GET, "/api/payee-rules").json().list()
+            .first { it["pattern"].asText() == "swiggy" }["id"].asLong())
 
         // Saving again for the same payee replaces the rule rather than adding one.
         val shopping = categoryId(token, "Shopping")
