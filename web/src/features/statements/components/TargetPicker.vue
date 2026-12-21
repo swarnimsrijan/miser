@@ -4,7 +4,7 @@ import { mdiPlus } from '@mdi/js'
 import type { AsyncState } from '@/shared/composables/useAsync'
 import AsyncView from '@/shared/components/AsyncView.vue'
 
-/** Pick the bank account or card a statement belongs to, or prompt to add the first one. */
+/** Pick the bank account or card a statement belongs to, or add one (the first, or another). */
 const props = defineProps<{
   kind: 'account' | 'card'
   options: AsyncState<T[]>
@@ -36,7 +36,13 @@ const noun = computed(() => (props.kind === 'account' ? 'bank accounts' : 'credi
         :items="items"
         :disabled="disabled"
         :data-test="kind === 'account' ? 'account-select' : 'card-select'"
-      />
+      >
+        <template #append>
+          <v-btn variant="tonal" color="primary" :prepend-icon="mdiPlus" :disabled="disabled" data-test="add-another" @click="$emit('add')">
+            {{ kind === 'account' ? 'Add account' : 'Add card' }}
+          </v-btn>
+        </template>
+      </v-select>
     </template>
   </AsyncView>
 </template>
