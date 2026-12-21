@@ -27,10 +27,7 @@ export function budgetStatusLabel(status: BudgetState | undefined): string {
   }
 }
 
-/** First day of the month `delta` months away. */
-export function shiftMonth(month: Date, delta: number): Date {
-  return new Date(month.getFullYear(), month.getMonth() + delta, 1)
-}
+export { shiftMonth } from '@/shared/utils/format'
 
 /** `?month=yyyy-MM` for GET /api/budgets/status. */
 export function statusQuery(month: Date): { month: string } {

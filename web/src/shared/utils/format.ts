@@ -37,6 +37,11 @@ export function isoDate(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
+/** First day of the month [delta] months from [month]'s month. */
+export function shiftMonth(month: Date, delta: number): Date {
+  return new Date(month.getFullYear(), month.getMonth() + delta, 1)
+}
+
 /** yyyy-MM for month params. */
 export function isoMonth(date: Date): string {
   return isoDate(date).slice(0, 7)
