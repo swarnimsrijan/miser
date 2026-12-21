@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/upi-ids/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateUpiId"];
+        post?: never;
+        delete: operations["deleteUpiId"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/credit-cards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateCreditCard"];
+        post?: never;
+        delete: operations["deleteCreditCard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/budgets/{categoryId}": {
         parameters: {
             query?: never;
@@ -15,6 +47,38 @@ export interface paths {
         put: operations["upsert"];
         post?: never;
         delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateAccount"];
+        post?: never;
+        delete: operations["deleteAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/upi-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listUpiIds"];
+        put?: never;
+        post: operations["createUpiId"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -78,6 +142,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["whatIf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payee-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPayeeRules"];
+        put?: never;
+        post: operations["savePayeeRule"];
         delete?: never;
         options?: never;
         head?: never;
@@ -324,6 +404,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/payee-rules/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["previewPayeeRule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -452,6 +548,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboard/monthly-by-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["monthlyBySource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard/merchant": {
         parameters: {
             query?: never;
@@ -492,6 +604,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["cashflow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/breakdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["spendingBreakdown"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/credit-cards/{id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["creditCardUsage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -596,6 +740,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/accounts/{id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accountUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/statements/{id}": {
         parameters: {
             query?: never;
@@ -612,10 +772,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/payee-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deletePayeeRule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        UpiIdRequest: {
+            handle: string;
+            app?: string;
+            /** Format: int64 */
+            accountId?: number;
+            /** Format: int64 */
+            creditCardId?: number;
+        };
+        UpiIdResponse: {
+            /** Format: int64 */
+            id?: number;
+            handle?: string;
+            app?: string;
+            /** Format: int64 */
+            accountId?: number;
+            /** Format: int64 */
+            creditCardId?: number;
+            sourceKey?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        UpdateCreditCardRequest: {
+            /** Format: int64 */
+            bankId: number;
+            cardName: string;
+            maskedNumber?: string;
+            creditLimit?: number;
+            /** Format: int32 */
+            billingDate?: number;
+            /** Format: int32 */
+            dueDate?: number;
+            currency: string;
+            status?: string;
+        };
+        CreditCardResponse: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            bankId?: number;
+            bankName?: string;
+            cardName?: string;
+            maskedNumber?: string;
+            creditLimit?: number;
+            /** Format: int32 */
+            billingDate?: number;
+            /** Format: int32 */
+            dueDate?: number;
+            currency?: string;
+            status?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         BudgetRequest: {
             monthlyLimit?: number;
             /** Format: int32 */
@@ -628,6 +856,32 @@ export interface components {
             monthlyLimit?: number;
             /** Format: int32 */
             alertThresholdPercent?: number;
+        };
+        UpdateAccountRequest: {
+            /** Format: int64 */
+            bankId: number;
+            nickname?: string;
+            accountNumberMasked?: string;
+            /** @enum {string} */
+            accountType: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD" | "WALLET";
+            currency: string;
+            status?: string;
+        };
+        AccountResponse: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            bankId?: number;
+            bankName?: string;
+            bankKind?: string;
+            nickname?: string;
+            accountNumberMasked?: string;
+            /** @enum {string} */
+            accountType?: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD" | "WALLET";
+            currency?: string;
+            status?: string;
+            /** Format: date-time */
+            createdAt?: string;
         };
         FeedbackRequest: {
             /** @enum {string} */
@@ -729,6 +983,35 @@ export interface components {
             categories?: components["schemas"]["CategoryLine"][];
             goals?: components["schemas"]["GoalEta"][];
         };
+        PayeeRuleRequest: {
+            /** Format: int64 */
+            transactionId: number;
+            /** Format: int64 */
+            categoryId: number;
+            /** Format: int64 */
+            subCategoryId?: number;
+            brand?: string;
+            pattern?: string;
+        };
+        PayeeRuleResponse: {
+            /** Format: int64 */
+            id?: number;
+            pattern?: string;
+            /** Format: int64 */
+            categoryId?: number;
+            category?: string;
+            /** Format: int64 */
+            subCategoryId?: number;
+            subCategory?: string;
+            brand?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        PayeeRuleResult: {
+            rule?: components["schemas"]["PayeeRuleResponse"];
+            /** Format: int32 */
+            updatedTransactions?: number;
+        };
         CreateGoalRequest: {
             name: string;
             targetAmount?: number;
@@ -772,47 +1055,14 @@ export interface components {
             dueDate?: number;
             currency: string;
         };
-        CreditCardResponse: {
-            /** Format: int64 */
-            id?: number;
-            /** Format: int64 */
-            bankId?: number;
-            bankName?: string;
-            cardName?: string;
-            maskedNumber?: string;
-            creditLimit?: number;
-            /** Format: int32 */
-            billingDate?: number;
-            /** Format: int32 */
-            dueDate?: number;
-            currency?: string;
-            status?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
         CreateAccountRequest: {
             /** Format: int64 */
             bankId: number;
             nickname?: string;
             accountNumberMasked?: string;
             /** @enum {string} */
-            accountType: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD";
+            accountType: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD" | "WALLET";
             currency: string;
-        };
-        AccountResponse: {
-            /** Format: int64 */
-            id?: number;
-            /** Format: int64 */
-            bankId?: number;
-            bankName?: string;
-            nickname?: string;
-            accountNumberMasked?: string;
-            /** @enum {string} */
-            accountType?: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD";
-            currency?: string;
-            status?: string;
-            /** Format: date-time */
-            createdAt?: string;
         };
         TransactionResponse: {
             /** Format: int64 */
@@ -838,12 +1088,15 @@ export interface components {
             /** Format: int64 */
             creditCardId?: number;
             transfer?: boolean;
+            brand?: string;
+            paymentMethod?: string;
         };
         UpdateTransactionCategoryRequest: {
             /** Format: int64 */
             categoryId: number;
             /** Format: int64 */
             subCategoryId?: number;
+            brand?: string;
         };
         UpdateGoalRequest: {
             name?: string;
@@ -886,8 +1139,8 @@ export interface components {
             sort?: components["schemas"]["SortObject"];
         };
         SortObject: {
-            unsorted?: boolean;
             sorted?: boolean;
+            unsorted?: boolean;
             empty?: boolean;
         };
         Evidence: {
@@ -938,6 +1191,11 @@ export interface components {
             expense?: components["schemas"]["SeriesForecast"];
             categories?: components["schemas"]["SeriesForecast"][];
         };
+        PayeeRulePreview: {
+            pattern?: string;
+            /** Format: int32 */
+            matchingTransactions?: number;
+        };
         MeResponse: {
             /** Format: int64 */
             id?: number;
@@ -959,10 +1217,10 @@ export interface components {
             categoryId?: number;
             months?: string[];
             values?: number[];
-            /** Format: double */
-            total?: number;
             /** Format: int32 */
             nonZeroMonths?: number;
+            /** Format: double */
+            total?: number;
         };
         SpendingHistory: {
             from?: string;
@@ -1009,6 +1267,35 @@ export interface components {
             expense?: number;
             net?: number;
         };
+        MonthSourceSpend: {
+            month?: string;
+            spent?: number;
+            sources?: components["schemas"]["SourceMonthSpend"][];
+        };
+        MonthlyBySource: {
+            sources?: components["schemas"]["SpendSource"][];
+            months?: components["schemas"]["MonthSourceSpend"][];
+        };
+        SourceMonthSpend: {
+            key?: string;
+            spent?: number;
+        };
+        SpendSource: {
+            key?: string;
+            /** @enum {string} */
+            type?: "ACCOUNT" | "CARD";
+            /** @enum {string} */
+            kind?: "BANK" | "WALLET" | "CARD";
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            bank?: string;
+            masked?: string;
+            spent?: number;
+            received?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+        };
         MerchantSpend: {
             merchant?: string;
             totalSpent?: number;
@@ -1031,6 +1318,69 @@ export interface components {
             net?: number;
             savingsRatePercent?: number;
             monthly?: components["schemas"]["MonthlyFlow"][];
+        };
+        BrandSpend: {
+            brand?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+        };
+        CategoryBreakdown: {
+            /** Format: int64 */
+            categoryId?: number;
+            category?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+            subCategories?: components["schemas"]["SubCategorySpend"][];
+        };
+        MethodSpend: {
+            method?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+        };
+        SpendingBreakdown: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            totalSpent?: number;
+            sources?: components["schemas"]["SpendSource"][];
+            methods?: components["schemas"]["MethodSpend"][];
+            upi?: components["schemas"]["UpiSourceSpend"][];
+            categories?: components["schemas"]["CategoryBreakdown"][];
+        };
+        SubCategorySpend: {
+            /** Format: int64 */
+            subCategoryId?: number;
+            subCategory?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+            brands?: components["schemas"]["BrandSpend"][];
+        };
+        UpiHandle: {
+            /** Format: int64 */
+            id?: number;
+            handle?: string;
+            app?: string;
+        };
+        UpiSourceSpend: {
+            sourceKey?: string;
+            sourceName?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+            upiIds?: components["schemas"]["UpiHandle"][];
+        };
+        SourceUsage: {
+            /** Format: int64 */
+            statements?: number;
+            /** Format: int64 */
+            transactions?: number;
+            /** Format: int64 */
+            upiIds?: number;
         };
         Category: {
             /** Format: int64 */
@@ -1061,6 +1411,8 @@ export interface components {
             name?: string;
             logo?: string;
             country?: string;
+            kind?: string;
+            wallet?: boolean;
         };
         ClientConfig: {
             minSupportedVersion?: string;
@@ -1080,6 +1432,98 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    updateUpiId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpiIdRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpiIdResponse"];
+                };
+            };
+        };
+    };
+    deleteUpiId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateCreditCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCreditCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CreditCardResponse"];
+                };
+            };
+        };
+    };
+    deleteCreditCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     upsert: {
         parameters: {
             query?: never;
@@ -1123,6 +1567,96 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    updateAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccountResponse"];
+                };
+            };
+        };
+    };
+    deleteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listUpiIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpiIdResponse"][];
+                };
+            };
+        };
+    };
+    createUpiId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpiIdRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpiIdResponse"];
+                };
             };
         };
     };
@@ -1216,6 +1750,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WhatIfResponse"];
+                };
+            };
+        };
+    };
+    listPayeeRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PayeeRuleResponse"][];
+                };
+            };
+        };
+    };
+    savePayeeRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayeeRuleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PayeeRuleResult"];
                 };
             };
         };
@@ -1661,6 +2239,29 @@ export interface operations {
             };
         };
     };
+    previewPayeeRule: {
+        parameters: {
+            query: {
+                transactionId: number;
+                pattern?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PayeeRulePreview"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -1849,6 +2450,28 @@ export interface operations {
             };
         };
     };
+    monthlyBySource: {
+        parameters: {
+            query?: {
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MonthlyBySource"];
+                };
+            };
+        };
+    };
     byMerchant: {
         parameters: {
             query?: {
@@ -1915,6 +2538,51 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Cashflow"];
+                };
+            };
+        };
+    };
+    spendingBreakdown: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SpendingBreakdown"];
+                };
+            };
+        };
+    };
+    creditCardUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SourceUsage"];
                 };
             };
         };
@@ -2043,7 +2711,49 @@ export interface operations {
             };
         };
     };
+    accountUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SourceUsage"];
+                };
+            };
+        };
+    };
     delete_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deletePayeeRule: {
         parameters: {
             query?: never;
             header?: never;

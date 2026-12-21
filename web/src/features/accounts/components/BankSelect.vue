@@ -4,11 +4,14 @@ import { useApi, unwrap } from '@/core/api/client'
 import { useAsync } from '@/shared/composables/useAsync'
 import { sortBanks } from '../labels'
 
-/** Bank picker for the create dialogs (GET /api/banks). Picks the bank when there is only one. */
+/** Bank (or wallet provider) picker for the create dialogs (GET /api/banks). Picks it when there is only one. */
+const props = withDefaults(defineProps<{ kind?: 'BANK' | 'WALLET' }>(), { kind: 'BANK' })
 const bankId = defineModel<number | null>({ required: true })
 const api = useApi()
 const banks = useAsync(() => unwrap(api.GET('/api/banks')))
-const items = computed(() => sortBanks(banks.data.value).map((b) => ({ title: b.name ?? `#${b.id}`, value: b.id as number })))
+const items = computed(() => sortBanks(banks.data.value)
+    .filter((b) => (b.kind ?? 'BANK') === props.kind)
+    .map((b) => ({ title: b.name ?? `#${b.id}`, value: b.id as number })))
 watch(items, (list) => {
   if (bankId.value == null && list.length === 1) bankId.value = list[0]!.value
 })
@@ -22,10 +25,10 @@ watch(items, (list) => {
   <v-select
     v-else
     v-model="bankId"
-    label="Bank"
+    :label="kind === 'WALLET' ? 'Wallet provider' : 'Bank'"
     :items="items"
     :loading="banks.loading.value"
-    :rules="[(v: unknown) => v != null || 'Choose a bank']"
+    :rules="[(v: unknown) => v != null || (kind === 'WALLET' ? 'Choose a provider' : 'Choose a bank')]"
     data-test="bank-select"
   />
 </template>

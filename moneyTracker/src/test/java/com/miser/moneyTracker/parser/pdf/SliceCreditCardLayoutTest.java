@@ -70,6 +70,10 @@ class SliceCreditCardLayoutTest {
         assertTxn(txns.get(3), "Fuel point", "64", "DEBIT", LocalDate.of(2026, 10, 20));
         assertTxn(txns.get(4), "Corner tea stall", "40", "CREDIT", LocalDate.of(2026, 11, 1));
         assertTxn(txns.get(5), "Phone on EMI", "70.00", "DEBIT", LocalDate.of(2026, 10, 28));
+        assertEquals("UPI", txns.get(0).getPaymentMethod());
+        assertEquals("CARD", txns.get(1).getPaymentMethod());
+        assertNull(txns.get(2).getPaymentMethod(), "surcharge: inferred later");
+        assertEquals("CARD", txns.get(3).getPaymentMethod(), "Rupay");
 
         // Debits reconcile with the summary: spends + surcharge + EMIs.
         BigDecimal debits = txns.stream().filter(t -> t.getType().equals("DEBIT"))

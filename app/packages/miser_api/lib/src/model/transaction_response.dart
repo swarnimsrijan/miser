@@ -51,6 +51,10 @@ class TransactionResponse {
      this.creditCardId,
 
      this.transfer,
+
+     this.brand,
+
+     this.paymentMethod,
   });
 
   @JsonKey(
@@ -245,6 +249,30 @@ class TransactionResponse {
 
 
 
+  @JsonKey(
+    
+    name: r'brand',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? brand;
+
+
+
+  @JsonKey(
+    
+    name: r'paymentMethod',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? paymentMethod;
+
+
+
 
 
     @override
@@ -264,7 +292,9 @@ class TransactionResponse {
       other.reference == reference &&
       other.accountId == accountId &&
       other.creditCardId == creditCardId &&
-      other.transfer == transfer;
+      other.transfer == transfer &&
+      other.brand == brand &&
+      other.paymentMethod == paymentMethod;
 
     @override
     int get hashCode =>
@@ -283,7 +313,9 @@ class TransactionResponse {
         reference.hashCode +
         accountId.hashCode +
         creditCardId.hashCode +
-        transfer.hashCode;
+        transfer.hashCode +
+        brand.hashCode +
+        paymentMethod.hashCode;
 
   factory TransactionResponse.fromJson(Map<String, dynamic> json) => _$TransactionResponseFromJson(json);
 

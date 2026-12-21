@@ -233,6 +233,6 @@ async function submit() {
     @submit="password.answer"
     @cancel="password.answer(null)"
   />
-  <AccountDialog v-model="addingAccount" @created="onAccountCreated" />
-  <CardDialog v-model="addingCard" @created="onCardCreated" />
+  <AccountDialog v-model="addingAccount" @saved="onAccountCreated" />
+  <CardDialog v-model="addingCard" @saved="onCardCreated" />
 </template>

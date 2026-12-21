@@ -1,5 +1,5 @@
 import { defineComponent, h } from 'vue'
-import { VApp, VDateInput, VSelect, VSwitch } from 'vuetify/components'
+import { VApp, VCombobox, VDateInput, VSelect, VSwitch } from 'vuetify/components'
 import TransactionsView from '@/features/transactions/TransactionsView.vue'
 import EditTransactionDialog from '@/features/transactions/components/EditTransactionDialog.vue'
 import { mountWithApp } from '@/test/mount'
@@ -144,6 +144,58 @@ describe('TransactionsView', () => {
     expect(api.calls('PATCH', '/api/transactions/11/transfer')).toHaveLength(0)
     expect(wrapper.findComponent(EditTransactionDialog).props('transaction')).toBeNull()
     expect(byTest('tx-11')!.textContent).toContain('Travel › Cabs')
+    wrapper.unmount()
+  })
+
+  it('applies the category, subcategory and brand to every transaction from the payee', async () => {
+    const food = [{ id: 10, name: 'Delivery' }]
+    const after = { ...swiggy, subCategoryId: 10, subCategory: 'Delivery', brand: 'Zomato' }
+    const api = fakeApi(
+      routes({
+        'GET /api/transactions': [{ body: pageOf([swiggy, salary]) }, { body: pageOf([after, salary]) }],
+        'GET /api/categories/1/subcategories': { body: food },
+        'GET /api/payee-rules/preview': { body: { pattern: 'swiggy', matchingTransactions: 4 } },
+        'POST /api/payee-rules': { body: { rule: { id: 1, pattern: 'swiggy' }, updatedTransactions: 4 } },
+      }),
+    )
+    const { wrapper } = await mountTx()
+    byTest('tx-11')!.click()
+    await settle()
+    expect(api.calls('GET', '/api/payee-rules/preview')[0]!.url.searchParams.get('transactionId')).toBe('11')
+    expect(byTest('edit-apply-payee')!.textContent).toContain('Apply to all 4 transactions from “swiggy”')
+
+    await select(wrapper, 'edit-subcategory').setValue(10)
+    await settle()
+    const brand = wrapper.findAllComponents(VCombobox).find((c) => c.attributes('data-test') === 'edit-brand')!
+    expect(brand.props('items')).toContain('Zomato')
+    await brand.setValue('Zomato')
+    await click('edit-save')
+
+    expect(api.calls('POST', '/api/payee-rules').map((r) => r.json)).toEqual([{ transactionId: 11, categoryId: 1, subCategoryId: 10, brand: 'Zomato' }])
+    expect(api.calls('PATCH', '/api/transactions/11/category')).toHaveLength(0)
+    expect(api.calls('GET', '/api/transactions')).toHaveLength(2) // refetched: other rows changed too
+    expect(byTest('tx-11')!.textContent).toContain('Food › Delivery › Zomato')
+    expect(document.body.textContent).toContain('Updated 4 transactions from this payee')
+    wrapper.unmount()
+  })
+
+  it('updates only this transaction when "apply to payee" is switched off', async () => {
+    const api = fakeApi(
+      routes({
+        'GET /api/payee-rules/preview': { body: { pattern: 'swiggy', matchingTransactions: 4 } },
+        'PATCH /api/transactions/11/category': { body: { ...swiggy, categoryId: 2, category: 'Travel' } },
+      }),
+    )
+    const { wrapper } = await mountTx()
+    byTest('tx-11')!.click()
+    await settle()
+    await select(wrapper, 'edit-category').setValue(2)
+    await settle()
+    const toggle = wrapper.findAllComponents(VSwitch).find((c) => c.attributes('data-test') === 'edit-apply-payee')!
+    await toggle.setValue(false)
+    await click('edit-save')
+    expect(api.calls('POST', '/api/payee-rules')).toHaveLength(0)
+    expect(api.calls('PATCH', '/api/transactions/11/category').map((r) => r.json)).toEqual([{ categoryId: 2 }])
     wrapper.unmount()
   })
 

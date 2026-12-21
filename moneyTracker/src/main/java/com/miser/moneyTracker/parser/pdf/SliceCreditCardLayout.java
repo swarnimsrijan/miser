@@ -92,6 +92,7 @@ public class SliceCreditCardLayout implements PdfLayout {
                             .description(description)
                             .amount(amount)
                             .type(type)
+                            .paymentMethod(method(date.group(4)))
                             .build());
                     description = null;
                     continue;
@@ -109,6 +110,12 @@ public class SliceCreditCardLayout implements PdfLayout {
             }
         }
         return transactions;
+    }
+
+    /** slice prints "UPI", "Card" or "Rupay" (RuPay card network); bare dates are fees and EMIs. */
+    private static String method(String printed) {
+        if (printed == null) return null;
+        return printed.trim().equalsIgnoreCase("upi") ? "UPI" : "CARD";
     }
 
     private static LocalDate toDate(Matcher date) {

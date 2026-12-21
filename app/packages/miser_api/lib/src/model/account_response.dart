@@ -26,6 +26,8 @@ class AccountResponse {
 
      this.bankName,
 
+     this.bankKind,
+
      this.nickname,
 
      this.accountNumberMasked,
@@ -72,6 +74,18 @@ class AccountResponse {
 
 
   final String? bankName;
+
+
+
+  @JsonKey(
+    
+    name: r'bankKind',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? bankKind;
 
 
 
@@ -154,6 +168,7 @@ class AccountResponse {
       other.id == id &&
       other.bankId == bankId &&
       other.bankName == bankName &&
+      other.bankKind == bankKind &&
       other.nickname == nickname &&
       other.accountNumberMasked == accountNumberMasked &&
       other.accountType == accountType &&
@@ -166,6 +181,7 @@ class AccountResponse {
         id.hashCode +
         bankId.hashCode +
         bankName.hashCode +
+        bankKind.hashCode +
         nickname.hashCode +
         accountNumberMasked.hashCode +
         accountType.hashCode +
@@ -194,7 +210,9 @@ SALARY(r'SALARY'),
 @JsonValue(r'FD')
 FD(r'FD'),
 @JsonValue(r'RD')
-RD(r'RD');
+RD(r'RD'),
+@JsonValue(r'WALLET')
+WALLET(r'WALLET');
 
 const AccountResponseAccountTypeEnum(this.value);
 

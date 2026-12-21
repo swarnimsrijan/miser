@@ -40,6 +40,11 @@ public class CategorizationService {
             new Rule("swiggy", "Food", "Delivery"),
             new Rule("zomato", "Food", "Delivery"),
             new Rule("eatclub", "Food", "Delivery"),
+            new Rule("eatsure", "Food", "Delivery"),
+            new Rule("faasos", "Food", "Delivery"),
+            new Rule("box8", "Food", "Delivery"),
+            new Rule("magicpin", "Food", "Delivery"),
+            new Rule("rebel foods", "Food", "Delivery"),
             new Rule("blinkit", "Food", "Grocery"),
             new Rule("zepto", "Food", "Grocery"),
             new Rule("bigbasket", "Food", "Grocery"),
@@ -63,16 +68,65 @@ public class CategorizationService {
             new Rule("croma", "Shopping", "Electronics"),
             new Rule("reliance digital", "Shopping", "Electronics"),
 
-            new Rule("uber", "Travel", "Cab"),
-            new Rule("olacabs", "Travel", "Cab"),
-            new Rule("ola", "Travel", "Cab"),
-            new Rule("rapido", "Travel", "Cab"),
-            new Rule("petrol", "Travel", "Fuel"),
-            new Rule("fuel", "Travel", "Fuel"),
-            new Rule("hpcl", "Travel", "Fuel"),
-            new Rule("bpcl", "Travel", "Fuel"),
-            new Rule("indian oil", "Travel", "Fuel"),
-            new Rule("iocl", "Travel", "Fuel"),
+            // Cooking gas, piped or by cylinder. Listed before fuel: "BPCL BHARATGAS" is a gas bill, not petrol.
+            new Rule("indane", "Bills", "Gas"),
+            new Rule("hp gas", "Bills", "Gas"),
+            new Rule("bharat gas", "Bills", "Gas"),
+            new Rule("bharatgas", "Bills", "Gas"),
+            new Rule("mahanagar gas", "Bills", "Gas"),
+            new Rule("indraprastha gas", "Bills", "Gas"),
+            new Rule("adani total gas", "Bills", "Gas"),
+            new Rule("gujarat gas", "Bills", "Gas"),
+            new Rule("piped gas", "Bills", "Gas"),
+            new Rule("gas cylinder", "Bills", "Gas"),
+            new Rule("lpg", "Bills", "Gas"),
+            new Rule("water bill", "Bills", "Water"),
+            new Rule("jal board", "Bills", "Water"),
+            new Rule("bwssb", "Bills", "Water"),
+            new Rule("water supply", "Bills", "Water"),
+            // Fitness and hobbies.
+            new Rule("cult.fit", "Sports & hobbies", "Gym"),
+            new Rule("cultfit", "Sports & hobbies", "Gym"),
+            new Rule("curefit", "Sports & hobbies", "Gym"),
+            new Rule("gold's gym", "Sports & hobbies", "Gym"),
+            new Rule("anytime fitness", "Sports & hobbies", "Gym"),
+            new Rule("fitness", "Sports & hobbies", "Gym"),
+            new Rule("gym", "Sports & hobbies", "Gym"),
+            new Rule("playo", "Sports & hobbies", "Sports"),
+            new Rule("hudle", "Sports & hobbies", "Sports"),
+            new Rule("turf", "Sports & hobbies", "Sports"),
+            new Rule("badminton", "Sports & hobbies", "Sports"),
+            new Rule("swimming", "Sports & hobbies", "Sports"),
+            new Rule("decathlon", "Sports & hobbies", "Gear"),
+
+            // Getting about day to day. A ride to work, the metro and the scooty's
+            // petrol are commuting, not travel, so they are budgeted apart from trips.
+            new Rule("namma yatri", "Commute", "Cab"),
+            new Rule("blusmart", "Commute", "Cab"),
+            new Rule("uber", "Commute", "Cab"),
+            new Rule("olacabs", "Commute", "Cab"),
+            new Rule("ola", "Commute", "Cab"),
+            new Rule("rapido", "Commute", "Bike taxi"),
+            new Rule("yulu", "Commute", "Bike taxi"),
+            new Rule("bounce", "Commute", "Bike taxi"),
+            // "Metropolis" is a diagnostics lab, and "metro" matches inside it.
+            new Rule("metropolis", "Medical", null),
+            new Rule("metro", "Commute", "Metro"),
+            new Rule("bmrcl", "Commute", "Metro"),
+            new Rule("dmrc", "Commute", "Metro"),
+            new Rule("bmtc", "Commute", "Bus"),
+            new Rule("auto rickshaw", "Commute", "Auto"),
+            new Rule("parking", "Commute", "Parking"),
+            new Rule("fastag", "Commute", null),
+            // A card's fuel surcharge is a fee, not a tank of petrol.
+            new Rule("fuel surcharge", "Other", null),
+            new Rule("petrol", "Commute", "Fuel"),
+            new Rule("fuel", "Commute", "Fuel"),
+            new Rule("hpcl", "Commute", "Fuel"),
+            new Rule("bpcl", "Commute", "Fuel"),
+            new Rule("indian oil", "Commute", "Fuel"),
+            new Rule("iocl", "Commute", "Fuel"),
+
             new Rule("indigo", "Travel", "Flight"),
             new Rule("air india", "Travel", "Flight"),
             new Rule("vistara", "Travel", "Flight"),
@@ -82,9 +136,8 @@ public class CategorizationService {
             new Rule("cleartrip", "Travel", "Flight"),
             new Rule("oyo", "Travel", "Hotel"),
             new Rule("hotel", "Travel", "Hotel"),
-            new Rule("irctc", "Travel", null),
+            new Rule("irctc", "Travel", "Train"),
             new Rule("redbus", "Travel", null),
-            new Rule("metro", "Travel", null),
 
             new Rule("electricity", "Bills", "Electricity"),
             new Rule("bescom", "Bills", "Electricity"),
@@ -146,6 +199,11 @@ public class CategorizationService {
 
     private static final Pattern NON_ALNUM = Pattern.compile("[^a-z0-9 ]+");
 
+    /** Built-in merchant keywords, lower-case (e.g. "swiggy", "swiggy instamart"). */
+    public static List<String> keywords() {
+        return RULES.stream().map(Rule::keyword).toList();
+    }
+
     private Map<String, Category> categoriesByName;
     private Map<String, SubCategory> subCategoriesByKey;
 
@@ -194,7 +252,7 @@ public class CategorizationService {
      * Pulls a plausible merchant out of narrations like
      * "UPI-SWIGGY-swiggy@icici-123456" or "POS 411111 BIG BAZAAR MUMBAI".
      */
-    static String extractMerchantName(String lowerDescription) {
+    public static String extractMerchantName(String lowerDescription) {
         if (lowerDescription == null || lowerDescription.isBlank()) return null;
         for (String segment : lowerDescription.split("[/\\-|]")) {
             String cleaned = NON_ALNUM.matcher(segment.replaceAll("@\\S*", ""))

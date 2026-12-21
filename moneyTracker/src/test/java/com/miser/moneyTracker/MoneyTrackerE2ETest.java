@@ -101,7 +101,7 @@ class MoneyTrackerE2ETest {
         assertEquals("Delivery", swiggy.get("subCategory").asText());
         assertEquals("DEBIT", swiggy.get("transactionType").asText());
         JsonNode uber = findByDescription(transactions, "UBER");
-        assertEquals("Travel", uber.get("category").asText());
+        assertEquals("Commute", uber.get("category").asText()); // a ride to work, not a trip
         assertEquals("Cab", uber.get("subCategory").asText());
         JsonNode salary = findByDescription(transactions, "SALARY");
         assertEquals("CREDIT", salary.get("transactionType").asText());
@@ -132,7 +132,7 @@ class MoneyTrackerE2ETest {
                 .compareTo(new java.math.BigDecimal("800.00")));
 
         JsonNode byCategory = getJson(token, "/api/dashboard/category?from=2025-04-01&to=2025-04-30");
-        assertEquals(2, byCategory.size()); // Other (recategorized swiggy) + Travel
+        assertEquals(2, byCategory.size()); // Other (recategorized swiggy) + Commute
 
         JsonNode monthly = getJson(token, "/api/dashboard/monthly?from=2025-04-01&to=2025-04-30");
         assertEquals(1, monthly.size());

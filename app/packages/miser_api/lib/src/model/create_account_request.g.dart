@@ -151,4 +151,5 @@ const _$CreateAccountRequestAccountTypeEnumEnumMap = {
   CreateAccountRequestAccountTypeEnum.SALARY: 'SALARY',
   CreateAccountRequestAccountTypeEnum.FD: 'FD',
   CreateAccountRequestAccountTypeEnum.RD: 'RD',
+  CreateAccountRequestAccountTypeEnum.WALLET: 'WALLET',
 };

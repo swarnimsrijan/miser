@@ -11,6 +11,8 @@ abstract class _$UpdateTransactionCategoryRequestCWProxy {
 
   UpdateTransactionCategoryRequest subCategoryId(int? subCategoryId);
 
+  UpdateTransactionCategoryRequest brand(String? brand);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `UpdateTransactionCategoryRequest(...).copyWith.fieldName(value)`.
   ///
@@ -18,7 +20,11 @@ abstract class _$UpdateTransactionCategoryRequestCWProxy {
   /// ```dart
   /// UpdateTransactionCategoryRequest(...).copyWith(id: 12, name: "My name")
   /// ```
-  UpdateTransactionCategoryRequest call({int categoryId, int? subCategoryId});
+  UpdateTransactionCategoryRequest call({
+    int categoryId,
+    int? subCategoryId,
+    String? brand,
+  });
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -38,6 +44,9 @@ class _$UpdateTransactionCategoryRequestCWProxyImpl
       call(subCategoryId: subCategoryId);
 
   @override
+  UpdateTransactionCategoryRequest brand(String? brand) => call(brand: brand);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `UpdateTransactionCategoryRequest(...).copyWith.fieldName(value)`.
   ///
@@ -48,6 +57,7 @@ class _$UpdateTransactionCategoryRequestCWProxyImpl
   UpdateTransactionCategoryRequest call({
     Object? categoryId = const $CopyWithPlaceholder(),
     Object? subCategoryId = const $CopyWithPlaceholder(),
+    Object? brand = const $CopyWithPlaceholder(),
   }) {
     return UpdateTransactionCategoryRequest(
       categoryId:
@@ -59,6 +69,10 @@ class _$UpdateTransactionCategoryRequestCWProxyImpl
           ? _value.subCategoryId
           // ignore: cast_nullable_to_non_nullable
           : subCategoryId as int?,
+      brand: brand == const $CopyWithPlaceholder()
+          ? _value.brand
+          // ignore: cast_nullable_to_non_nullable
+          : brand as String?,
     );
   }
 }
@@ -87,6 +101,7 @@ UpdateTransactionCategoryRequest _$UpdateTransactionCategoryRequestFromJson(
           'subCategoryId',
           (v) => (v as num?)?.toInt(),
         ),
+        brand: $checkedConvert('brand', (v) => v as String?),
       );
       return val;
     });
@@ -96,4 +111,5 @@ Map<String, dynamic> _$UpdateTransactionCategoryRequestToJson(
 ) => <String, dynamic>{
   'categoryId': instance.categoryId,
   'subCategoryId': ?instance.subCategoryId,
+  'brand': ?instance.brand,
 };

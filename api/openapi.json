@@ -6,8 +6,7 @@
     },
     "servers": [
         {
-            "url": "http://127.0.0.1:8080",
-            "description": "Generated server url"
+            "url": "http://127.0.0.1:8080"
         }
     ],
     "security": [
@@ -16,6 +15,132 @@
         }
     ],
     "paths": {
+        "/api/upi-ids/{id}": {
+            "put": {
+                "tags": [
+                    "upi-id-controller"
+                ],
+                "operationId": "updateUpiId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpiIdRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UpiIdResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "upi-id-controller"
+                ],
+                "operationId": "deleteUpiId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/credit-cards/{id}": {
+            "put": {
+                "tags": [
+                    "credit-card-controller"
+                ],
+                "operationId": "updateCreditCard",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateCreditCardRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CreditCardResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "deleteCreditCard",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
         "/api/budgets/{categoryId}": {
             "put": {
                 "tags": [
@@ -75,6 +200,120 @@
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/accounts/{id}": {
+            "put": {
+                "tags": [
+                    "account-controller"
+                ],
+                "operationId": "updateAccount",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "deleteAccount",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/upi-ids": {
+            "get": {
+                "tags": [
+                    "upi-id-controller"
+                ],
+                "operationId": "listUpiIds",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UpiIdResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "upi-id-controller"
+                ],
+                "operationId": "createUpiId",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpiIdRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UpiIdResponse"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -192,6 +431,57 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/WhatIfResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/payee-rules": {
+            "get": {
+                "tags": [
+                    "payee-rule-controller"
+                ],
+                "operationId": "listPayeeRules",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PayeeRuleResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "payee-rule-controller"
+                ],
+                "operationId": "savePayeeRule",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PayeeRuleRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PayeeRuleResult"
                                 }
                             }
                         }
@@ -881,6 +1171,45 @@
                 }
             }
         },
+        "/api/payee-rules/preview": {
+            "get": {
+                "tags": [
+                    "payee-rule-controller"
+                ],
+                "operationId": "previewPayeeRule",
+                "parameters": [
+                    {
+                        "name": "transactionId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "pattern",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PayeeRulePreview"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me": {
             "get": {
                 "tags": [
@@ -1125,6 +1454,38 @@
                 }
             }
         },
+        "/api/dashboard/monthly-by-source": {
+            "get": {
+                "tags": [
+                    "spending-breakdown-controller"
+                ],
+                "operationId": "monthlyBySource",
+                "parameters": [
+                    {
+                        "name": "months",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 12
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonthlyBySource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/dashboard/merchant": {
             "get": {
                 "tags": [
@@ -1254,6 +1615,77 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Cashflow"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/dashboard/breakdown": {
+            "get": {
+                "tags": [
+                    "spending-breakdown-controller"
+                ],
+                "operationId": "spendingBreakdown",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SpendingBreakdown"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/credit-cards/{id}/usage": {
+            "get": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "creditCardUsage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SourceUsage"
                                 }
                             }
                         }
@@ -1418,6 +1850,37 @@
                 "security": []
             }
         },
+        "/api/accounts/{id}/usage": {
+            "get": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "accountUsage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SourceUsage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/statements/{id}": {
             "delete": {
                 "tags": [
@@ -1441,10 +1904,173 @@
                     }
                 }
             }
+        },
+        "/api/payee-rules/{id}": {
+            "delete": {
+                "tags": [
+                    "payee-rule-controller"
+                ],
+                "operationId": "deletePayeeRule",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "UpiIdRequest": {
+                "type": "object",
+                "properties": {
+                    "handle": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "pattern": "^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,32}$"
+                    },
+                    "app": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "minLength": 0
+                    },
+                    "accountId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "creditCardId": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "handle"
+                ]
+            },
+            "UpiIdResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "handle": {
+                        "type": "string"
+                    },
+                    "app": {
+                        "type": "string"
+                    },
+                    "accountId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "creditCardId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "sourceKey": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "UpdateCreditCardRequest": {
+                "type": "object",
+                "properties": {
+                    "bankId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "cardName": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "maskedNumber": {
+                        "type": "string"
+                    },
+                    "creditLimit": {
+                        "type": "number"
+                    },
+                    "billingDate": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "dueDate": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "bankId",
+                    "cardName",
+                    "currency"
+                ]
+            },
+            "CreditCardResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "bankId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "bankName": {
+                        "type": "string"
+                    },
+                    "cardName": {
+                        "type": "string"
+                    },
+                    "maskedNumber": {
+                        "type": "string"
+                    },
+                    "creditLimit": {
+                        "type": "number"
+                    },
+                    "billingDate": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "dueDate": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
             "BudgetRequest": {
                 "type": "object",
                 "properties": {
@@ -1476,6 +2102,90 @@
                     "alertThresholdPercent": {
                         "type": "integer",
                         "format": "int32"
+                    }
+                }
+            },
+            "UpdateAccountRequest": {
+                "type": "object",
+                "properties": {
+                    "bankId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nickname": {
+                        "type": "string"
+                    },
+                    "accountNumberMasked": {
+                        "type": "string"
+                    },
+                    "accountType": {
+                        "type": "string",
+                        "enum": [
+                            "SAVINGS",
+                            "CURRENT",
+                            "SALARY",
+                            "FD",
+                            "RD",
+                            "WALLET"
+                        ]
+                    },
+                    "currency": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "accountType",
+                    "bankId",
+                    "currency"
+                ]
+            },
+            "AccountResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "bankId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "bankName": {
+                        "type": "string"
+                    },
+                    "bankKind": {
+                        "type": "string"
+                    },
+                    "nickname": {
+                        "type": "string"
+                    },
+                    "accountNumberMasked": {
+                        "type": "string"
+                    },
+                    "accountType": {
+                        "type": "string",
+                        "enum": [
+                            "SAVINGS",
+                            "CURRENT",
+                            "SALARY",
+                            "FD",
+                            "RD",
+                            "WALLET"
+                        ]
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
                     }
                 }
             },
@@ -1768,6 +2478,82 @@
                     }
                 }
             },
+            "PayeeRuleRequest": {
+                "type": "object",
+                "properties": {
+                    "transactionId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "brand": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "minLength": 0
+                    },
+                    "pattern": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "categoryId",
+                    "transactionId"
+                ]
+            },
+            "PayeeRuleResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "pattern": {
+                        "type": "string"
+                    },
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "subCategoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategory": {
+                        "type": "string"
+                    },
+                    "brand": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "PayeeRuleResult": {
+                "type": "object",
+                "properties": {
+                    "rule": {
+                        "$ref": "#/components/schemas/PayeeRuleResponse"
+                    },
+                    "updatedTransactions": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
             "CreateGoalRequest": {
                 "type": "object",
                 "properties": {
@@ -1897,49 +2683,6 @@
                     "currency"
                 ]
             },
-            "CreditCardResponse": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "bankId": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "bankName": {
-                        "type": "string"
-                    },
-                    "cardName": {
-                        "type": "string"
-                    },
-                    "maskedNumber": {
-                        "type": "string"
-                    },
-                    "creditLimit": {
-                        "type": "number"
-                    },
-                    "billingDate": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "dueDate": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "currency": {
-                        "type": "string"
-                    },
-                    "status": {
-                        "type": "string"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                }
-            },
             "CreateAccountRequest": {
                 "type": "object",
                 "properties": {
@@ -1960,7 +2703,8 @@
                             "CURRENT",
                             "SALARY",
                             "FD",
-                            "RD"
+                            "RD",
+                            "WALLET"
                         ]
                     },
                     "currency": {
@@ -1973,48 +2717,6 @@
                     "bankId",
                     "currency"
                 ]
-            },
-            "AccountResponse": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "bankId": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "bankName": {
-                        "type": "string"
-                    },
-                    "nickname": {
-                        "type": "string"
-                    },
-                    "accountNumberMasked": {
-                        "type": "string"
-                    },
-                    "accountType": {
-                        "type": "string",
-                        "enum": [
-                            "SAVINGS",
-                            "CURRENT",
-                            "SALARY",
-                            "FD",
-                            "RD"
-                        ]
-                    },
-                    "currency": {
-                        "type": "string"
-                    },
-                    "status": {
-                        "type": "string"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                }
             },
             "TransactionResponse": {
                 "type": "object",
@@ -2076,6 +2778,12 @@
                     },
                     "transfer": {
                         "type": "boolean"
+                    },
+                    "brand": {
+                        "type": "string"
+                    },
+                    "paymentMethod": {
+                        "type": "string"
                     }
                 }
             },
@@ -2089,6 +2797,11 @@
                     "subCategoryId": {
                         "type": "integer",
                         "format": "int64"
+                    },
+                    "brand": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "minLength": 0
                     }
                 },
                 "required": [
@@ -2205,10 +2918,10 @@
             "SortObject": {
                 "type": "object",
                 "properties": {
-                    "unsorted": {
+                    "sorted": {
                         "type": "boolean"
                     },
-                    "sorted": {
+                    "unsorted": {
                         "type": "boolean"
                     },
                     "empty": {
@@ -2357,6 +3070,18 @@
                     }
                 }
             },
+            "PayeeRulePreview": {
+                "type": "object",
+                "properties": {
+                    "pattern": {
+                        "type": "string"
+                    },
+                    "matchingTransactions": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
             "MeResponse": {
                 "type": "object",
                 "properties": {
@@ -2423,13 +3148,13 @@
                             "format": "double"
                         }
                     },
-                    "total": {
-                        "type": "number",
-                        "format": "double"
-                    },
                     "nonZeroMonths": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "total": {
+                        "type": "number",
+                        "format": "double"
                     }
                 }
             },
@@ -2559,6 +3284,97 @@
                     }
                 }
             },
+            "MonthSourceSpend": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SourceMonthSpend"
+                        }
+                    }
+                }
+            },
+            "MonthlyBySource": {
+                "type": "object",
+                "properties": {
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SpendSource"
+                        }
+                    },
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonthSourceSpend"
+                        }
+                    }
+                }
+            },
+            "SourceMonthSpend": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    }
+                }
+            },
+            "SpendSource": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "ACCOUNT",
+                            "CARD"
+                        ]
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "BANK",
+                            "WALLET",
+                            "CARD"
+                        ]
+                    },
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "bank": {
+                        "type": "string"
+                    },
+                    "masked": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "received": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
             "MerchantSpend": {
                 "type": "object",
                 "properties": {
@@ -2617,6 +3433,182 @@
                         "items": {
                             "$ref": "#/components/schemas/MonthlyFlow"
                         }
+                    }
+                }
+            },
+            "BrandSpend": {
+                "type": "object",
+                "properties": {
+                    "brand": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "CategoryBreakdown": {
+                "type": "object",
+                "properties": {
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SubCategorySpend"
+                        }
+                    }
+                }
+            },
+            "MethodSpend": {
+                "type": "object",
+                "properties": {
+                    "method": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "SpendingBreakdown": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "totalSpent": {
+                        "type": "number"
+                    },
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SpendSource"
+                        }
+                    },
+                    "methods": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MethodSpend"
+                        }
+                    },
+                    "upi": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UpiSourceSpend"
+                        }
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryBreakdown"
+                        }
+                    }
+                }
+            },
+            "SubCategorySpend": {
+                "type": "object",
+                "properties": {
+                    "subCategoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategory": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "brands": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BrandSpend"
+                        }
+                    }
+                }
+            },
+            "UpiHandle": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "handle": {
+                        "type": "string"
+                    },
+                    "app": {
+                        "type": "string"
+                    }
+                }
+            },
+            "UpiSourceSpend": {
+                "type": "object",
+                "properties": {
+                    "sourceKey": {
+                        "type": "string"
+                    },
+                    "sourceName": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "upiIds": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UpiHandle"
+                        }
+                    }
+                }
+            },
+            "SourceUsage": {
+                "type": "object",
+                "properties": {
+                    "statements": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "transactions": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "upiIds": {
+                        "type": "integer",
+                        "format": "int64"
                     }
                 }
             },
@@ -2697,6 +3689,12 @@
                     },
                     "country": {
                         "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "wallet": {
+                        "type": "boolean"
                     }
                 }
             },

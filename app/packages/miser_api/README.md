@@ -68,6 +68,7 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AccountControllerApi*](doc/AccountControllerApi.md) | [**create2**](doc/AccountControllerApi.md#create2) | **POST** /api/accounts | 
 [*AccountControllerApi*](doc/AccountControllerApi.md) | [**getAll1**](doc/AccountControllerApi.md#getall1) | **GET** /api/accounts | 
+[*AccountControllerApi*](doc/AccountControllerApi.md) | [**updateAccount**](doc/AccountControllerApi.md#updateaccount) | **PUT** /api/accounts/{id} | 
 [*AccountDeletionControllerApi*](doc/AccountDeletionControllerApi.md) | [**deleteMe**](doc/AccountDeletionControllerApi.md#deleteme) | **DELETE** /api/me | 
 [*BankControllerApi*](doc/BankControllerApi.md) | [**getAll4**](doc/BankControllerApi.md#getall4) | **GET** /api/banks | 
 [*BudgetControllerApi*](doc/BudgetControllerApi.md) | [**delete**](doc/BudgetControllerApi.md#delete) | **DELETE** /api/budgets/{categoryId} | 
@@ -79,6 +80,7 @@ Class | Method | HTTP request | Description
 [*ClientConfigControllerApi*](doc/ClientConfigControllerApi.md) | [**config**](doc/ClientConfigControllerApi.md#config) | **GET** /api/app/config | 
 [*CreditCardControllerApi*](doc/CreditCardControllerApi.md) | [**create1**](doc/CreditCardControllerApi.md#create1) | **POST** /api/credit-cards | 
 [*CreditCardControllerApi*](doc/CreditCardControllerApi.md) | [**getAll**](doc/CreditCardControllerApi.md#getall) | **GET** /api/credit-cards | 
+[*CreditCardControllerApi*](doc/CreditCardControllerApi.md) | [**updateCreditCard**](doc/CreditCardControllerApi.md#updatecreditcard) | **PUT** /api/credit-cards/{id} | 
 [*DashboardControllerApi*](doc/DashboardControllerApi.md) | [**byCategory**](doc/DashboardControllerApi.md#bycategory) | **GET** /api/dashboard/category | 
 [*DashboardControllerApi*](doc/DashboardControllerApi.md) | [**byMerchant**](doc/DashboardControllerApi.md#bymerchant) | **GET** /api/dashboard/merchant | 
 [*DashboardControllerApi*](doc/DashboardControllerApi.md) | [**cashflow**](doc/DashboardControllerApi.md#cashflow) | **GET** /api/dashboard/cashflow | 
@@ -94,6 +96,10 @@ Class | Method | HTTP request | Description
 [*InsightControllerApi*](doc/InsightControllerApi.md) | [**recurring**](doc/InsightControllerApi.md#recurring) | **GET** /api/insights/recurring | 
 [*InsightControllerApi*](doc/InsightControllerApi.md) | [**tips**](doc/InsightControllerApi.md#tips) | **GET** /api/insights/tips | 
 [*MeControllerApi*](doc/MeControllerApi.md) | [**me**](doc/MeControllerApi.md#me) | **GET** /api/me | 
+[*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**deletePayeeRule**](doc/PayeeRuleControllerApi.md#deletepayeerule) | **DELETE** /api/payee-rules/{id} | 
+[*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**listPayeeRules**](doc/PayeeRuleControllerApi.md#listpayeerules) | **GET** /api/payee-rules | 
+[*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**previewPayeeRule**](doc/PayeeRuleControllerApi.md#previewpayeerule) | **GET** /api/payee-rules/preview | 
+[*PayeeRuleControllerApi*](doc/PayeeRuleControllerApi.md) | [**savePayeeRule**](doc/PayeeRuleControllerApi.md#savepayeerule) | **POST** /api/payee-rules | 
 [*PlannerControllerApi*](doc/PlannerControllerApi.md) | [**forecast**](doc/PlannerControllerApi.md#forecast) | **GET** /api/planner/forecast | 
 [*PlannerControllerApi*](doc/PlannerControllerApi.md) | [**whatIf**](doc/PlannerControllerApi.md#whatif) | **POST** /api/planner/what-if | 
 [*PredictionControllerApi*](doc/PredictionControllerApi.md) | [**spending**](doc/PredictionControllerApi.md#spending) | **GET** /api/predictions/spending | 
@@ -101,6 +107,12 @@ Class | Method | HTTP request | Description
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**csv**](doc/ReportControllerApi.md#csv) | **GET** /api/reports/csv | 
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**excel**](doc/ReportControllerApi.md#excel) | **GET** /api/reports/excel | 
 [*ReportControllerApi*](doc/ReportControllerApi.md) | [**pdf**](doc/ReportControllerApi.md#pdf) | **GET** /api/reports/pdf | 
+[*SourceDeletionControllerApi*](doc/SourceDeletionControllerApi.md) | [**accountUsage**](doc/SourceDeletionControllerApi.md#accountusage) | **GET** /api/accounts/{id}/usage | 
+[*SourceDeletionControllerApi*](doc/SourceDeletionControllerApi.md) | [**creditCardUsage**](doc/SourceDeletionControllerApi.md#creditcardusage) | **GET** /api/credit-cards/{id}/usage | 
+[*SourceDeletionControllerApi*](doc/SourceDeletionControllerApi.md) | [**deleteAccount**](doc/SourceDeletionControllerApi.md#deleteaccount) | **DELETE** /api/accounts/{id} | 
+[*SourceDeletionControllerApi*](doc/SourceDeletionControllerApi.md) | [**deleteCreditCard**](doc/SourceDeletionControllerApi.md#deletecreditcard) | **DELETE** /api/credit-cards/{id} | 
+[*SpendingBreakdownControllerApi*](doc/SpendingBreakdownControllerApi.md) | [**monthlyBySource**](doc/SpendingBreakdownControllerApi.md#monthlybysource) | **GET** /api/dashboard/monthly-by-source | 
+[*SpendingBreakdownControllerApi*](doc/SpendingBreakdownControllerApi.md) | [**spendingBreakdown**](doc/SpendingBreakdownControllerApi.md#spendingbreakdown) | **GET** /api/dashboard/breakdown | 
 [*SpendingSeriesControllerApi*](doc/SpendingSeriesControllerApi.md) | [**history**](doc/SpendingSeriesControllerApi.md#history) | **GET** /api/insights/series | 
 [*StatementControllerApi*](doc/StatementControllerApi.md) | [**delete2**](doc/StatementControllerApi.md#delete2) | **DELETE** /api/statements/{id} | 
 [*StatementControllerApi*](doc/StatementControllerApi.md) | [**getAll2**](doc/StatementControllerApi.md#getall2) | **GET** /api/statements | 
@@ -110,17 +122,23 @@ Class | Method | HTTP request | Description
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**search**](doc/TransactionControllerApi.md#search) | **GET** /api/transactions | 
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**updateCategory**](doc/TransactionControllerApi.md#updatecategory) | **PATCH** /api/transactions/{id}/category | 
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**updateTransfer**](doc/TransactionControllerApi.md#updatetransfer) | **PATCH** /api/transactions/{id}/transfer | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**createUpiId**](doc/UpiIdControllerApi.md#createupiid) | **POST** /api/upi-ids | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**deleteUpiId**](doc/UpiIdControllerApi.md#deleteupiid) | **DELETE** /api/upi-ids/{id} | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**listUpiIds**](doc/UpiIdControllerApi.md#listupiids) | **GET** /api/upi-ids | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**updateUpiId**](doc/UpiIdControllerApi.md#updateupiid) | **PUT** /api/upi-ids/{id} | 
 
 
 ## Documentation For Models
 
  - [AccountResponse](doc/AccountResponse.md)
  - [Bank](doc/Bank.md)
+ - [BrandSpend](doc/BrandSpend.md)
  - [BudgetRequest](doc/BudgetRequest.md)
  - [BudgetResponse](doc/BudgetResponse.md)
  - [BudgetStatus](doc/BudgetStatus.md)
  - [Cashflow](doc/Cashflow.md)
  - [Category](doc/Category.md)
+ - [CategoryBreakdown](doc/CategoryBreakdown.md)
  - [CategoryChange](doc/CategoryChange.md)
  - [CategoryLine](doc/CategoryLine.md)
  - [CategorySpend](doc/CategorySpend.md)
@@ -139,29 +157,47 @@ Class | Method | HTTP request | Description
  - [GoalResponse](doc/GoalResponse.md)
  - [MeResponse](doc/MeResponse.md)
  - [MerchantSpend](doc/MerchantSpend.md)
+ - [MethodSpend](doc/MethodSpend.md)
+ - [MonthSourceSpend](doc/MonthSourceSpend.md)
+ - [MonthlyBySource](doc/MonthlyBySource.md)
  - [MonthlyFlow](doc/MonthlyFlow.md)
  - [MonthlySeries](doc/MonthlySeries.md)
  - [Networth](doc/Networth.md)
  - [OneOff](doc/OneOff.md)
  - [PageTransactionResponse](doc/PageTransactionResponse.md)
  - [PageableObject](doc/PageableObject.md)
+ - [PayeeRulePreview](doc/PayeeRulePreview.md)
+ - [PayeeRuleRequest](doc/PayeeRuleRequest.md)
+ - [PayeeRuleResponse](doc/PayeeRuleResponse.md)
+ - [PayeeRuleResult](doc/PayeeRuleResult.md)
  - [ProjectedMonth](doc/ProjectedMonth.md)
  - [ReconciliationResult](doc/ReconciliationResult.md)
  - [RecurringPayment](doc/RecurringPayment.md)
  - [Scenario](doc/Scenario.md)
  - [SeriesForecast](doc/SeriesForecast.md)
  - [SortObject](doc/SortObject.md)
+ - [SourceMonthSpend](doc/SourceMonthSpend.md)
+ - [SourceUsage](doc/SourceUsage.md)
+ - [SpendSource](doc/SpendSource.md)
+ - [SpendingBreakdown](doc/SpendingBreakdown.md)
  - [SpendingForecast](doc/SpendingForecast.md)
  - [SpendingHistory](doc/SpendingHistory.md)
  - [StatementResponse](doc/StatementResponse.md)
  - [StoreLinks](doc/StoreLinks.md)
  - [SubCategory](doc/SubCategory.md)
+ - [SubCategorySpend](doc/SubCategorySpend.md)
  - [Suggestion](doc/Suggestion.md)
  - [Summary](doc/Summary.md)
  - [Tip](doc/Tip.md)
  - [TransactionResponse](doc/TransactionResponse.md)
+ - [UpdateAccountRequest](doc/UpdateAccountRequest.md)
+ - [UpdateCreditCardRequest](doc/UpdateCreditCardRequest.md)
  - [UpdateGoalRequest](doc/UpdateGoalRequest.md)
  - [UpdateTransactionCategoryRequest](doc/UpdateTransactionCategoryRequest.md)
+ - [UpiHandle](doc/UpiHandle.md)
+ - [UpiIdRequest](doc/UpiIdRequest.md)
+ - [UpiIdResponse](doc/UpiIdResponse.md)
+ - [UpiSourceSpend](doc/UpiSourceSpend.md)
  - [WhatIfRequest](doc/WhatIfRequest.md)
  - [WhatIfResponse](doc/WhatIfResponse.md)
 
