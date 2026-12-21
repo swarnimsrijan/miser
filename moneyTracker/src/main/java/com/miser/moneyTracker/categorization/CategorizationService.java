@@ -68,6 +68,37 @@ public class CategorizationService {
             new Rule("croma", "Shopping", "Electronics"),
             new Rule("reliance digital", "Shopping", "Electronics"),
 
+            // Cooking gas, piped or by cylinder. Listed before fuel: "BPCL BHARATGAS" is a gas bill, not petrol.
+            new Rule("indane", "Bills", "Gas"),
+            new Rule("hp gas", "Bills", "Gas"),
+            new Rule("bharat gas", "Bills", "Gas"),
+            new Rule("bharatgas", "Bills", "Gas"),
+            new Rule("mahanagar gas", "Bills", "Gas"),
+            new Rule("indraprastha gas", "Bills", "Gas"),
+            new Rule("adani total gas", "Bills", "Gas"),
+            new Rule("gujarat gas", "Bills", "Gas"),
+            new Rule("piped gas", "Bills", "Gas"),
+            new Rule("gas cylinder", "Bills", "Gas"),
+            new Rule("lpg", "Bills", "Gas"),
+            new Rule("water bill", "Bills", "Water"),
+            new Rule("jal board", "Bills", "Water"),
+            new Rule("bwssb", "Bills", "Water"),
+            new Rule("water supply", "Bills", "Water"),
+            // Fitness and hobbies.
+            new Rule("cult.fit", "Sports & hobbies", "Gym"),
+            new Rule("cultfit", "Sports & hobbies", "Gym"),
+            new Rule("curefit", "Sports & hobbies", "Gym"),
+            new Rule("gold's gym", "Sports & hobbies", "Gym"),
+            new Rule("anytime fitness", "Sports & hobbies", "Gym"),
+            new Rule("fitness", "Sports & hobbies", "Gym"),
+            new Rule("gym", "Sports & hobbies", "Gym"),
+            new Rule("playo", "Sports & hobbies", "Sports"),
+            new Rule("hudle", "Sports & hobbies", "Sports"),
+            new Rule("turf", "Sports & hobbies", "Sports"),
+            new Rule("badminton", "Sports & hobbies", "Sports"),
+            new Rule("swimming", "Sports & hobbies", "Sports"),
+            new Rule("decathlon", "Sports & hobbies", "Gear"),
+
             // Getting about day to day. A ride to work, the metro and the scooty's
             // petrol are commuting, not travel, so they are budgeted apart from trips.
             new Rule("namma yatri", "Commute", "Cab"),

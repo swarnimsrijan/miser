@@ -42,6 +42,10 @@ class CommuteCategoryE2ETest {
         06/03/2026,UPI-INDIGO AIRLINES-indigo@okbank-555,4500.00,,4840.00
         07/03/2026,UPI-METROPOLIS LABS-metropolis@okbank-666,700.00,,4140.00
         08/03/2026,FUEL SURCHARGE,12.00,,4128.00
+        09/03/2026,BPCL BHARATGAS REFILL,900.00,,3228.00
+        10/03/2026,UPI-CITY JAL BOARD-water@okbank-777,300.00,,2928.00
+        11/03/2026,UPI-CULTFIT-cult@okbank-888,1500.00,,1428.00
+        12/03/2026,UPI-PLAYO-playo@okbank-999,400.00,,1028.00
     """.trimIndent()
 
     @Autowired lateinit var rest: TestRestTemplate
@@ -73,6 +77,11 @@ class CommuteCategoryE2ETest {
         assertEquals("Medical" to null, filed("METROPOLIS"))
         // A card's fuel surcharge is a fee, not a tank of petrol.
         assertEquals("Other" to null, filed("FUEL SURCHARGE"))
+        // Cooking gas is a bill, even from an oil company.
+        assertEquals("Bills" to "Gas", filed("BHARATGAS"))
+        assertEquals("Bills" to "Water", filed("JAL BOARD"))
+        assertEquals("Sports & hobbies" to "Gym", filed("CULTFIT"))
+        assertEquals("Sports & hobbies" to "Sports", filed("PLAYO"))
 
         // The new categories and sub-categories are offered to the user.
         val categories = call(token, HttpMethod.GET, "/api/categories").json().list().associate { it["name"].asText() to it["id"].asLong() }
@@ -83,6 +92,8 @@ class CommuteCategoryE2ETest {
         assertTrue(subs("Commute").containsAll(listOf("Cab", "Fuel", "Metro", "Bus", "Auto", "Bike taxi", "Parking", "Servicing")))
         assertTrue(subs("Tea & smokes").containsAll(listOf("Tea", "Cigarettes", "Paan", "Snacks")))
         assertTrue("Office order" in subs("Food"))
+        assertTrue(subs("Bills").containsAll(listOf("Gas", "Water")))
+        assertTrue(subs("Sports & hobbies").containsAll(listOf("Gym", "Sports", "Hobbies", "Classes", "Gear")))
         assertTrue("Train" in subs("Travel"))
         assertTrue(subs("Travel").none { it == "Cab" || it == "Fuel" }, "both moved to Commute")
     }
