@@ -1,13 +1,13 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import App from './App.vue'
-import { createAppVuetify } from './plugins/vuetify'
-import { createAppRouter } from './router'
-import { createAuthClient } from './auth/auth'
-import { createMiserClient, setApi } from './api/client'
-import { useAuthStore } from './stores/auth'
-import { resolveTheme, systemPrefersDark, usePreferencesStore } from './stores/preferences'
-import { initErrorReporting } from './observability/errorReporting'
+import App from './app/App.vue'
+import { createAppVuetify } from './app/vuetify'
+import { createAppRouter } from './app/router'
+import { createAuthClient } from './core/auth/auth'
+import { createMiserClient, setApi } from './core/api/client'
+import { useAuthStore } from './core/stores/auth'
+import { resolveTheme, systemPrefersDark, usePreferencesStore } from './core/stores/preferences'
+import { initErrorReporting } from './core/observability/errorReporting'
 
 const pinia = createPinia()
 const app = createApp(App).use(pinia)
