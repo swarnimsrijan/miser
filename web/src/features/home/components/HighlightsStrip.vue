@@ -15,7 +15,7 @@ const ICONS: Record<Highlight['icon'], string> = {
 </script>
 
 <template>
-  <v-row dense>
+  <v-row density="compact">
     <v-col v-for="h in items" :key="h.id" cols="12" sm="6" lg="4">
       <v-card variant="tonal" :color="h.tone" class="h-100" :data-test="`highlight-${h.id}`">
         <v-card-text class="d-flex align-center ga-3">

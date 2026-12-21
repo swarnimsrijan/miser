@@ -24,7 +24,6 @@ const link = (s: SpendSource) => ({
       <v-list-item-title>{{ sourceLabel(s) }}</v-list-item-title>
       <v-list-item-subtitle>
         {{ s.transactionCount ?? 0 }} payments<template v-if="s.bank && s.bank !== s.name"> · {{ s.bank }}</template>
-        <template v-if="s.kind === 'WALLET'"> · wallet</template>
         <template v-if="s.type === 'ACCOUNT' && Number(s.received ?? 0) > 0"> · {{ formatINR(Number(s.received), { whole: true }) }} in</template>
       </v-list-item-subtitle>
       <v-progress-linear :model-value="share(Number(s.spent ?? 0), total)" :color="COLOR[s.kind ?? 'BANK']" rounded height="4" class="mt-1" />

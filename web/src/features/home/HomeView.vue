@@ -107,7 +107,7 @@ function refresh() {
   <section v-if="sections.visible('summary')" data-test="summary-card" class="mb-3">
     <AsyncView :data="summary.data.value" :error="summary.error.value" :loading="summary.loading.value" compact @retry="summary.run">
       <template #default="{ data: s }">
-        <v-row dense>
+        <v-row density="compact">
           <v-col cols="6" lg="3">
             <StatTile label="Money in" :value="formatINR(s.totalIncome ?? 0)" color="success" />
           </v-col>
@@ -169,24 +169,6 @@ function refresh() {
       </v-card>
     </v-col>
 
-    <v-col v-if="sections.visible('upi')" cols="12" md="6">
-      <v-card class="h-100" title="UPI by account" :subtitle="`${monthLabel} · which account or card your UPI payments came from`" data-test="upi-card">
-        <v-card-text>
-          <AsyncView :data="breakdown.data.value" :error="breakdown.error.value" :loading="breakdown.loading.value" compact @retry="breakdown.run">
-            <template #default="{ data: b }">
-              <EmptyState v-if="!b.upi?.length" :icon="mdiCellphoneText" title="No UPI payments this month." />
-              <template v-else>
-                <UpiBreakdown :rows="b.upi" />
-                <p v-if="b.upi.every((r) => !r.upiIds?.length)" class="text-body-small text-medium-emphasis mt-2 mb-0">
-                  Add your UPI IDs in <router-link to="/accounts">Accounts &amp; cards</router-link> to see them here.
-                </p>
-              </template>
-            </template>
-          </AsyncView>
-        </v-card-text>
-      </v-card>
-    </v-col>
-
     <v-col v-if="sections.visible('categories')" cols="12" md="5">
       <v-card class="h-100" title="Categories" :subtitle="`${monthLabel} · tap one to see what’s inside`" data-test="category-card">
         <v-card-text>
@@ -219,6 +201,24 @@ function refresh() {
             <template #default="{ data: months }">
               <EmptyState v-if="newUser" :icon="mdiChartBar" title="No transactions yet" text="Upload a statement to see your monthly trend." />
               <MonthlyChart v-else :months="months" :selected="isoMonth(month)" @select="selectMonth" />
+            </template>
+          </AsyncView>
+        </v-card-text>
+      </v-card>
+    </v-col>
+
+    <v-col v-if="sections.visible('upi')" cols="12">
+      <v-card title="UPI by account" :subtitle="`${monthLabel} · which account or card your UPI payments came from`" data-test="upi-card">
+        <v-card-text>
+          <AsyncView :data="breakdown.data.value" :error="breakdown.error.value" :loading="breakdown.loading.value" compact @retry="breakdown.run">
+            <template #default="{ data: b }">
+              <EmptyState v-if="!b.upi?.length" :icon="mdiCellphoneText" title="No UPI payments this month." />
+              <template v-else>
+                <UpiBreakdown :rows="b.upi" />
+                <p v-if="b.upi.every((r) => !r.upiIds?.length)" class="text-body-small text-medium-emphasis mt-2 mb-0">
+                  Add your UPI IDs in <router-link to="/accounts">Accounts &amp; cards</router-link> to see them here.
+                </p>
+              </template>
             </template>
           </AsyncView>
         </v-card-text>
