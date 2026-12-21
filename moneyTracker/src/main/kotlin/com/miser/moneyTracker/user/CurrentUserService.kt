@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.user
 
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.oauth2.jwt.Jwt
@@ -27,8 +28,20 @@ class CurrentUserService(
 
     fun getCurrentUser(): User {
         val jwt = currentJwt()
-        return userRepository.findByExternalId(jwt.subject).orElseGet { provision(jwt) }
+        return userRepository.findByExternalId(jwt.subject).orElseGet { provisionOnce(jwt) }
     }
+
+    /**
+     * A new user's first screen sends several requests at once, and each finds no
+     * row and tries to create it. One insert wins; the others hit the unique
+     * constraint and read back the row the winner committed.
+     */
+    private fun provisionOnce(jwt: Jwt): User =
+        try {
+            provision(jwt)
+        } catch (e: DataIntegrityViolationException) {
+            userRepository.findByExternalId(jwt.subject).orElseThrow { e }
+        }
 
     private fun currentJwt(): Jwt {
         val auth = SecurityContextHolder.getContext().authentication as? JwtAuthenticationToken
