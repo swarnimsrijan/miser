@@ -6,6 +6,7 @@
 import 'package:miser_api/src/model/category_breakdown.dart';
 import 'package:miser_api/src/model/method_spend.dart';
 import 'package:miser_api/src/model/spend_source.dart';
+import 'package:miser_api/src/model/upi_source_spend.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -32,6 +33,8 @@ class SpendingBreakdown {
      this.sources,
 
      this.methods,
+
+     this.upi,
 
      this.categories,
   });
@@ -98,6 +101,18 @@ class SpendingBreakdown {
 
   @JsonKey(
     
+    name: r'upi',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final List<UpiSourceSpend>? upi;
+
+
+
+  @JsonKey(
+    
     name: r'categories',
     required: false,
     includeIfNull: false,
@@ -117,6 +132,7 @@ class SpendingBreakdown {
       other.totalSpent == totalSpent &&
       other.sources == sources &&
       other.methods == methods &&
+      other.upi == upi &&
       other.categories == categories;
 
     @override
@@ -126,6 +142,7 @@ class SpendingBreakdown {
         totalSpent.hashCode +
         sources.hashCode +
         methods.hashCode +
+        upi.hashCode +
         categories.hashCode;
 
   factory SpendingBreakdown.fromJson(Map<String, dynamic> json) => _$SpendingBreakdownFromJson(json);

@@ -17,6 +17,8 @@ abstract class _$SpendingBreakdownCWProxy {
 
   SpendingBreakdown methods(List<MethodSpend>? methods);
 
+  SpendingBreakdown upi(List<UpiSourceSpend>? upi);
+
   SpendingBreakdown categories(List<CategoryBreakdown>? categories);
 
   /// Creates a new instance with the provided field values.
@@ -32,6 +34,7 @@ abstract class _$SpendingBreakdownCWProxy {
     num? totalSpent,
     List<SpendSource>? sources,
     List<MethodSpend>? methods,
+    List<UpiSourceSpend>? upi,
     List<CategoryBreakdown>? categories,
   });
 }
@@ -61,6 +64,9 @@ class _$SpendingBreakdownCWProxyImpl implements _$SpendingBreakdownCWProxy {
       call(methods: methods);
 
   @override
+  SpendingBreakdown upi(List<UpiSourceSpend>? upi) => call(upi: upi);
+
+  @override
   SpendingBreakdown categories(List<CategoryBreakdown>? categories) =>
       call(categories: categories);
 
@@ -78,6 +84,7 @@ class _$SpendingBreakdownCWProxyImpl implements _$SpendingBreakdownCWProxy {
     Object? totalSpent = const $CopyWithPlaceholder(),
     Object? sources = const $CopyWithPlaceholder(),
     Object? methods = const $CopyWithPlaceholder(),
+    Object? upi = const $CopyWithPlaceholder(),
     Object? categories = const $CopyWithPlaceholder(),
   }) {
     return SpendingBreakdown(
@@ -101,6 +108,10 @@ class _$SpendingBreakdownCWProxyImpl implements _$SpendingBreakdownCWProxy {
           ? _value.methods
           // ignore: cast_nullable_to_non_nullable
           : methods as List<MethodSpend>?,
+      upi: upi == const $CopyWithPlaceholder()
+          ? _value.upi
+          // ignore: cast_nullable_to_non_nullable
+          : upi as List<UpiSourceSpend>?,
       categories: categories == const $CopyWithPlaceholder()
           ? _value.categories
           // ignore: cast_nullable_to_non_nullable
@@ -145,6 +156,12 @@ SpendingBreakdown _$SpendingBreakdownFromJson(Map<String, dynamic> json) =>
               ?.map((e) => MethodSpend.fromJson(e as Map<String, dynamic>))
               .toList(),
         ),
+        upi: $checkedConvert(
+          'upi',
+          (v) => (v as List<dynamic>?)
+              ?.map((e) => UpiSourceSpend.fromJson(e as Map<String, dynamic>))
+              .toList(),
+        ),
         categories: $checkedConvert(
           'categories',
           (v) => (v as List<dynamic>?)
@@ -164,5 +181,6 @@ Map<String, dynamic> _$SpendingBreakdownToJson(SpendingBreakdown instance) =>
       'totalSpent': ?instance.totalSpent,
       'sources': ?instance.sources?.map((e) => e.toJson()).toList(),
       'methods': ?instance.methods?.map((e) => e.toJson()).toList(),
+      'upi': ?instance.upi?.map((e) => e.toJson()).toList(),
       'categories': ?instance.categories?.map((e) => e.toJson()).toList(),
     };

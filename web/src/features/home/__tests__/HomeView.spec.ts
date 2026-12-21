@@ -45,6 +45,7 @@ const full: Routes = {
       { method: 'UPI', spent: 27000, transactionCount: 18 },
       { method: 'CARD', spent: 18000, transactionCount: 7 },
     ],
+    upi: [{ sourceKey: 'ACCOUNT-1', sourceName: 'Salary', spent: 12000, transactionCount: 14, upiIds: [{ id: 1, handle: 'asha@okbank', app: 'Google Pay' }, { id: 2, handle: '98765@ybl', app: 'PhonePe' }] }],
     categories: [
       { categoryId: 1, category: 'Food', spent: 20000, transactionCount: 12, subCategories: [{ subCategoryId: 2, subCategory: 'Delivery', spent: 15000, transactionCount: 9, brands: [{ brand: 'Zomato', spent: 9000, transactionCount: 5 }] }] },
       { categoryId: 3, category: 'Travel', spent: 25000, transactionCount: 13, subCategories: [] },
@@ -97,6 +98,11 @@ describe('HomeView', () => {
     expect(sources).toContain('67%')
     expect(sources).toContain('Salary')
     expect(wrapper.find('[data-test="source-CARD-7"]').attributes('href')).toContain('creditCardId=7')
+    const upi = wrapper.find('[data-test="upi-card"]').text()
+    expect(upi).toContain('Salary')
+    expect(upi).toContain('asha@okbank · Google Pay')
+    expect(upi).toContain('98765@ybl · PhonePe')
+    expect(upi).toContain('₹12,000')
     const methods = wrapper.find('[data-test="methods-card"]').text()
     expect(methods).toContain('UPI')
     expect(methods).toContain('60%')
@@ -139,13 +145,13 @@ describe('HomeView', () => {
     '/api/dashboard/summary': ['summary'],
     '/api/dashboard/networth': ['networth'],
     '/api/dashboard/monthly-by-source': ['monthly'],
-    '/api/dashboard/breakdown': ['sources', 'methods', 'category'],
+    '/api/dashboard/breakdown': ['sources', 'methods', 'upi', 'category'],
     '/api/insights/tips': ['tips'],
   }
   it.each(Object.keys(feeds))('shows Retry only on the cards fed by %s when it fails, and retries', async (path) => {
     const routes = { ...full, [path]: fail }
     const { wrapper } = await mountHome(routes)
-    for (const other of ['summary', 'networth', 'monthly', 'sources', 'methods', 'category', 'tips']) {
+    for (const other of ['summary', 'networth', 'monthly', 'sources', 'methods', 'upi', 'category', 'tips']) {
       const el = wrapper.find(`[data-test="${other}-card"]`)
       expect(hasRetry(el), other).toBe(feeds[path]!.includes(other))
     }

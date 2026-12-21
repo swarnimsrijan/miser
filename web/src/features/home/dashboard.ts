@@ -58,6 +58,7 @@ export type SpendSource = components['schemas']['SpendSource']
 export type MethodSpend = components['schemas']['MethodSpend']
 export type CategoryBreakdown = components['schemas']['CategoryBreakdown']
 export type MonthlyBySource = components['schemas']['MonthlyBySource']
+export type UpiSourceSpend = components['schemas']['UpiSourceSpend']
 
 /** "Good evening, Asha" (first name only); "Welcome back" without a name. */
 export function greeting(displayName: string, hour: number): string {

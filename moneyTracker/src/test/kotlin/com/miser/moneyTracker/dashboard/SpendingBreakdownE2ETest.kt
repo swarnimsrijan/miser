@@ -112,6 +112,62 @@ class SpendingBreakdownE2ETest {
             call(token, HttpMethod.GET, "/api/dashboard/breakdown?from=$to&to=$from", check = false).statusCode)
     }
 
+    @Test
+    fun `wallets and UPI IDs, several of each, linked to what they pay from`() {
+        val token = TestJwtConfiguration.token("kc-upi", "upi@test.com", "Upi")
+        val other = TestJwtConfiguration.token("kc-upi-2", "upi2@test.com", "Other")
+        val (accountId, cardId) = setUp(token)
+        val banks = call(token, HttpMethod.GET, "/api/banks").json().list()
+        val walletProvider = banks.first { it["kind"].asText() == "WALLET" }["id"].asLong()
+        val bankProvider = banks.first { it["kind"].asText() == "BANK" }["id"].asLong()
+
+        // A wallet provider always makes a wallet; a bank can't be a wallet; a wallet can't issue a card.
+        val wallet = call(token, HttpMethod.POST, "/api/accounts", mapOf("bankId" to walletProvider, "nickname" to "Travel wallet",
+            "accountType" to "SAVINGS", "currency" to "INR")).json()
+        assertEquals("WALLET", wallet["accountType"].asText())
+        assertEquals("WALLET", wallet["bankKind"].asText())
+        assertEquals(HttpStatus.BAD_REQUEST, call(token, HttpMethod.POST, "/api/accounts", mapOf("bankId" to bankProvider,
+            "accountType" to "WALLET", "currency" to "INR"), check = false).statusCode)
+        assertEquals(HttpStatus.BAD_REQUEST, call(token, HttpMethod.POST, "/api/credit-cards", mapOf("bankId" to walletProvider,
+            "cardName" to "Nope", "currency" to "INR"), check = false).statusCode)
+
+        // Two UPI IDs on the bank account, one on the card.
+        val gpay = call(token, HttpMethod.POST, "/api/upi-ids", mapOf("handle" to "Asha@OKBANK", "app" to "Google Pay", "accountId" to accountId)).json()
+        assertEquals("asha@okbank", gpay["handle"].asText())
+        assertEquals("ACCOUNT-$accountId", gpay["sourceKey"].asText())
+        call(token, HttpMethod.POST, "/api/upi-ids", mapOf("handle" to "98765@ybl", "app" to "PhonePe", "accountId" to accountId))
+        call(token, HttpMethod.POST, "/api/upi-ids", mapOf("handle" to "asha@slc", "app" to "slice", "creditCardId" to cardId))
+        assertEquals(3, call(token, HttpMethod.GET, "/api/upi-ids").json().size())
+
+        assertEquals(HttpStatus.CONFLICT, call(token, HttpMethod.POST, "/api/upi-ids", mapOf("handle" to "asha@okbank", "accountId" to accountId), check = false).statusCode)
+        assertEquals(HttpStatus.BAD_REQUEST, call(token, HttpMethod.POST, "/api/upi-ids", mapOf("handle" to "not a vpa", "accountId" to accountId), check = false).statusCode)
+        assertEquals(HttpStatus.BAD_REQUEST, call(token, HttpMethod.POST, "/api/upi-ids", mapOf("handle" to "xy@ybl", "accountId" to accountId, "creditCardId" to cardId), check = false).statusCode)
+        assertEquals(HttpStatus.NOT_FOUND, call(other, HttpMethod.POST, "/api/upi-ids", mapOf("handle" to "xy@ybl", "accountId" to accountId), check = false).statusCode)
+        assertEquals(HttpStatus.NOT_FOUND, call(other, HttpMethod.DELETE, "/api/upi-ids/${gpay["id"].asLong()}", check = false).statusCode)
+        assertEquals(0, call(other, HttpMethod.GET, "/api/upi-ids").json().size())
+
+        upload(token, "accountId", accountId, "bank.csv", """
+            Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance
+            ${d(thisMonth, 1)},UPI-SWIGGY-swiggy@okbank-1,300.00,,9700.00
+            ${d(thisMonth, 1)},UPI-CORNER SHOP-shop@okbank-2,100.00,,9600.00
+        """.trimIndent())
+        upload(token, "accountId", wallet["id"].asLong(), "wallet.csv", """
+            Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance
+            ${d(thisMonth, 1)},METRO CARD RECHARGE,250.00,,750.00
+        """.trimIndent())
+
+        val b = call(token, HttpMethod.GET, "/api/dashboard/breakdown?from=${thisMonth.atDay(1)}&to=${thisMonth.atEndOfMonth()}").json()
+        val kinds = b["sources"].list().associate { it["key"].asText() to it["kind"].asText() }
+        assertEquals(mapOf("ACCOUNT-$accountId" to "BANK", "ACCOUNT-${wallet["id"].asLong()}" to "WALLET", "CARD-$cardId" to "CARD"), kinds)
+        val upi = b["upi"].list().associateBy { it["sourceKey"].asText() }
+        assertMoney("400.00", upi.getValue("ACCOUNT-$accountId")["spent"], "upi from account")
+        assertEquals(listOf("98765@ybl", "asha@okbank"), upi.getValue("ACCOUNT-$accountId")["upiIds"].list().map { it["handle"].asText() })
+        assertMoney("0", upi.getValue("CARD-$cardId")["spent"], "card has a UPI ID but no UPI spend yet")
+
+        assertEquals(HttpStatus.NO_CONTENT, call(token, HttpMethod.DELETE, "/api/upi-ids/${gpay["id"].asLong()}").statusCode)
+        assertEquals(2, call(token, HttpMethod.GET, "/api/upi-ids").json().size())
+    }
+
     private fun assertMoney(expected: String, actual: JsonNode, what: String) =
         assertEquals(0, BigDecimal(expected).compareTo(actual.decimalValue()), "$what: $actual")
 

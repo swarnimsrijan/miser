@@ -15,6 +15,10 @@ abstract class _$BankCWProxy {
 
   Bank country(String? country);
 
+  Bank kind(String? kind);
+
+  Bank wallet(bool? wallet);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `Bank(...).copyWith.fieldName(value)`.
   ///
@@ -22,7 +26,14 @@ abstract class _$BankCWProxy {
   /// ```dart
   /// Bank(...).copyWith(id: 12, name: "My name")
   /// ```
-  Bank call({int? id, String? name, String? logo, String? country});
+  Bank call({
+    int? id,
+    String? name,
+    String? logo,
+    String? country,
+    String? kind,
+    bool? wallet,
+  });
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -45,6 +56,12 @@ class _$BankCWProxyImpl implements _$BankCWProxy {
   Bank country(String? country) => call(country: country);
 
   @override
+  Bank kind(String? kind) => call(kind: kind);
+
+  @override
+  Bank wallet(bool? wallet) => call(wallet: wallet);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `Bank(...).copyWith.fieldName(value)`.
   ///
@@ -57,6 +74,8 @@ class _$BankCWProxyImpl implements _$BankCWProxy {
     Object? name = const $CopyWithPlaceholder(),
     Object? logo = const $CopyWithPlaceholder(),
     Object? country = const $CopyWithPlaceholder(),
+    Object? kind = const $CopyWithPlaceholder(),
+    Object? wallet = const $CopyWithPlaceholder(),
   }) {
     return Bank(
       id: id == const $CopyWithPlaceholder()
@@ -75,6 +94,14 @@ class _$BankCWProxyImpl implements _$BankCWProxy {
           ? _value.country
           // ignore: cast_nullable_to_non_nullable
           : country as String?,
+      kind: kind == const $CopyWithPlaceholder()
+          ? _value.kind
+          // ignore: cast_nullable_to_non_nullable
+          : kind as String?,
+      wallet: wallet == const $CopyWithPlaceholder()
+          ? _value.wallet
+          // ignore: cast_nullable_to_non_nullable
+          : wallet as bool?,
     );
   }
 }
@@ -97,6 +124,8 @@ Bank _$BankFromJson(Map<String, dynamic> json) =>
         name: $checkedConvert('name', (v) => v as String?),
         logo: $checkedConvert('logo', (v) => v as String?),
         country: $checkedConvert('country', (v) => v as String?),
+        kind: $checkedConvert('kind', (v) => v as String?),
+        wallet: $checkedConvert('wallet', (v) => v as bool?),
       );
       return val;
     });
@@ -106,4 +135,6 @@ Map<String, dynamic> _$BankToJson(Bank instance) => <String, dynamic>{
   'name': ?instance.name,
   'logo': ?instance.logo,
   'country': ?instance.country,
+  'kind': ?instance.kind,
+  'wallet': ?instance.wallet,
 };

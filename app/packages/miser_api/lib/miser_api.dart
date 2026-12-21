@@ -31,6 +31,7 @@ export 'package:miser_api/src/api/spending_series_controller_api.dart';
 export 'package:miser_api/src/api/statement_controller_api.dart';
 export 'package:miser_api/src/api/suggestion_controller_api.dart';
 export 'package:miser_api/src/api/transaction_controller_api.dart';
+export 'package:miser_api/src/api/upi_id_controller_api.dart';
 
 export 'package:miser_api/src/model/account_response.dart';
 export 'package:miser_api/src/model/bank.dart';
@@ -93,6 +94,10 @@ export 'package:miser_api/src/model/tip.dart';
 export 'package:miser_api/src/model/transaction_response.dart';
 export 'package:miser_api/src/model/update_goal_request.dart';
 export 'package:miser_api/src/model/update_transaction_category_request.dart';
+export 'package:miser_api/src/model/upi_handle.dart';
+export 'package:miser_api/src/model/upi_id_request.dart';
+export 'package:miser_api/src/model/upi_id_response.dart';
+export 'package:miser_api/src/model/upi_source_spend.dart';
 export 'package:miser_api/src/model/what_if_request.dart';
 export 'package:miser_api/src/model/what_if_response.dart';
 

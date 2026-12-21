@@ -11,6 +11,8 @@ abstract class _$SpendSourceCWProxy {
 
   SpendSource type(SpendSourceTypeEnum? type);
 
+  SpendSource kind(SpendSourceKindEnum? kind);
+
   SpendSource id(int? id);
 
   SpendSource name(String? name);
@@ -35,6 +37,7 @@ abstract class _$SpendSourceCWProxy {
   SpendSource call({
     String? key,
     SpendSourceTypeEnum? type,
+    SpendSourceKindEnum? kind,
     int? id,
     String? name,
     String? bank,
@@ -57,6 +60,9 @@ class _$SpendSourceCWProxyImpl implements _$SpendSourceCWProxy {
 
   @override
   SpendSource type(SpendSourceTypeEnum? type) => call(type: type);
+
+  @override
+  SpendSource kind(SpendSourceKindEnum? kind) => call(kind: kind);
 
   @override
   SpendSource id(int? id) => call(id: id);
@@ -91,6 +97,7 @@ class _$SpendSourceCWProxyImpl implements _$SpendSourceCWProxy {
   SpendSource call({
     Object? key = const $CopyWithPlaceholder(),
     Object? type = const $CopyWithPlaceholder(),
+    Object? kind = const $CopyWithPlaceholder(),
     Object? id = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
     Object? bank = const $CopyWithPlaceholder(),
@@ -108,6 +115,10 @@ class _$SpendSourceCWProxyImpl implements _$SpendSourceCWProxy {
           ? _value.type
           // ignore: cast_nullable_to_non_nullable
           : type as SpendSourceTypeEnum?,
+      kind: kind == const $CopyWithPlaceholder()
+          ? _value.kind
+          // ignore: cast_nullable_to_non_nullable
+          : kind as SpendSourceKindEnum?,
       id: id == const $CopyWithPlaceholder()
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
@@ -159,6 +170,10 @@ SpendSource _$SpendSourceFromJson(Map<String, dynamic> json) =>
           'type',
           (v) => $enumDecodeNullable(_$SpendSourceTypeEnumEnumMap, v),
         ),
+        kind: $checkedConvert(
+          'kind',
+          (v) => $enumDecodeNullable(_$SpendSourceKindEnumEnumMap, v),
+        ),
         id: $checkedConvert('id', (v) => (v as num?)?.toInt()),
         name: $checkedConvert('name', (v) => v as String?),
         bank: $checkedConvert('bank', (v) => v as String?),
@@ -177,6 +192,7 @@ Map<String, dynamic> _$SpendSourceToJson(SpendSource instance) =>
     <String, dynamic>{
       'key': ?instance.key,
       'type': ?_$SpendSourceTypeEnumEnumMap[instance.type],
+      'kind': ?_$SpendSourceKindEnumEnumMap[instance.kind],
       'id': ?instance.id,
       'name': ?instance.name,
       'bank': ?instance.bank,
@@ -189,4 +205,10 @@ Map<String, dynamic> _$SpendSourceToJson(SpendSource instance) =>
 const _$SpendSourceTypeEnumEnumMap = {
   SpendSourceTypeEnum.ACCOUNT: 'ACCOUNT',
   SpendSourceTypeEnum.CARD: 'CARD',
+};
+
+const _$SpendSourceKindEnumEnumMap = {
+  SpendSourceKindEnum.BANK: 'BANK',
+  SpendSourceKindEnum.WALLET: 'WALLET',
+  SpendSourceKindEnum.CARD: 'CARD',
 };

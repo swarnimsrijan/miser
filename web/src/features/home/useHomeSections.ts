@@ -7,6 +7,7 @@ export const HOME_SECTIONS = [
   { id: 'networth', label: 'Net worth' },
   { id: 'sources', label: 'Spend by account & card' },
   { id: 'methods', label: 'How you paid' },
+  { id: 'upi', label: 'UPI by account' },
   { id: 'categories', label: 'Categories' },
   { id: 'monthly', label: 'Month by month' },
   { id: 'tips', label: 'Tips' },

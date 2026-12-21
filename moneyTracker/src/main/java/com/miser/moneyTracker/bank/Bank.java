@@ -18,4 +18,14 @@ public class Bank {
 
     @Column(nullable = false)
     private String country;
+
+    /** BANK, or WALLET for wallet providers (Paytm, Amazon Pay, ...). */
+    @Column(nullable = false)
+    @Builder.Default
+    private String kind = KIND_BANK;
+
+    public static final String KIND_BANK = "BANK";
+    public static final String KIND_WALLET = "WALLET";
+
+    public boolean isWallet() { return KIND_WALLET.equals(kind); }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { mdiBankOutline, mdiChartBar, mdiChartDonut, mdiRefresh, mdiThumbUpOutline, mdiTrayArrowUp, mdiTuneVariant } from '@mdi/js'
+import { mdiBankOutline, mdiCellphoneText, mdiChartBar, mdiChartDonut, mdiRefresh, mdiThumbUpOutline, mdiTrayArrowUp, mdiTuneVariant } from '@mdi/js'
 import { useApi, unwrap } from '@/core/api/client'
 import { useAuthStore } from '@/core/stores/auth'
 import { useAsync } from '@/shared/composables/useAsync'
@@ -18,6 +18,7 @@ import HighlightsStrip from './components/HighlightsStrip.vue'
 import SourceBreakdown from './components/SourceBreakdown.vue'
 import MethodBreakdown from './components/MethodBreakdown.vue'
 import CategoryTree from './components/CategoryTree.vue'
+import UpiBreakdown from './components/UpiBreakdown.vue'
 import CustomizeDialog from './components/CustomizeDialog.vue'
 
 const api = useApi()
@@ -143,7 +144,7 @@ function refresh() {
 
   <v-row>
     <v-col v-if="sections.visible('sources')" cols="12" md="6">
-      <v-card class="h-100" :title="`Spend by account & card`" :subtitle="monthLabel" data-test="sources-card">
+      <v-card class="h-100" :title="`Spend by account, wallet & card`" :subtitle="monthLabel" data-test="sources-card">
         <v-card-text>
           <AsyncView :data="breakdown.data.value" :error="breakdown.error.value" :loading="breakdown.loading.value" compact @retry="breakdown.run">
             <template #default="{ data: b }">
@@ -162,6 +163,24 @@ function refresh() {
             <template #default="{ data: b }">
               <EmptyState v-if="!b.methods?.length" :icon="mdiChartBar" title="No spending recorded this month yet." />
               <MethodBreakdown v-else :methods="b.methods" :total="total" />
+            </template>
+          </AsyncView>
+        </v-card-text>
+      </v-card>
+    </v-col>
+
+    <v-col v-if="sections.visible('upi')" cols="12" md="6">
+      <v-card class="h-100" title="UPI by account" :subtitle="`${monthLabel} · which account or card your UPI payments came from`" data-test="upi-card">
+        <v-card-text>
+          <AsyncView :data="breakdown.data.value" :error="breakdown.error.value" :loading="breakdown.loading.value" compact @retry="breakdown.run">
+            <template #default="{ data: b }">
+              <EmptyState v-if="!b.upi?.length" :icon="mdiCellphoneText" title="No UPI payments this month." />
+              <template v-else>
+                <UpiBreakdown :rows="b.upi" />
+                <p v-if="b.upi.every((r) => !r.upiIds?.length)" class="text-body-small text-medium-emphasis mt-2 mb-0">
+                  Add your UPI IDs in <router-link to="/accounts">Accounts &amp; cards</router-link> to see them here.
+                </p>
+              </template>
             </template>
           </AsyncView>
         </v-card-text>

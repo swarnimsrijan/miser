@@ -29,6 +29,7 @@ import 'package:miser_api/src/api/spending_series_controller_api.dart';
 import 'package:miser_api/src/api/statement_controller_api.dart';
 import 'package:miser_api/src/api/suggestion_controller_api.dart';
 import 'package:miser_api/src/api/transaction_controller_api.dart';
+import 'package:miser_api/src/api/upi_id_controller_api.dart';
 
 class MiserApi {
   static const String basePath = r'http://localhost:8080';
@@ -251,5 +252,11 @@ class MiserApi {
   /// by doing that all interceptors will not be executed
   TransactionControllerApi getTransactionControllerApi() {
     return TransactionControllerApi(dio);
+  }
+
+  /// Get UpiIdControllerApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  UpiIdControllerApi getUpiIdControllerApi() {
+    return UpiIdControllerApi(dio);
   }
 }

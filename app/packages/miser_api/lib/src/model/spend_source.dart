@@ -24,6 +24,8 @@ class SpendSource {
 
      this.type,
 
+     this.kind,
+
      this.id,
 
      this.name,
@@ -60,6 +62,18 @@ class SpendSource {
 
 
   final SpendSourceTypeEnum? type;
+
+
+
+  @JsonKey(
+    
+    name: r'kind',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final SpendSourceKindEnum? kind;
 
 
 
@@ -153,6 +167,7 @@ class SpendSource {
     bool operator ==(Object other) => identical(this, other) || other is SpendSource &&
       other.key == key &&
       other.type == type &&
+      other.kind == kind &&
       other.id == id &&
       other.name == name &&
       other.bank == bank &&
@@ -165,6 +180,7 @@ class SpendSource {
     int get hashCode =>
         key.hashCode +
         type.hashCode +
+        kind.hashCode +
         id.hashCode +
         name.hashCode +
         bank.hashCode +
@@ -191,6 +207,23 @@ ACCOUNT(r'ACCOUNT'),
 CARD(r'CARD');
 
 const SpendSourceTypeEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+enum SpendSourceKindEnum {
+@JsonValue(r'BANK')
+BANK(r'BANK'),
+@JsonValue(r'WALLET')
+WALLET(r'WALLET'),
+@JsonValue(r'CARD')
+CARD(r'CARD');
+
+const SpendSourceKindEnum(this.value);
 
 final String value;
 

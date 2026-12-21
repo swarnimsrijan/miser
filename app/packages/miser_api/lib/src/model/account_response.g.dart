@@ -13,6 +13,8 @@ abstract class _$AccountResponseCWProxy {
 
   AccountResponse bankName(String? bankName);
 
+  AccountResponse bankKind(String? bankKind);
+
   AccountResponse nickname(String? nickname);
 
   AccountResponse accountNumberMasked(String? accountNumberMasked);
@@ -36,6 +38,7 @@ abstract class _$AccountResponseCWProxy {
     int? id,
     int? bankId,
     String? bankName,
+    String? bankKind,
     String? nickname,
     String? accountNumberMasked,
     AccountResponseAccountTypeEnum? accountType,
@@ -60,6 +63,9 @@ class _$AccountResponseCWProxyImpl implements _$AccountResponseCWProxy {
 
   @override
   AccountResponse bankName(String? bankName) => call(bankName: bankName);
+
+  @override
+  AccountResponse bankKind(String? bankKind) => call(bankKind: bankKind);
 
   @override
   AccountResponse nickname(String? nickname) => call(nickname: nickname);
@@ -93,6 +99,7 @@ class _$AccountResponseCWProxyImpl implements _$AccountResponseCWProxy {
     Object? id = const $CopyWithPlaceholder(),
     Object? bankId = const $CopyWithPlaceholder(),
     Object? bankName = const $CopyWithPlaceholder(),
+    Object? bankKind = const $CopyWithPlaceholder(),
     Object? nickname = const $CopyWithPlaceholder(),
     Object? accountNumberMasked = const $CopyWithPlaceholder(),
     Object? accountType = const $CopyWithPlaceholder(),
@@ -113,6 +120,10 @@ class _$AccountResponseCWProxyImpl implements _$AccountResponseCWProxy {
           ? _value.bankName
           // ignore: cast_nullable_to_non_nullable
           : bankName as String?,
+      bankKind: bankKind == const $CopyWithPlaceholder()
+          ? _value.bankKind
+          // ignore: cast_nullable_to_non_nullable
+          : bankKind as String?,
       nickname: nickname == const $CopyWithPlaceholder()
           ? _value.nickname
           // ignore: cast_nullable_to_non_nullable
@@ -158,6 +169,7 @@ AccountResponse _$AccountResponseFromJson(Map<String, dynamic> json) =>
         id: $checkedConvert('id', (v) => (v as num?)?.toInt()),
         bankId: $checkedConvert('bankId', (v) => (v as num?)?.toInt()),
         bankName: $checkedConvert('bankName', (v) => v as String?),
+        bankKind: $checkedConvert('bankKind', (v) => v as String?),
         nickname: $checkedConvert('nickname', (v) => v as String?),
         accountNumberMasked: $checkedConvert(
           'accountNumberMasked',
@@ -184,6 +196,7 @@ Map<String, dynamic> _$AccountResponseToJson(
   'id': ?instance.id,
   'bankId': ?instance.bankId,
   'bankName': ?instance.bankName,
+  'bankKind': ?instance.bankKind,
   'nickname': ?instance.nickname,
   'accountNumberMasked': ?instance.accountNumberMasked,
   'accountType': ?_$AccountResponseAccountTypeEnumEnumMap[instance.accountType],
@@ -198,4 +211,5 @@ const _$AccountResponseAccountTypeEnumEnumMap = {
   AccountResponseAccountTypeEnum.SALARY: 'SALARY',
   AccountResponseAccountTypeEnum.FD: 'FD',
   AccountResponseAccountTypeEnum.RD: 'RD',
+  AccountResponseAccountTypeEnum.WALLET: 'WALLET',
 };

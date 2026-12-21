@@ -16,10 +16,14 @@ import java.time.YearMonth
 
 enum class SourceType { ACCOUNT, CARD }
 
+/** What a source is, for icons and grouping: a bank account, a wallet or a credit card. */
+enum class SourceKind { BANK, WALLET, CARD }
+
 /** A bank account or credit card. [key] is "ACCOUNT-3" / "CARD-7". */
 data class SpendSource(
     val key: String,
     val type: SourceType,
+    val kind: SourceKind,
     val id: Long,
     val name: String,
     val bank: String?,
@@ -27,6 +31,20 @@ data class SpendSource(
     val spent: BigDecimal,
     val received: BigDecimal,
     val transactionCount: Long,
+)
+
+data class UpiHandle(val id: Long, val handle: String, val app: String?)
+
+/**
+ * UPI spend from one account or card, with the UPI IDs linked to it. Statements
+ * don't say which of several UPI IDs on one account was used, so they share it.
+ */
+data class UpiSourceSpend(
+    val sourceKey: String,
+    val sourceName: String,
+    val spent: BigDecimal,
+    val transactionCount: Long,
+    val upiIds: List<UpiHandle>,
 )
 
 data class MethodSpend(val method: String, val spent: BigDecimal, val transactionCount: Long)
@@ -56,6 +74,7 @@ data class SpendingBreakdown(
     val totalSpent: BigDecimal,
     val sources: List<SpendSource>,
     val methods: List<MethodSpend>,
+    val upi: List<UpiSourceSpend>,
     val categories: List<CategoryBreakdown>,
 )
 
@@ -115,7 +134,33 @@ class SpendingBreakdownService(private val jdbc: JdbcClient) {
             CategoryBreakdown(cat.first, cat.second, catRows.sumOf { it.spent }, catRows.sumOf { it.n }, subs)
         }.sortedByDescending { it.spent }
 
-        return SpendingBreakdown(from, to, categories.sumOf { it.spent }, sources, methods, categories)
+        return SpendingBreakdown(from, to, categories.sumOf { it.spent }, sources, methods, upi(userId, from, to, sources), categories)
+    }
+
+    /** UPI spend per account/card, plus every source that has a UPI ID even if nothing was spent. */
+    private fun upi(userId: Long, from: LocalDate, to: LocalDate, sources: List<SpendSource>): List<UpiSourceSpend> {
+        val spend = jdbc.sql(
+            """
+            select $SOURCE_KEY as k, sum(t.amount) as spent, count(*) as n
+            from transactions t
+            where t.user_id = :u and $SPEND and t.payment_method = 'UPI'
+            group by 1
+            """
+        ).params(range(userId, from, to)).query { rs, _ -> rs.getString("k") to (rs.getBigDecimal("spent") to rs.getLong("n")) }
+            .list().toMap()
+        val handles = jdbc.sql(
+            """
+            select id, handle, app, case when account_id is not null then 'ACCOUNT-' || account_id else 'CARD-' || credit_card_id end as k
+            from upi_ids where user_id = :u order by handle
+            """
+        ).param("u", userId).query { rs, _ -> rs.getString("k") to UpiHandle(rs.getLong("id"), rs.getString("handle"), rs.getString("app")) }
+            .list().groupBy({ it.first }, { it.second })
+        val names = sources.associate { it.key to it.name }
+        return (spend.keys + handles.keys).distinct().mapNotNull { key ->
+            val name = names[key] ?: return@mapNotNull null
+            val (spent, n) = spend[key] ?: (BigDecimal.ZERO to 0L)
+            UpiSourceSpend(key, name, spent, n, handles[key].orEmpty())
+        }.sortedWith(compareByDescending<UpiSourceSpend> { it.spent }.thenBy { it.sourceName })
     }
 
     @Transactional(readOnly = true)
@@ -127,7 +172,7 @@ class SpendingBreakdownService(private val jdbc: JdbcClient) {
         val cells = jdbc.sql(
             """
             select extract(year from t.transaction_date)::int as y, extract(month from t.transaction_date)::int as m,
-                   case when t.account_id is not null then 'ACCOUNT-' || t.account_id else 'CARD-' || t.credit_card_id end as k,
+                   $SOURCE_KEY as k,
                    sum(t.amount) as spent
             from transactions t
             where t.user_id = :u and $SPEND
@@ -147,7 +192,7 @@ class SpendingBreakdownService(private val jdbc: JdbcClient) {
     /** Every account and card of the user with its spend in the period, biggest first. */
     private fun sources(userId: Long, from: LocalDate, to: LocalDate): List<SpendSource> = jdbc.sql(
         """
-        select 'ACCOUNT' as type, a.id, coalesce(nullif(trim(a.nickname), ''), b.name) as name, b.name as bank,
+        select 'ACCOUNT' as type, b.kind as kind, a.id, coalesce(nullif(trim(a.nickname), ''), b.name) as name, b.name as bank,
                a.account_number_masked as masked,
                coalesce(sum(t.amount) filter (where t.transaction_type = 'DEBIT'), 0) as spent,
                coalesce(sum(t.amount) filter (where t.transaction_type = 'CREDIT'), 0) as received,
@@ -156,9 +201,9 @@ class SpendingBreakdownService(private val jdbc: JdbcClient) {
         left join transactions t on t.account_id = a.id and t.is_transfer = false
              and t.transaction_date between :from and :to
         where a.user_id = :u
-        group by a.id, a.nickname, b.name, a.account_number_masked
+        group by a.id, a.nickname, b.name, b.kind, a.account_number_masked
         union all
-        select 'CARD', c.id, coalesce(nullif(trim(c.card_name), ''), b.name), b.name, c.masked_number,
+        select 'CARD', 'CARD', c.id, coalesce(nullif(trim(c.card_name), ''), b.name), b.name, c.masked_number,
                coalesce(sum(t.amount) filter (where t.transaction_type = 'DEBIT'), 0),
                coalesce(sum(t.amount) filter (where t.transaction_type = 'CREDIT'), 0),
                count(t.id) filter (where t.transaction_type = 'DEBIT')
@@ -171,13 +216,16 @@ class SpendingBreakdownService(private val jdbc: JdbcClient) {
     ).params(range(userId, from, to)).query { rs, _ ->
         val type = SourceType.valueOf(rs.getString("type"))
         val id = rs.getLong("id")
-        SpendSource("$type-$id", type, id, rs.getString("name"), rs.getString("bank"), rs.getString("masked"),
+        SpendSource("$type-$id", type, SourceKind.valueOf(rs.getString("kind")), id, rs.getString("name"), rs.getString("bank"), rs.getString("masked"),
             rs.getBigDecimal("spent"), rs.getBigDecimal("received"), rs.getLong("n"))
     }.list().sortedWith(compareByDescending<SpendSource> { it.spent }.thenBy { it.name })
 
     private fun range(userId: Long, from: LocalDate, to: LocalDate) = mapOf("u" to userId, "from" to from, "to" to to)
 
     companion object {
+        private const val SOURCE_KEY =
+            "case when t.account_id is not null then 'ACCOUNT-' || t.account_id else 'CARD-' || t.credit_card_id end"
+
         /** Money out in the period, excluding transfers between the user's own accounts. */
         private const val SPEND =
             "t.transaction_type = 'DEBIT' and t.is_transfer = false and t.transaction_date between :from and :to"

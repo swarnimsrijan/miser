@@ -74,6 +74,9 @@ class DataExportService(
                    from payee_rules r join categories c on c.id = r.category_id
                    left join sub_categories sc on sc.id = r.sub_category_id
                    where r.user_id = :u order by r.pattern""", userId),
+            "upi_ids.json" to rows(
+                """select handle, app, account_id, credit_card_id, created_at
+                   from upi_ids where user_id = :u order by handle""", userId),
             "suggestion_feedback.json" to rows(
                 """select suggestion_key, rule, action, updated_at
                    from suggestion_feedback where user_id = :u order by updated_at""", userId),
@@ -145,6 +148,7 @@ class DataExportService(
         budgets.json             monthly category budgets
         goals.json               savings goals
         goal_contributions.json  money added to / withdrawn from goals
+        upi_ids.json             your UPI IDs and what each pays from
         payee_rules.json         your "this payee is always this category" rules
         suggestion_feedback.json savings suggestions you accepted, dismissed or marked done
         statement-files/         original uploaded files (only if requested)

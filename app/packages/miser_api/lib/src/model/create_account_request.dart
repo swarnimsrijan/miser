@@ -130,7 +130,9 @@ SALARY(r'SALARY'),
 @JsonValue(r'FD')
 FD(r'FD'),
 @JsonValue(r'RD')
-RD(r'RD');
+RD(r'RD'),
+@JsonValue(r'WALLET')
+WALLET(r'WALLET');
 
 const CreateAccountRequestAccountTypeEnum(this.value);
 

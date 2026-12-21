@@ -21,12 +21,17 @@ public class AccountService {
     public AccountResponse create(CreateAccountRequest request) {
         var bank = bankRepository.findById(request.getBankId())
                 .orElseThrow(() -> new ResourceNotFoundException("Bank not found"));
+        // A wallet provider always makes a wallet, and only a wallet provider can.
+        AccountType type = bank.isWallet() ? AccountType.WALLET : request.getAccountType();
+        if (type == AccountType.WALLET && !bank.isWallet()) {
+            throw new IllegalArgumentException("Pick a wallet provider for a wallet");
+        }
         Account account = Account.builder()
                 .user(currentUserService.getCurrentUser())
                 .bank(bank)
                 .nickname(request.getNickname())
                 .accountNumberMasked(request.getAccountNumberMasked())
-                .accountType(request.getAccountType())
+                .accountType(type)
                 .currency(request.getCurrency())
                 .status("ACTIVE")
                 .build();

@@ -116,6 +116,9 @@ Class | Method | HTTP request | Description
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**search**](doc/TransactionControllerApi.md#search) | **GET** /api/transactions | 
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**updateCategory**](doc/TransactionControllerApi.md#updatecategory) | **PATCH** /api/transactions/{id}/category | 
 [*TransactionControllerApi*](doc/TransactionControllerApi.md) | [**updateTransfer**](doc/TransactionControllerApi.md#updatetransfer) | **PATCH** /api/transactions/{id}/transfer | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**createUpiId**](doc/UpiIdControllerApi.md#createupiid) | **POST** /api/upi-ids | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**deleteUpiId**](doc/UpiIdControllerApi.md#deleteupiid) | **DELETE** /api/upi-ids/{id} | 
+[*UpiIdControllerApi*](doc/UpiIdControllerApi.md) | [**listUpiIds**](doc/UpiIdControllerApi.md#listupiids) | **GET** /api/upi-ids | 
 
 
 ## Documentation For Models
@@ -181,6 +184,10 @@ Class | Method | HTTP request | Description
  - [TransactionResponse](doc/TransactionResponse.md)
  - [UpdateGoalRequest](doc/UpdateGoalRequest.md)
  - [UpdateTransactionCategoryRequest](doc/UpdateTransactionCategoryRequest.md)
+ - [UpiHandle](doc/UpiHandle.md)
+ - [UpiIdRequest](doc/UpiIdRequest.md)
+ - [UpiIdResponse](doc/UpiIdResponse.md)
+ - [UpiSourceSpend](doc/UpiSourceSpend.md)
  - [WhatIfRequest](doc/WhatIfRequest.md)
  - [WhatIfResponse](doc/WhatIfResponse.md)
 

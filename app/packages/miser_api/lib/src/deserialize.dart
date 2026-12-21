@@ -59,6 +59,10 @@ import 'package:miser_api/src/model/tip.dart';
 import 'package:miser_api/src/model/transaction_response.dart';
 import 'package:miser_api/src/model/update_goal_request.dart';
 import 'package:miser_api/src/model/update_transaction_category_request.dart';
+import 'package:miser_api/src/model/upi_handle.dart';
+import 'package:miser_api/src/model/upi_id_request.dart';
+import 'package:miser_api/src/model/upi_id_response.dart';
+import 'package:miser_api/src/model/upi_source_spend.dart';
 import 'package:miser_api/src/model/what_if_request.dart';
 import 'package:miser_api/src/model/what_if_response.dart';
 
@@ -202,6 +206,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return UpdateGoalRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateTransactionCategoryRequest':
           return UpdateTransactionCategoryRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpiHandle':
+          return UpiHandle.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpiIdRequest':
+          return UpiIdRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpiIdResponse':
+          return UpiIdResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpiSourceSpend':
+          return UpiSourceSpend.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WhatIfRequest':
           return WhatIfRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WhatIfResponse':

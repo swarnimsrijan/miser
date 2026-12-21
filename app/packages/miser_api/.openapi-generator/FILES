@@ -86,6 +86,11 @@ doc/TransactionControllerApi.md
 doc/TransactionResponse.md
 doc/UpdateGoalRequest.md
 doc/UpdateTransactionCategoryRequest.md
+doc/UpiHandle.md
+doc/UpiIdControllerApi.md
+doc/UpiIdRequest.md
+doc/UpiIdResponse.md
+doc/UpiSourceSpend.md
 doc/WhatIfRequest.md
 doc/WhatIfResponse.md
 lib/miser_api.dart
@@ -112,6 +117,7 @@ lib/src/api/spending_series_controller_api.dart
 lib/src/api/statement_controller_api.dart
 lib/src/api/suggestion_controller_api.dart
 lib/src/api/transaction_controller_api.dart
+lib/src/api/upi_id_controller_api.dart
 lib/src/auth/api_key_auth.dart
 lib/src/auth/auth.dart
 lib/src/auth/basic_auth.dart
@@ -179,6 +185,10 @@ lib/src/model/tip.dart
 lib/src/model/transaction_response.dart
 lib/src/model/update_goal_request.dart
 lib/src/model/update_transaction_category_request.dart
+lib/src/model/upi_handle.dart
+lib/src/model/upi_id_request.dart
+lib/src/model/upi_id_response.dart
+lib/src/model/upi_source_spend.dart
 lib/src/model/what_if_request.dart
 lib/src/model/what_if_response.dart
 pubspec.yaml
@@ -265,5 +275,10 @@ test/transaction_controller_api_test.dart
 test/transaction_response_test.dart
 test/update_goal_request_test.dart
 test/update_transaction_category_request_test.dart
+test/upi_handle_test.dart
+test/upi_id_controller_api_test.dart
+test/upi_id_request_test.dart
+test/upi_id_response_test.dart
+test/upi_source_spend_test.dart
 test/what_if_request_test.dart
 test/what_if_response_test.dart

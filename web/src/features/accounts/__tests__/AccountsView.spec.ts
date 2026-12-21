@@ -1,5 +1,5 @@
 import { defineComponent, h } from 'vue'
-import { VApp, VSelect } from 'vuetify/components'
+import { VApp, VCombobox, VSelect } from 'vuetify/components'
 import AccountsView from '@/features/accounts/AccountsView.vue'
 import AccountDialog from '@/features/accounts/components/AccountDialog.vue'
 import { accountLabel, cardLabel } from '@/features/accounts/labels'
@@ -60,6 +60,64 @@ describe('AccountsView', () => {
     expect(api.calls('GET', '/api/accounts')).toHaveLength(2)
     expect(wrapper.text()).toContain('Joint · 4321')
     expect(wrapper.findComponent(AccountDialog).props('modelValue')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('keeps wallets apart from bank accounts and only offers wallet providers for them', async () => {
+    const wallet = { id: 9, bankId: 30, bankName: 'Paytm Wallet', bankKind: 'WALLET', nickname: 'Paytm', accountType: 'WALLET', currency: 'INR' }
+    const api = fakeApi({
+      'GET /api/accounts': [{ body: [] }, { body: [wallet] }],
+      'GET /api/credit-cards': { body: [] },
+      'GET /api/upi-ids': { body: [] },
+      'GET /api/banks': { body: [...banks, { id: 30, name: 'Paytm Wallet', kind: 'WALLET' }, { id: 31, name: 'Amazon Pay', kind: 'WALLET' }] },
+      'POST /api/accounts': { status: 201, body: wallet },
+    })
+    const { wrapper } = await mountWithApp(Host, { attachTo: document.body })
+    await settle()
+    await click('add-wallet')
+    const bankSelect = wrapper.findAllComponents(VSelect).find((s) => s.attributes('data-test') === 'bank-select')!
+    expect((bankSelect.props('items') as Array<{ title: string }>).map((i) => i.title)).toEqual(['Amazon Pay', 'Paytm Wallet'])
+    expect(wrapper.findAllComponents(VSelect).some((s) => s.attributes('data-test') === 'account-type')).toBe(false)
+    await bankSelect.setValue(30)
+    await type('account-nickname', 'Paytm')
+    await click('account-save')
+    expect(api.calls('POST', '/api/accounts')[0]!.json).toMatchObject({ bankId: 30, accountType: 'WALLET' })
+    expect(document.querySelector('[data-test="wallet-list"]')!.textContent).toContain('Paytm')
+    expect(document.querySelector('[data-test="account-list"]')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('adds a UPI ID linked to what it pays from, and removes one after confirming', async () => {
+    const account = { id: 1, bankName: 'HDFC Bank', nickname: 'Salary', accountType: 'SALARY', currency: 'INR' }
+    const card = { id: 7, bankName: 'slice', cardName: 'slice' }
+    const upi = { id: 3, handle: 'asha@okbank', app: 'Google Pay', accountId: 1, sourceKey: 'ACCOUNT-1' }
+    const api = fakeApi({
+      'GET /api/accounts': { body: [account] },
+      'GET /api/credit-cards': { body: [card] },
+      'GET /api/upi-ids': [{ body: [] }, { body: [upi] }, { body: [] }],
+      'POST /api/upi-ids': { status: 201, body: upi },
+      'DELETE /api/upi-ids/3': { status: 204 },
+    })
+    const { wrapper } = await mountWithApp(Host, { attachTo: document.body })
+    await settle()
+    await click('add-upi')
+    const source = wrapper.findAllComponents(VSelect).find((s) => s.attributes('data-test') === 'upi-source')!
+    expect((source.props('items') as Array<{ title: string }>).map((i) => i.title)).toEqual(['Salary', 'slice (card)'])
+    await type('upi-handle', 'not a vpa')
+    await click('upi-save')
+    expect(api.calls('POST', '/api/upi-ids')).toHaveLength(0)
+    await type('upi-handle', 'asha@okbank')
+    await wrapper.findAllComponents(VCombobox).find((c) => c.attributes('data-test') === 'upi-app')!.setValue('Google Pay')
+    await source.setValue('ACCOUNT-1')
+    await click('upi-save')
+    expect(api.calls('POST', '/api/upi-ids').map((r) => r.json)).toEqual([{ handle: 'asha@okbank', app: 'Google Pay', accountId: 1 }])
+    expect(document.querySelector('[data-test="upi-list"]')!.textContent).toContain('Google Pay · pays from Salary')
+
+    await click('remove-upi')
+    expect(api.calls('DELETE', '/api/upi-ids/3')).toHaveLength(0)
+    await click('confirm')
+    expect(api.calls('DELETE', '/api/upi-ids/3')).toHaveLength(1)
+    expect(wrapper.text()).toContain('No UPI IDs yet')
     wrapper.unmount()
   })
 

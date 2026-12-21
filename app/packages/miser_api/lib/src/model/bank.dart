@@ -27,6 +27,10 @@ class Bank {
      this.logo,
 
      this.country,
+
+     this.kind,
+
+     this.wallet,
   });
 
   @JsonKey(
@@ -77,6 +81,30 @@ class Bank {
 
 
 
+  @JsonKey(
+    
+    name: r'kind',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? kind;
+
+
+
+  @JsonKey(
+    
+    name: r'wallet',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? wallet;
+
+
+
 
 
     @override
@@ -84,14 +112,18 @@ class Bank {
       other.id == id &&
       other.name == name &&
       other.logo == logo &&
-      other.country == country;
+      other.country == country &&
+      other.kind == kind &&
+      other.wallet == wallet;
 
     @override
     int get hashCode =>
         id.hashCode +
         name.hashCode +
         logo.hashCode +
-        country.hashCode;
+        country.hashCode +
+        kind.hashCode +
+        wallet.hashCode;
 
   factory Bank.fromJson(Map<String, dynamic> json) => _$BankFromJson(json);
 

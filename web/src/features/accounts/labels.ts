@@ -22,4 +22,10 @@ export function sortBanks(banks: Bank[] | undefined): Bank[] {
 }
 
 export const ACCOUNT_TYPES = ['SAVINGS', 'CURRENT', 'SALARY', 'FD', 'RD'] as const
-export type AccountType = (typeof ACCOUNT_TYPES)[number]
+export type AccountType = (typeof ACCOUNT_TYPES)[number] | 'WALLET'
+export type UpiId = components['schemas']['UpiIdResponse']
+
+export const isWallet = (a: Account) => a.bankKind === 'WALLET' || a.accountType === 'WALLET'
+
+/** Apps people add UPI IDs from (any other can be typed). */
+export const UPI_APPS = ['Google Pay', 'PhonePe', 'Paytm', 'BHIM', 'CRED', 'Amazon Pay', 'slice', 'WhatsApp Pay', 'Bank app'] as const

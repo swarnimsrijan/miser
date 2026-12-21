@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/upi-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listUpiIds"];
+        put?: never;
+        post: operations["createUpiId"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/suggestions/{key}/feedback": {
         parameters: {
             query?: never;
@@ -660,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/upi-ids/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteUpiId"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/statements/{id}": {
         parameters: {
             query?: never;
@@ -708,6 +740,27 @@ export interface components {
             monthlyLimit?: number;
             /** Format: int32 */
             alertThresholdPercent?: number;
+        };
+        UpiIdRequest: {
+            handle: string;
+            app?: string;
+            /** Format: int64 */
+            accountId?: number;
+            /** Format: int64 */
+            creditCardId?: number;
+        };
+        UpiIdResponse: {
+            /** Format: int64 */
+            id?: number;
+            handle?: string;
+            app?: string;
+            /** Format: int64 */
+            accountId?: number;
+            /** Format: int64 */
+            creditCardId?: number;
+            sourceKey?: string;
+            /** Format: date-time */
+            createdAt?: string;
         };
         FeedbackRequest: {
             /** @enum {string} */
@@ -905,7 +958,7 @@ export interface components {
             nickname?: string;
             accountNumberMasked?: string;
             /** @enum {string} */
-            accountType: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD";
+            accountType: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD" | "WALLET";
             currency: string;
         };
         AccountResponse: {
@@ -914,10 +967,11 @@ export interface components {
             /** Format: int64 */
             bankId?: number;
             bankName?: string;
+            bankKind?: string;
             nickname?: string;
             accountNumberMasked?: string;
             /** @enum {string} */
-            accountType?: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD";
+            accountType?: "SAVINGS" | "CURRENT" | "SALARY" | "FD" | "RD" | "WALLET";
             currency?: string;
             status?: string;
             /** Format: date-time */
@@ -973,9 +1027,9 @@ export interface components {
             totalPages?: number;
             /** Format: int64 */
             totalElements?: number;
-            pageable?: components["schemas"]["PageableObject"];
             /** Format: int32 */
             numberOfElements?: number;
+            pageable?: components["schemas"]["PageableObject"];
             first?: boolean;
             last?: boolean;
             /** Format: int32 */
@@ -1143,6 +1197,8 @@ export interface components {
             key?: string;
             /** @enum {string} */
             type?: "ACCOUNT" | "CARD";
+            /** @enum {string} */
+            kind?: "BANK" | "WALLET" | "CARD";
             /** Format: int64 */
             id?: number;
             name?: string;
@@ -1205,6 +1261,7 @@ export interface components {
             totalSpent?: number;
             sources?: components["schemas"]["SpendSource"][];
             methods?: components["schemas"]["MethodSpend"][];
+            upi?: components["schemas"]["UpiSourceSpend"][];
             categories?: components["schemas"]["CategoryBreakdown"][];
         };
         SubCategorySpend: {
@@ -1215,6 +1272,20 @@ export interface components {
             /** Format: int64 */
             transactionCount?: number;
             brands?: components["schemas"]["BrandSpend"][];
+        };
+        UpiHandle: {
+            /** Format: int64 */
+            id?: number;
+            handle?: string;
+            app?: string;
+        };
+        UpiSourceSpend: {
+            sourceKey?: string;
+            sourceName?: string;
+            spent?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+            upiIds?: components["schemas"]["UpiHandle"][];
         };
         Category: {
             /** Format: int64 */
@@ -1245,6 +1316,8 @@ export interface components {
             name?: string;
             logo?: string;
             country?: string;
+            kind?: string;
+            wallet?: boolean;
         };
         ClientConfig: {
             minSupportedVersion?: string;
@@ -1307,6 +1380,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listUpiIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpiIdResponse"][];
+                };
+            };
+        };
+    };
+    createUpiId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpiIdRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpiIdResponse"];
+                };
             };
         };
     };
@@ -2336,6 +2453,26 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ClientConfig"];
                 };
+            };
+        };
+    };
+    deleteUpiId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

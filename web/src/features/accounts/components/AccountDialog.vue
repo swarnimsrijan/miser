@@ -3,9 +3,10 @@ import { ref, watch } from 'vue'
 import { useApi, unwrap } from '@/core/api/client'
 import { toApiError } from '@/core/api/errors'
 import BankSelect from './BankSelect.vue'
-import { ACCOUNT_TYPES, type Account, type AccountType } from '../labels'
+import { ACCOUNT_TYPES, type Account } from '../labels'
 
-/** "Add bank account" dialog: POST /api/accounts, then emits `created`. */
+/** "Add bank account" / "Add wallet" dialog: POST /api/accounts, then emits `created`. */
+const props = withDefaults(defineProps<{ kind?: 'BANK' | 'WALLET' }>(), { kind: 'BANK' })
 const open = defineModel<boolean>({ required: true })
 const emit = defineEmits<{ created: [account: Account] }>()
 const api = useApi()
@@ -14,7 +15,7 @@ const form = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null)
 const bankId = ref<number | null>(null)
 const nickname = ref('')
 const masked = ref('')
-const accountType = ref<AccountType>('SAVINGS')
+const accountType = ref<(typeof ACCOUNT_TYPES)[number]>('SAVINGS')
 const currency = ref('INR')
 const saving = ref(false)
 const error = ref<string | null>(null)
@@ -41,7 +42,7 @@ async function save() {
           bankId: bankId.value,
           nickname: nickname.value.trim() || undefined,
           accountNumberMasked: masked.value.trim() || undefined,
-          accountType: accountType.value,
+          accountType: props.kind === 'WALLET' ? 'WALLET' : accountType.value,
           currency: currency.value.trim().toUpperCase(),
         },
       }),
@@ -58,13 +59,13 @@ async function save() {
 
 <template>
   <v-dialog v-model="open" max-width="440">
-    <v-card title="Add bank account">
+    <v-card :title="kind === 'WALLET' ? 'Add wallet' : 'Add bank account'">
       <v-form ref="form" @submit.prevent="save">
         <v-card-text>
-          <BankSelect v-if="open" v-model="bankId" />
+          <BankSelect v-if="open" v-model="bankId" :kind="kind" />
           <v-text-field v-model="nickname" label="Nickname (optional)" data-test="account-nickname" />
-          <v-text-field v-model="masked" label="Last 4 digits (optional)" placeholder="XXXX1234" data-test="account-masked" />
-          <v-select v-model="accountType" label="Type" :items="[...ACCOUNT_TYPES]" data-test="account-type" />
+          <v-text-field v-model="masked" :label="kind === 'WALLET' ? 'Last 4 digits of the phone (optional)' : 'Last 4 digits (optional)'" placeholder="XXXX1234" data-test="account-masked" />
+          <v-select v-if="kind === 'BANK'" v-model="accountType" label="Type" :items="[...ACCOUNT_TYPES]" data-test="account-type" />
           <v-text-field v-model="currency" label="Currency" :rules="[required]" data-test="account-currency" />
           <p v-if="error" class="text-error text-body-medium mb-0" role="alert">{{ error }}</p>
         </v-card-text>
