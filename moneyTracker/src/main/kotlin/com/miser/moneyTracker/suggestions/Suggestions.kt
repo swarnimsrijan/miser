@@ -67,7 +67,10 @@ internal fun slug(s: String): String =
 
 /**
  * A category whose last 3 complete months average at least 20% (and ₹500) above
- * its median over the 6 months before. Saving: back down to that median.
+ * its usual level. Usual = the median of the 6 months before, or, with a year of
+ * history, the same 3 months last year if that's higher (so a festive season or
+ * an annual fee that happens every year isn't reported as overspending).
+ * Saving: back down to the usual level.
  */
 class CategoryOverspendRule : SuggestionRule {
     override val id = "category_overspend"
@@ -78,12 +81,15 @@ class CategoryOverspendRule : SuggestionRule {
         if (idx.size < 9) return emptyList()
         val before = idx.take(6)
         val recent = idx.takeLast(3)
+        val lastYear = recent.map { it - 12 }.takeIf { it.first() >= 0 }
+        val months = ctx.history.income.months
         return ctx.history.categories.filter { it.label !in skip }.mapNotNull { c ->
-            val baseline = before.map { c.values[it] }.sorted().let { (it[2] + it[3]) / 2 }
+            val median = before.map { c.values[it] }.sorted().let { (it[2] + it[3]) / 2 }
+            val seasonal = lastYear?.map { c.values[it] }?.average()
+            val baseline = maxOf(median, seasonal ?: 0.0)
             val now = recent.map { c.values[it] }.average()
             val extra = now - baseline
             if (baseline <= 0 || now < baseline * 1.2 || extra < 500) return@mapNotNull null
-            val months = ctx.history.income.months
             Suggestion(
                 key = "$id:${slug(c.key)}",
                 rule = id,
@@ -92,9 +98,10 @@ class CategoryOverspendRule : SuggestionRule {
                     "${rupees(baseline)}. Getting back to your usual level saves about ${rupees(extra)} a month.",
                 estimatedMonthlySaving = money(extra),
                 confidence = confidence(0.6),
-                evidence = listOf(
+                evidence = listOfNotNull(
                     Evidence("Last 3 months (${months[recent.first()]} to ${months[recent.last()]})", "${rupees(now)} / month"),
-                    Evidence("Usual (median, ${months[before.first()]} to ${months[before.last()]})", "${rupees(baseline)} / month"),
+                    Evidence("Median, ${months[before.first()]} to ${months[before.last()]}", "${rupees(median)} / month"),
+                    seasonal?.let { Evidence("Same months last year (${months[lastYear!!.first()]} to ${months[lastYear.last()]})", "${rupees(it)} / month") },
                 ),
             )
         }
@@ -103,15 +110,18 @@ class CategoryOverspendRule : SuggestionRule {
 
 /**
  * Active subscriptions in discretionary categories. The app can't see whether
- * they're used, so confidence is low: it asks the user to review them.
+ * they're used, so confidence is low: it asks the user to review them. Weekly
+ * charges (groceries, a regular cab) and Food are habits, not subscriptions, and
+ * yearly ones are too rare to act on monthly.
  */
 class SubscriptionReviewRule : SuggestionRule {
     override val id = "subscription_review"
-    private val discretionary = setOf("Entertainment", "Shopping", "Food", "Other", "Travel", "Education")
+    private val discretionary = setOf("Entertainment", "Shopping", "Other", "Travel", "Education")
+    private val frequencies = setOf(Frequency.MONTHLY, Frequency.QUARTERLY)
 
     override fun evaluate(ctx: SuggestionContext): List<Suggestion> =
         ctx.recurring.filter {
-            it.active && it.frequency != Frequency.YEARLY && (it.category == null || it.category in discretionary) &&
+            it.active && it.frequency in frequencies && (it.category == null || it.category in discretionary) &&
                 it.monthlyEquivalent >= BigDecimal.valueOf(100)
         }.map { r ->
             Suggestion(

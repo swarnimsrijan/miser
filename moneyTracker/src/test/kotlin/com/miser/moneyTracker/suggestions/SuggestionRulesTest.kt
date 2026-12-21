@@ -53,7 +53,27 @@ class SuggestionRulesTest {
         assertEquals("category_overspend:category-1", s.key)
         assertEquals(BigDecimal("2494.50"), s.estimatedMonthlySaving)
         assertTrue(s.title.startsWith("Food is up 62%"), s.title)
-        assertEquals(2, s.evidence.size)
+        assertEquals(2, s.evidence.size, "no seasonal row with under 15 months")
+    }
+
+    @Test
+    fun `overspend uses the same months last year so a yearly festive spike isn't flagged`() {
+        // 15 months: Sep-Nov spike in both years, ordinary months in between.
+        val m15 = (0 until 15).map { YearMonth.of(2025, 9).plusMonths(it.toLong()) } // Sep 2025 .. Nov 2026
+        fun spike(i: Int) = m15[i].monthValue in 9..11
+        fun ctx15(values: List<Double>) = ctx().let { c ->
+            val income = c.history.income.copy(months = m15, values = List(15) { 1.0 })
+            c.copy(history = c.history.copy(from = m15.first(), to = m15.last(), income = income,
+                categories = listOf(MonthlySeries("category:2", "Shopping", 2, m15, values))))
+        }
+        val yearly = (0 until 15).map { if (spike(it)) 20_000.0 else 4_000.0 }
+        assertTrue(CategoryOverspendRule().evaluate(ctx15(yearly)).isEmpty(), "same spike as last year")
+
+        // This year's spike is much bigger than last year's: still flagged, against last year's level.
+        val bigger = (0 until 15).map { if (spike(it)) (if (it >= 12) 40_000.0 else 20_000.0) else 4_000.0 }
+        val s = CategoryOverspendRule().evaluate(ctx15(bigger)).single()
+        assertEquals(BigDecimal("20000.00"), s.estimatedMonthlySaving)
+        assertTrue(s.evidence.any { it.label.startsWith("Same months last year") })
     }
 
     @Test
@@ -78,6 +98,8 @@ class SuggestionRulesTest {
             sub("OLD GYM", 1_500.0, active = false),
             sub("CLOUD STORAGE", 59.0),
             sub("ANNUAL PRIME", 125.0, frequency = Frequency.YEARLY),
+            sub("BIGBASKET", 10_163.0, category = "Food", frequency = Frequency.WEEKLY),
+            sub("WEEKLY CAB", 2_000.0, category = "Travel", frequency = Frequency.WEEKLY),
         )))
         assertEquals(listOf("subscription_review:netflix"), result.map { it.key })
         assertEquals(BigDecimal("649.00"), result[0].estimatedMonthlySaving)

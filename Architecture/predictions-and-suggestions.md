@@ -102,8 +102,8 @@ Code: `suggestions/Suggestions.kt` (rules and engine; pure functions of a `Sugge
 
 | Rule | Fires when | Estimated ₹/month | Confidence |
 |---|---|---|---|
-| `category_overspend` | last 3 complete months average ≥ 20% and ≥ ₹500 above the median of the 6 before (needs 9 months; skips Investment, Salary, Transfer) | the excess over the median | 0.6 |
-| `subscription_review` | an active, non-yearly recurring payment ≥ ₹100/month in a discretionary category | its monthly cost | 0.3 (usage is unknown) |
+| `category_overspend` | last 3 complete months average ≥ 20% and ≥ ₹500 above the usual level: the median of the 6 months before, or the same 3 months last year if higher (so yearly festive spikes aren't flagged). Needs 9 months; skips Investment, Salary, Transfer | the excess over the usual level | 0.6 |
+| `subscription_review` | an active monthly or quarterly recurring payment ≥ ₹100/month in Entertainment, Shopping, Travel, Education, Other or uncategorized (weekly charges and Food, like groceries, are habits, not subscriptions) | its monthly cost | 0.3 (usage is unknown) |
 | `delivery_to_groceries` | food delivery (sub-category Delivery) averages ≥ ₹2,000 over the last 3 complete months | 30% of it (half the meals, home-cooked at ~40% of the price) | 0.5 |
 | `budget_pace` | this month's budget is projected to be exceeded | the projected overrun | 0.8 |
 | `goal_gap` | an active goal is off track for its date | the monthly amount it needs (money to redirect) | 0.7 |
