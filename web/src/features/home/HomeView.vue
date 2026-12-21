@@ -20,6 +20,7 @@ import MethodBreakdown from './components/MethodBreakdown.vue'
 import CategoryTree from './components/CategoryTree.vue'
 import UpiBreakdown from './components/UpiBreakdown.vue'
 import CustomizeDialog from './components/CustomizeDialog.vue'
+import ComparisonCard from './components/ComparisonCard.vue'
 
 const api = useApi()
 const auth = useAuthStore()
@@ -127,6 +128,11 @@ function refresh() {
         </v-row>
       </template>
     </AsyncView>
+  </section>
+
+  <section v-if="sections.visible('compare')" class="mb-4">
+    <!-- Up to today, or the whole of a past month picked above. -->
+    <ComparisonCard :date="range.to" />
   </section>
 
   <section v-if="sections.visible('networth')" data-test="networth-card" class="mb-4">
