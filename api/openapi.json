@@ -15,6 +15,132 @@
         }
     ],
     "paths": {
+        "/api/upi-ids/{id}": {
+            "put": {
+                "tags": [
+                    "upi-id-controller"
+                ],
+                "operationId": "updateUpiId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpiIdRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UpiIdResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "upi-id-controller"
+                ],
+                "operationId": "deleteUpiId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/credit-cards/{id}": {
+            "put": {
+                "tags": [
+                    "credit-card-controller"
+                ],
+                "operationId": "updateCreditCard",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateCreditCardRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CreditCardResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "deleteCreditCard",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
         "/api/budgets/{categoryId}": {
             "put": {
                 "tags": [
@@ -63,6 +189,69 @@
                 "parameters": [
                     {
                         "name": "categoryId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/accounts/{id}": {
+            "put": {
+                "tags": [
+                    "account-controller"
+                ],
+                "operationId": "updateAccount",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "deleteAccount",
+                "parameters": [
+                    {
+                        "name": "id",
                         "in": "path",
                         "required": true,
                         "schema": {
@@ -1473,6 +1662,37 @@
                 }
             }
         },
+        "/api/credit-cards/{id}/usage": {
+            "get": {
+                "tags": [
+                    "source-deletion-controller"
+                ],
+                "operationId": "creditCardUsage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SourceUsage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/categories": {
             "get": {
                 "tags": [
@@ -1630,12 +1850,12 @@
                 "security": []
             }
         },
-        "/api/upi-ids/{id}": {
-            "delete": {
+        "/api/accounts/{id}/usage": {
+            "get": {
                 "tags": [
-                    "upi-id-controller"
+                    "source-deletion-controller"
                 ],
-                "operationId": "deleteUpiId",
+                "operationId": "accountUsage",
                 "parameters": [
                     {
                         "name": "id",
@@ -1648,8 +1868,15 @@
                     }
                 ],
                 "responses": {
-                    "204": {
-                        "description": "No Content"
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SourceUsage"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1705,40 +1932,6 @@
     },
     "components": {
         "schemas": {
-            "BudgetRequest": {
-                "type": "object",
-                "properties": {
-                    "monthlyLimit": {
-                        "type": "number",
-                        "minimum": 0.01
-                    },
-                    "alertThresholdPercent": {
-                        "type": "integer",
-                        "format": "int32",
-                        "maximum": 100,
-                        "minimum": 1
-                    }
-                }
-            },
-            "BudgetResponse": {
-                "type": "object",
-                "properties": {
-                    "categoryId": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "category": {
-                        "type": "string"
-                    },
-                    "monthlyLimit": {
-                        "type": "number"
-                    },
-                    "alertThresholdPercent": {
-                        "type": "integer",
-                        "format": "int32"
-                    }
-                }
-            },
             "UpiIdRequest": {
                 "type": "object",
                 "properties": {
@@ -1788,6 +1981,206 @@
                         "format": "int64"
                     },
                     "sourceKey": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "UpdateCreditCardRequest": {
+                "type": "object",
+                "properties": {
+                    "bankId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "cardName": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "maskedNumber": {
+                        "type": "string"
+                    },
+                    "creditLimit": {
+                        "type": "number"
+                    },
+                    "billingDate": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "dueDate": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "bankId",
+                    "cardName",
+                    "currency"
+                ]
+            },
+            "CreditCardResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "bankId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "bankName": {
+                        "type": "string"
+                    },
+                    "cardName": {
+                        "type": "string"
+                    },
+                    "maskedNumber": {
+                        "type": "string"
+                    },
+                    "creditLimit": {
+                        "type": "number"
+                    },
+                    "billingDate": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "dueDate": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "BudgetRequest": {
+                "type": "object",
+                "properties": {
+                    "monthlyLimit": {
+                        "type": "number",
+                        "minimum": 0.01
+                    },
+                    "alertThresholdPercent": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 100,
+                        "minimum": 1
+                    }
+                }
+            },
+            "BudgetResponse": {
+                "type": "object",
+                "properties": {
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "monthlyLimit": {
+                        "type": "number"
+                    },
+                    "alertThresholdPercent": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "UpdateAccountRequest": {
+                "type": "object",
+                "properties": {
+                    "bankId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nickname": {
+                        "type": "string"
+                    },
+                    "accountNumberMasked": {
+                        "type": "string"
+                    },
+                    "accountType": {
+                        "type": "string",
+                        "enum": [
+                            "SAVINGS",
+                            "CURRENT",
+                            "SALARY",
+                            "FD",
+                            "RD",
+                            "WALLET"
+                        ]
+                    },
+                    "currency": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "accountType",
+                    "bankId",
+                    "currency"
+                ]
+            },
+            "AccountResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "bankId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "bankName": {
+                        "type": "string"
+                    },
+                    "bankKind": {
+                        "type": "string"
+                    },
+                    "nickname": {
+                        "type": "string"
+                    },
+                    "accountNumberMasked": {
+                        "type": "string"
+                    },
+                    "accountType": {
+                        "type": "string",
+                        "enum": [
+                            "SAVINGS",
+                            "CURRENT",
+                            "SALARY",
+                            "FD",
+                            "RD",
+                            "WALLET"
+                        ]
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "status": {
                         "type": "string"
                     },
                     "createdAt": {
@@ -2290,49 +2683,6 @@
                     "currency"
                 ]
             },
-            "CreditCardResponse": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "bankId": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "bankName": {
-                        "type": "string"
-                    },
-                    "cardName": {
-                        "type": "string"
-                    },
-                    "maskedNumber": {
-                        "type": "string"
-                    },
-                    "creditLimit": {
-                        "type": "number"
-                    },
-                    "billingDate": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "dueDate": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "currency": {
-                        "type": "string"
-                    },
-                    "status": {
-                        "type": "string"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                }
-            },
             "CreateAccountRequest": {
                 "type": "object",
                 "properties": {
@@ -2367,52 +2717,6 @@
                     "bankId",
                     "currency"
                 ]
-            },
-            "AccountResponse": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "bankId": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "bankName": {
-                        "type": "string"
-                    },
-                    "bankKind": {
-                        "type": "string"
-                    },
-                    "nickname": {
-                        "type": "string"
-                    },
-                    "accountNumberMasked": {
-                        "type": "string"
-                    },
-                    "accountType": {
-                        "type": "string",
-                        "enum": [
-                            "SAVINGS",
-                            "CURRENT",
-                            "SALARY",
-                            "FD",
-                            "RD",
-                            "WALLET"
-                        ]
-                    },
-                    "currency": {
-                        "type": "string"
-                    },
-                    "status": {
-                        "type": "string"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                }
             },
             "TransactionResponse": {
                 "type": "object",
@@ -2550,12 +2854,12 @@
                         "type": "integer",
                         "format": "int64"
                     },
+                    "pageable": {
+                        "$ref": "#/components/schemas/PageableObject"
+                    },
                     "numberOfElements": {
                         "type": "integer",
                         "format": "int32"
-                    },
-                    "pageable": {
-                        "$ref": "#/components/schemas/PageableObject"
                     },
                     "first": {
                         "type": "boolean"
@@ -2844,13 +3148,13 @@
                             "format": "double"
                         }
                     },
-                    "total": {
-                        "type": "number",
-                        "format": "double"
-                    },
                     "nonZeroMonths": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "total": {
+                        "type": "number",
+                        "format": "double"
                     }
                 }
             },
@@ -3288,6 +3592,23 @@
                         "items": {
                             "$ref": "#/components/schemas/UpiHandle"
                         }
+                    }
+                }
+            },
+            "SourceUsage": {
+                "type": "object",
+                "properties": {
+                    "statements": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "transactions": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "upiIds": {
+                        "type": "integer",
+                        "format": "int64"
                     }
                 }
             },

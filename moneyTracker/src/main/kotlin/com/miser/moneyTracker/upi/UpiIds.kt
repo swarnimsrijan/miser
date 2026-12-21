@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -58,16 +59,7 @@ class UpiIdService(private val jdbc: JdbcClient) {
 
     @Transactional
     fun create(userId: Long, request: UpiIdRequest): UpiIdResponse {
-        require((request.accountId == null) != (request.creditCardId == null)) {
-            "Link the UPI ID to exactly one account or card"
-        }
-        val owns = if (request.accountId != null) {
-            jdbc.sql("select count(*) from accounts where id = :id and user_id = :u").param("id", request.accountId)
-        } else {
-            jdbc.sql("select count(*) from credit_cards where id = :id and user_id = :u").param("id", request.creditCardId)
-        }.param("u", userId).query(Int::class.java).single() > 0
-        if (!owns) throw ResourceNotFoundException(if (request.accountId != null) "Account not found" else "Card not found")
-
+        requireOwnedSource(userId, request)
         val id = try {
             jdbc.sql(
                 """
@@ -82,6 +74,41 @@ class UpiIdService(private val jdbc: JdbcClient) {
             throw ResponseStatusException(HttpStatus.CONFLICT, "You already added this UPI ID")
         }
         return jdbc.sql("select * from upi_ids where id = :id").param("id", id).query(::toResponse).single()
+    }
+
+    @Transactional
+    fun update(userId: Long, id: Long, request: UpiIdRequest): UpiIdResponse {
+        val source = requireOwnedSource(userId, request)
+        val n = try {
+            jdbc.sql(
+                """
+                update upi_ids set handle = :h, app = :a, account_id = :acc, credit_card_id = :card
+                where id = :id and user_id = :u
+                """
+            ).param("id", id).param("u", userId)
+                .param("h", request.handle!!.trim().lowercase(Locale.ENGLISH))
+                .param("a", request.app?.trim()?.takeIf { it.isNotEmpty() })
+                .param("acc", source.first).param("card", source.second)
+                .update()
+        } catch (e: DuplicateKeyException) {
+            throw ResponseStatusException(HttpStatus.CONFLICT, "You already added this UPI ID")
+        }
+        if (n == 0) throw ResourceNotFoundException("UPI ID not found")
+        return jdbc.sql("select * from upi_ids where id = :id").param("id", id).query(::toResponse).single()
+    }
+
+    /** The one account or card the UPI ID pays from, checked to be the user's own. */
+    private fun requireOwnedSource(userId: Long, request: UpiIdRequest): Pair<Long?, Long?> {
+        require((request.accountId == null) != (request.creditCardId == null)) {
+            "Link the UPI ID to exactly one account or card"
+        }
+        val owns = if (request.accountId != null) {
+            jdbc.sql("select count(*) from accounts where id = :id and user_id = :u").param("id", request.accountId)
+        } else {
+            jdbc.sql("select count(*) from credit_cards where id = :id and user_id = :u").param("id", request.creditCardId)
+        }.param("u", userId).query(Int::class.java).single() > 0
+        if (!owns) throw ResourceNotFoundException(if (request.accountId != null) "Account not found" else "Card not found")
+        return request.accountId to request.creditCardId
     }
 
     @Transactional
@@ -118,6 +145,11 @@ class UpiIdController(private val service: UpiIdService, private val currentUser
     @ResponseStatus(HttpStatus.CREATED)
     fun create(@Valid @RequestBody request: UpiIdRequest): UpiIdResponse =
         service.create(currentUser.getCurrentUserId(), request)
+
+    @Operation(operationId = "updateUpiId")
+    @PutMapping("/{id}")
+    fun update(@PathVariable id: Long, @Valid @RequestBody request: UpiIdRequest): UpiIdResponse =
+        service.update(currentUser.getCurrentUserId(), id, request)
 
     @Operation(operationId = "deleteUpiId")
     @DeleteMapping("/{id}")
