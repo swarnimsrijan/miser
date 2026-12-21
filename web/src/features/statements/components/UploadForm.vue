@@ -197,15 +197,12 @@ async function submit() {
             min-height="32"
             :data-test="r.statement ? 'upload-result' : 'upload-error'"
           >
-            <template #prepend>
+            <div class="text-body-medium text-truncate d-flex align-center ga-2">
               <v-icon
                 :icon="r.statement ? mdiCheckCircle : r.skipped ? mdiInformation : mdiAlertCircle"
                 :color="r.statement ? 'success' : r.skipped ? 'info' : 'error'"
-                size="18"
-                class="me-2"
+                size="16"
               />
-            </template>
-            <div class="text-body-medium text-truncate">
               <span class="font-weight-medium">{{ r.name }}</span>
               <span class="text-medium-emphasis">
                 ·
