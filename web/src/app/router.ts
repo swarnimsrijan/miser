@@ -4,7 +4,7 @@ import AppShell from './AppShell.vue'
 import { useAuthStore } from '@/core/stores/auth'
 import { features } from '@/features'
 import { authRoutes } from '@/features/auth'
-import { authRedirect } from './redirect'
+import { authRedirect } from '@/core/auth/redirect'
 
 /** Public auth routes, then every feature inside the app shell (see features/index.ts). */
 export const routes = [

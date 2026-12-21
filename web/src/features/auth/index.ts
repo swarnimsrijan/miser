@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
-import { AUTH_CALLBACK, AUTH_LOGOUT, SIGN_IN } from '@/app/redirect'
+import { AUTH_CALLBACK, AUTH_LOGOUT, SIGN_IN } from '@/core/auth/redirect'
 
 /** Public routes, outside the app shell (no session needed). */
 export const authRoutes: RouteRecordRaw[] = [

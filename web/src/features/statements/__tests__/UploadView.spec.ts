@@ -1,7 +1,7 @@
 import { defineComponent, h } from 'vue'
 import { VApp, VFileInput, VSelect } from 'vuetify/components'
 import UploadView from '@/features/statements/UploadView.vue'
-import AccountDialog from '@/features/accounts/AccountDialog.vue'
+import AccountDialog from '@/features/accounts/components/AccountDialog.vue'
 import PasswordDialog from '@/features/statements/components/PasswordDialog.vue'
 import { mountWithApp } from '@/test/mount'
 import { byTest, click, fakeApi, settle, type } from '@/test/fakeBackend'

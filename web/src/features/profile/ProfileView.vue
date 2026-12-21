@@ -9,10 +9,10 @@ import AsyncView from '@/shared/components/AsyncView.vue'
 import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { config } from '@/core/config'
-import { SIGN_IN } from '@/app/redirect'
+import { SIGN_IN } from '@/core/auth/redirect'
 import { useAuthStore } from '@/core/stores/auth'
 import { usePreferencesStore } from '@/core/stores/preferences'
-import DeleteAccountDialog from './DeleteAccountDialog.vue'
+import DeleteAccountDialog from './components/DeleteAccountDialog.vue'
 import { deleteAccount, exportData } from './profile'
 
 const api = useApi()

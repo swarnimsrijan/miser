@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { useApi, unwrap } from '@/core/api/client'
 import { toApiError } from '@/core/api/errors'
 import BankSelect from './BankSelect.vue'
-import type { CreditCard } from './labels'
+import type { CreditCard } from '../labels'
 
 /** "Add credit card" dialog: POST /api/credit-cards, then emits `created`. */
 const open = defineModel<boolean>({ required: true })

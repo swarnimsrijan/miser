@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { useApi, unwrap } from '@/core/api/client'
 import { toApiError } from '@/core/api/errors'
 import BankSelect from './BankSelect.vue'
-import { ACCOUNT_TYPES, type Account, type AccountType } from './labels'
+import { ACCOUNT_TYPES, type Account, type AccountType } from '../labels'
 
 /** "Add bank account" dialog: POST /api/accounts, then emits `created`. */
 const open = defineModel<boolean>({ required: true })

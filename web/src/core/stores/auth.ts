@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import type { User } from 'oidc-client-ts'
 import type { AuthClient } from '@/core/auth/auth'
-import type { AuthStatus } from '@/app/redirect'
+import type { AuthStatus } from '@/core/auth/redirect'
 
 /** Session state the UI and router care about. Never exposes tokens to templates. */
 export const useAuthStore = defineStore('auth', () => {

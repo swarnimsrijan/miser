@@ -1,4 +1,4 @@
-import { authRedirect, safeTarget } from '@/app/redirect'
+import { authRedirect, safeTarget } from '@/core/auth/redirect'
 
 describe('safeTarget', () => {
   it('accepts same-app paths only', () => {

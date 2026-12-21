@@ -2,7 +2,7 @@
 import { computed, watch } from 'vue'
 import { useApi, unwrap } from '@/core/api/client'
 import { useAsync } from '@/shared/composables/useAsync'
-import { sortBanks } from './labels'
+import { sortBanks } from '../labels'
 
 /** Bank picker for the create dialogs (GET /api/banks). Picks the bank when there is only one. */
 const bankId = defineModel<number | null>({ required: true })

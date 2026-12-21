@@ -4,7 +4,7 @@ import { useTheme } from 'vuetify'
 import { Bar } from 'vue-chartjs'
 import { BarElement, CategoryScale, Chart, Legend, LinearScale, Tooltip, type ChartData, type ChartOptions } from 'chart.js'
 import { formatCompactINR, formatINR, formatMonth } from '@/shared/utils/format'
-import type { MonthlyFlow } from './dashboard'
+import type { MonthlyFlow } from '../dashboard'
 
 Chart.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend)
 

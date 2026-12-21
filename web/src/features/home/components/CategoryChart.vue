@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { Doughnut } from 'vue-chartjs'
 import { ArcElement, Chart, Tooltip, type ChartData, type ChartOptions } from 'chart.js'
 import { formatINR } from '@/shared/utils/format'
-import type { CategorySlice } from './dashboard'
+import type { CategorySlice } from '../dashboard'
 
 Chart.register(ArcElement, Tooltip)
 

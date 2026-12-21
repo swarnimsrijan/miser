@@ -7,3 +7,4 @@ export default defineFeature({
   component: () => import('./AccountsView.vue'),
   nav: { label: 'Accounts', icon: mdiBankOutline },
 })
+

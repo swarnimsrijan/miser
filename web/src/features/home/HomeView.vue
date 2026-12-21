@@ -8,9 +8,9 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { formatDate, formatINR, formatPercent } from '@/shared/utils/format'
 import { categorySlices, isNewUser, severityLabel, severityType, topTips } from './dashboard'
-import StatTile from './StatTile.vue'
-import MonthlyChart from './MonthlyChart.vue'
-import CategoryChart from './CategoryChart.vue'
+import StatTile from './components/StatTile.vue'
+import MonthlyChart from './components/MonthlyChart.vue'
+import CategoryChart from './components/CategoryChart.vue'
 
 const api = useApi()
 

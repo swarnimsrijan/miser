@@ -7,8 +7,8 @@ import { formatINR } from '@/shared/utils/format'
 import AsyncView from '@/shared/components/AsyncView.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
-import AccountDialog from './AccountDialog.vue'
-import CardDialog from './CardDialog.vue'
+import AccountDialog from './components/AccountDialog.vue'
+import CardDialog from './components/CardDialog.vue'
 import { accountLabel, cardLabel, type CreditCard } from './labels'
 
 const api = useApi()

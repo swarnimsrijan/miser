@@ -1,6 +1,6 @@
 import { User, UserManager, WebStorageStateStore, type UserManagerSettings } from 'oidc-client-ts'
 import { config } from '@/core/config'
-import { AUTH_CALLBACK, AUTH_LOGOUT } from '@/app/redirect'
+import { AUTH_CALLBACK, AUTH_LOGOUT } from '@/core/auth/redirect'
 
 /**
  * Keycloak sign-in with the authorization code flow + PKCE (oidc-client-ts).

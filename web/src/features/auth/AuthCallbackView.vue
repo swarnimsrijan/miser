@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/core/stores/auth'
-import { SIGN_IN, safeTarget } from '@/app/redirect'
+import { SIGN_IN, safeTarget } from '@/core/auth/redirect'
 
 const auth = useAuthStore()
 const router = useRouter()

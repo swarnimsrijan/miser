@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { mdiAlertOutline } from '@mdi/js'
-import { DELETE_CONFIRMATION_WORD } from './profile'
+import { DELETE_CONFIRMATION_WORD } from '../profile'
 
 /** Typed confirmation: the Delete button only enables when the field is exactly "DELETE". */
 const props = defineProps<{ busy?: boolean; error?: string | null }>()

@@ -1,7 +1,7 @@
 import { defineComponent, h } from 'vue'
 import { VApp, VDateInput, VSelect, VSwitch } from 'vuetify/components'
 import TransactionsView from '@/features/transactions/TransactionsView.vue'
-import EditTransactionDialog from '@/features/transactions/EditTransactionDialog.vue'
+import EditTransactionDialog from '@/features/transactions/components/EditTransactionDialog.vue'
 import { mountWithApp } from '@/test/mount'
 import { byTest, click, fakeApi, settle, type } from '@/test/fakeBackend'
 

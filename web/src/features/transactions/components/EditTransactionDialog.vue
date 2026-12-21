@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useApi, unwrap } from '@/core/api/client'
 import { toApiError } from '@/core/api/errors'
 import { formatDate, formatINR } from '@/shared/utils/format'
-import { sortByName, type Category, type SubCategory, type Transaction } from './filters'
+import { sortByName, type Category, type SubCategory, type Transaction } from '../filters'
 
 /**
  * Recategorize a transaction (PATCH /category) and mark it as a transfer between

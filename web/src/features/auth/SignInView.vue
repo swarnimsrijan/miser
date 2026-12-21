@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/core/stores/auth'
-import { safeTarget } from '@/app/redirect'
+import { safeTarget } from '@/core/auth/redirect'
 
 const auth = useAuthStore()
 const route = useRoute()

@@ -1,7 +1,7 @@
 import { defineComponent, h } from 'vue'
 import { VApp, VSelect } from 'vuetify/components'
 import AccountsView from '@/features/accounts/AccountsView.vue'
-import AccountDialog from '@/features/accounts/AccountDialog.vue'
+import AccountDialog from '@/features/accounts/components/AccountDialog.vue'
 import { accountLabel, cardLabel } from '@/features/accounts/labels'
 import { mountWithApp } from '@/test/mount'
 import { click, fakeApi, settle, type } from '@/test/fakeBackend'
