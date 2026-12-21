@@ -19,6 +19,7 @@ import 'package:miser_api/src/api/data_export_controller_api.dart';
 import 'package:miser_api/src/api/goal_controller_api.dart';
 import 'package:miser_api/src/api/insight_controller_api.dart';
 import 'package:miser_api/src/api/me_controller_api.dart';
+import 'package:miser_api/src/api/payee_rule_controller_api.dart';
 import 'package:miser_api/src/api/planner_controller_api.dart';
 import 'package:miser_api/src/api/prediction_controller_api.dart';
 import 'package:miser_api/src/api/reconciliation_controller_api.dart';
@@ -189,6 +190,12 @@ class MiserApi {
   /// by doing that all interceptors will not be executed
   MeControllerApi getMeControllerApi() {
     return MeControllerApi(dio);
+  }
+
+  /// Get PayeeRuleControllerApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  PayeeRuleControllerApi getPayeeRuleControllerApi() {
+    return PayeeRuleControllerApi(dio);
   }
 
   /// Get PlannerControllerApi instance, base route and serializer can be overridden by a given but be careful,

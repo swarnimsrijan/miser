@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { mdiArrowBottomLeft, mdiArrowTopRight, mdiSwapHorizontal } from '@mdi/js'
 import { formatDate, formatINR } from '@/shared/utils/format'
 import type { Transaction } from '../filters'
+import { categoryPath } from '../brands'
 
 /** One transaction: money in green, out red; transfers between own accounts muted and labelled. */
 const props = defineProps<{ transaction: Transaction }>()
@@ -11,7 +12,7 @@ defineEmits<{ edit: [] }>()
 const t = computed(() => props.transaction)
 const credit = computed(() => t.value.transactionType === 'CREDIT')
 const title = computed(() => t.value.merchant?.trim() || t.value.description || 'Transaction')
-const category = computed(() => [t.value.category, t.value.subCategory].filter(Boolean).join(' › '))
+const category = computed(() => categoryPath(t.value))
 const icon = computed(() => (t.value.transfer ? mdiSwapHorizontal : credit.value ? mdiArrowBottomLeft : mdiArrowTopRight))
 const amountClass = computed(() => (t.value.transfer ? 'text-medium-emphasis' : credit.value ? 'text-success' : 'text-error'))
 </script>

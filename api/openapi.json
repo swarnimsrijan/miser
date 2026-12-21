@@ -6,8 +6,7 @@
     },
     "servers": [
         {
-            "url": "http://127.0.0.1:8080",
-            "description": "Generated server url"
+            "url": "http://127.0.0.1:8080"
         }
     ],
     "security": [
@@ -192,6 +191,57 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/WhatIfResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/payee-rules": {
+            "get": {
+                "tags": [
+                    "payee-rule-controller"
+                ],
+                "operationId": "listPayeeRules",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PayeeRuleResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "payee-rule-controller"
+                ],
+                "operationId": "savePayeeRule",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PayeeRuleRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PayeeRuleResult"
                                 }
                             }
                         }
@@ -881,6 +931,45 @@
                 }
             }
         },
+        "/api/payee-rules/preview": {
+            "get": {
+                "tags": [
+                    "payee-rule-controller"
+                ],
+                "operationId": "previewPayeeRule",
+                "parameters": [
+                    {
+                        "name": "transactionId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "pattern",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PayeeRulePreview"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me": {
             "get": {
                 "tags": [
@@ -1441,6 +1530,30 @@
                     }
                 }
             }
+        },
+        "/api/payee-rules/{id}": {
+            "delete": {
+                "tags": [
+                    "payee-rule-controller"
+                ],
+                "operationId": "deletePayeeRule",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -1768,6 +1881,82 @@
                     }
                 }
             },
+            "PayeeRuleRequest": {
+                "type": "object",
+                "properties": {
+                    "transactionId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "brand": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "minLength": 0
+                    },
+                    "pattern": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "categoryId",
+                    "transactionId"
+                ]
+            },
+            "PayeeRuleResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "pattern": {
+                        "type": "string"
+                    },
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "subCategoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategory": {
+                        "type": "string"
+                    },
+                    "brand": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "PayeeRuleResult": {
+                "type": "object",
+                "properties": {
+                    "rule": {
+                        "$ref": "#/components/schemas/PayeeRuleResponse"
+                    },
+                    "updatedTransactions": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
             "CreateGoalRequest": {
                 "type": "object",
                 "properties": {
@@ -2076,6 +2265,9 @@
                     },
                     "transfer": {
                         "type": "boolean"
+                    },
+                    "brand": {
+                        "type": "string"
                     }
                 }
             },
@@ -2089,6 +2281,11 @@
                     "subCategoryId": {
                         "type": "integer",
                         "format": "int64"
+                    },
+                    "brand": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "minLength": 0
                     }
                 },
                 "required": [
@@ -2205,10 +2402,10 @@
             "SortObject": {
                 "type": "object",
                 "properties": {
-                    "unsorted": {
+                    "sorted": {
                         "type": "boolean"
                     },
-                    "sorted": {
+                    "unsorted": {
                         "type": "boolean"
                     },
                     "empty": {
@@ -2354,6 +2551,18 @@
                         "items": {
                             "$ref": "#/components/schemas/SeriesForecast"
                         }
+                    }
+                }
+            },
+            "PayeeRulePreview": {
+                "type": "object",
+                "properties": {
+                    "pattern": {
+                        "type": "string"
+                    },
+                    "matchingTransactions": {
+                        "type": "integer",
+                        "format": "int32"
                     }
                 }
             },

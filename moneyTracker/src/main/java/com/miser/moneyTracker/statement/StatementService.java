@@ -57,6 +57,7 @@ public class StatementService {
     private final CreditCardRepository creditCardRepository;
     private final CurrentUserService currentUserService;
     private final CategorizationService categorizationService;
+    private final com.miser.moneyTracker.payee.PayeeRuleService payeeRuleService;
     private final StatementStorage statementStorage;
     private final ReconciliationService reconciliationService;
     private final MiserMetrics metrics;
@@ -186,8 +187,11 @@ public class StatementService {
         LocalDate from = null;
         LocalDate to = null;
         List<Transaction> transactions = new ArrayList<>(rawTransactions.size());
+        var payeeRules = payeeRuleService.matcherFor(statement.getUser().getId());
         for (RawTransaction raw : rawTransactions) {
             CategorizationResult categorization = categorizationService.categorize(raw.getDescription());
+            // The user's own payee rules win over the built-in keywords.
+            var payee = payeeRules.invoke(raw.getDescription());
             transactions.add(Transaction.builder()
                     .user(statement.getUser())
                     .account(statement.getAccount())
@@ -196,8 +200,9 @@ public class StatementService {
                     .transactionDate(raw.getDate())
                     .description(raw.getDescription())
                     .merchant(categorization.merchant())
-                    .category(categorization.category())
-                    .subCategory(categorization.subCategory())
+                    .category(payee != null ? payee.getCategory() : categorization.category())
+                    .subCategory(payee != null ? payee.getSubCategory() : categorization.subCategory())
+                    .brand(payee != null ? payee.getBrand() : null)
                     .amount(raw.getAmount())
                     .transactionType("CREDIT".equals(raw.getType())
                             ? TransactionType.CREDIT : TransactionType.DEBIT)

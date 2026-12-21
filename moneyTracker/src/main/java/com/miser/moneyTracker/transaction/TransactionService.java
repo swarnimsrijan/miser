@@ -83,6 +83,9 @@ public class TransactionService {
         }
         transaction.setCategory(category);
         transaction.setSubCategory(subCategory);
+        if (request.getBrand() != null) {
+            transaction.setBrand(request.getBrand().isBlank() ? null : request.getBrand().trim());
+        }
         return TransactionResponse.from(transactionRepository.save(transaction));
     }
 

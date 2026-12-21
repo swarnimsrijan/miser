@@ -51,7 +51,7 @@ class AccountDeletionService(
                 "delete from statements where user_id = :u",
                 "delete from accounts where user_id = :u",
                 "delete from credit_cards where user_id = :u",
-                // budgets, savings_goals, goal_contributions and suggestion_feedback cascade from users
+                // budgets, savings_goals, goal_contributions, suggestion_feedback and payee_rules cascade from users
                 "delete from users where id = :u",
             )) {
                 jdbc.sql(sql).param("u", userId).update()

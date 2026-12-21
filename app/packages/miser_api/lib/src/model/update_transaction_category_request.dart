@@ -23,6 +23,8 @@ class UpdateTransactionCategoryRequest {
     required  this.categoryId,
 
      this.subCategoryId,
+
+     this.brand,
   });
 
   @JsonKey(
@@ -49,17 +51,31 @@ class UpdateTransactionCategoryRequest {
 
 
 
+  @JsonKey(
+    
+    name: r'brand',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? brand;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is UpdateTransactionCategoryRequest &&
       other.categoryId == categoryId &&
-      other.subCategoryId == subCategoryId;
+      other.subCategoryId == subCategoryId &&
+      other.brand == brand;
 
     @override
     int get hashCode =>
         categoryId.hashCode +
-        subCategoryId.hashCode;
+        subCategoryId.hashCode +
+        brand.hashCode;
 
   factory UpdateTransactionCategoryRequest.fromJson(Map<String, dynamic> json) => _$UpdateTransactionCategoryRequestFromJson(json);
 

@@ -19,7 +19,8 @@ public record TransactionResponse(
         String reference,
         Long accountId,
         Long creditCardId,
-        boolean transfer) {
+        boolean transfer,
+        String brand) {
 
     public static TransactionResponse from(Transaction t) {
         return new TransactionResponse(
@@ -38,6 +39,7 @@ public record TransactionResponse(
                 t.getReference(),
                 t.getAccount() == null ? null : t.getAccount().getId(),
                 t.getCreditCard() == null ? null : t.getCreditCard().getId(),
-                t.isTransfer());
+                t.isTransfer(),
+                t.getBrand());
     }
 }

@@ -7,9 +7,9 @@ part of 'sort_object.dart';
 // **************************************************************************
 
 abstract class _$SortObjectCWProxy {
-  SortObject unsorted(bool? unsorted);
-
   SortObject sorted(bool? sorted);
+
+  SortObject unsorted(bool? unsorted);
 
   SortObject empty(bool? empty);
 
@@ -20,7 +20,7 @@ abstract class _$SortObjectCWProxy {
   /// ```dart
   /// SortObject(...).copyWith(id: 12, name: "My name")
   /// ```
-  SortObject call({bool? unsorted, bool? sorted, bool? empty});
+  SortObject call({bool? sorted, bool? unsorted, bool? empty});
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -31,10 +31,10 @@ class _$SortObjectCWProxyImpl implements _$SortObjectCWProxy {
   final SortObject _value;
 
   @override
-  SortObject unsorted(bool? unsorted) => call(unsorted: unsorted);
+  SortObject sorted(bool? sorted) => call(sorted: sorted);
 
   @override
-  SortObject sorted(bool? sorted) => call(sorted: sorted);
+  SortObject unsorted(bool? unsorted) => call(unsorted: unsorted);
 
   @override
   SortObject empty(bool? empty) => call(empty: empty);
@@ -48,19 +48,19 @@ class _$SortObjectCWProxyImpl implements _$SortObjectCWProxy {
   /// SortObject(...).copyWith(id: 12, name: "My name")
   /// ```
   SortObject call({
-    Object? unsorted = const $CopyWithPlaceholder(),
     Object? sorted = const $CopyWithPlaceholder(),
+    Object? unsorted = const $CopyWithPlaceholder(),
     Object? empty = const $CopyWithPlaceholder(),
   }) {
     return SortObject(
-      unsorted: unsorted == const $CopyWithPlaceholder()
-          ? _value.unsorted
-          // ignore: cast_nullable_to_non_nullable
-          : unsorted as bool?,
       sorted: sorted == const $CopyWithPlaceholder()
           ? _value.sorted
           // ignore: cast_nullable_to_non_nullable
           : sorted as bool?,
+      unsorted: unsorted == const $CopyWithPlaceholder()
+          ? _value.unsorted
+          // ignore: cast_nullable_to_non_nullable
+          : unsorted as bool?,
       empty: empty == const $CopyWithPlaceholder()
           ? _value.empty
           // ignore: cast_nullable_to_non_nullable
@@ -83,8 +83,8 @@ extension $SortObjectCopyWith on SortObject {
 SortObject _$SortObjectFromJson(Map<String, dynamic> json) =>
     $checkedCreate('SortObject', json, ($checkedConvert) {
       final val = SortObject(
-        unsorted: $checkedConvert('unsorted', (v) => v as bool?),
         sorted: $checkedConvert('sorted', (v) => v as bool?),
+        unsorted: $checkedConvert('unsorted', (v) => v as bool?),
         empty: $checkedConvert('empty', (v) => v as bool?),
       );
       return val;
@@ -92,7 +92,7 @@ SortObject _$SortObjectFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$SortObjectToJson(SortObject instance) =>
     <String, dynamic>{
-      'unsorted': ?instance.unsorted,
       'sorted': ?instance.sorted,
+      'unsorted': ?instance.unsorted,
       'empty': ?instance.empty,
     };
