@@ -1,12 +1,13 @@
 package com.miser.moneyTracker.payee
 
-import com.miser.moneyTracker.categorization.CategorizationService
-import com.miser.moneyTracker.category.Category
-import com.miser.moneyTracker.category.CategoryRepository
-import com.miser.moneyTracker.category.SubCategory
-import com.miser.moneyTracker.category.SubCategoryRepository
-import com.miser.moneyTracker.common.exception.ResourceNotFoundException
+import com.miser.moneyTracker.exception.ResourceNotFoundException
+import com.miser.moneyTracker.model.entity.Category
+import com.miser.moneyTracker.model.entity.SubCategory
+import com.miser.moneyTracker.repository.CategoryRepository
+import com.miser.moneyTracker.repository.SubCategoryRepository
+import com.miser.moneyTracker.rules.CategorizationRules
 import com.miser.moneyTracker.user.CurrentUserService
+
 import io.swagger.v3.oas.annotations.Operation
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotNull
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+
 import java.time.LocalDateTime
 import java.util.Locale
 
@@ -184,7 +186,7 @@ class PayeeRuleService(
                 }
             }
         } else {
-            listOf(merchant, CategorizationService.extractMerchantName(description?.lowercase(Locale.ENGLISH)))
+            listOf(merchant, CategorizationRules.extractMerchantName(description?.lowercase(Locale.ENGLISH)))
                 .map(PayeeText::normalize)
                 .firstOrNull { it.length >= MIN_PATTERN && PayeeText.matches(text, it) }
                 ?: text.take(MAX_PATTERN).trim()
@@ -224,7 +226,7 @@ class PayeeRuleService(
     )
 
     companion object {
-        private val BUILT_IN: List<String> = CategorizationService.keywords().map(PayeeText::normalize)
+        private val BUILT_IN: List<String> = CategorizationRules.keywords().map(PayeeText::normalize)
 
         const val MIN_PATTERN = 3
         const val MAX_PATTERN = 120

@@ -1,5 +1,8 @@
 package com.miser.moneyTracker.user
 
+import com.miser.moneyTracker.model.entity.User
+import com.miser.moneyTracker.repository.UserRepository
+
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.core.context.SecurityContextHolder

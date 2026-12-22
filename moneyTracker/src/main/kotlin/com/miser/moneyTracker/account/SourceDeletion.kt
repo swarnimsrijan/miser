@@ -1,8 +1,9 @@
 package com.miser.moneyTracker.account
 
-import com.miser.moneyTracker.common.exception.ResourceNotFoundException
+import com.miser.moneyTracker.exception.ResourceNotFoundException
 import com.miser.moneyTracker.storage.StatementStorage
 import com.miser.moneyTracker.user.CurrentUserService
+
 import io.swagger.v3.oas.annotations.Operation
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
