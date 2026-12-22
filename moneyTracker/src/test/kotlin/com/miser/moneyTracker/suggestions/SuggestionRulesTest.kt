@@ -1,13 +1,23 @@
 package com.miser.moneyTracker.suggestions
 
-import com.miser.moneyTracker.budget.BudgetState
-import com.miser.moneyTracker.budget.BudgetStatus
-import com.miser.moneyTracker.goal.GoalResponse
-import com.miser.moneyTracker.goal.GoalStatus
-import com.miser.moneyTracker.insights.Frequency
-import com.miser.moneyTracker.insights.RecurringPayment
-import com.miser.moneyTracker.ml.MonthlySeries
-import com.miser.moneyTracker.ml.SpendingHistory
+import com.miser.moneyTracker.dto.response.BudgetStatus
+import com.miser.moneyTracker.dto.response.GoalResponse
+import com.miser.moneyTracker.dto.response.MonthlySeries
+import com.miser.moneyTracker.dto.response.RecurringPayment
+import com.miser.moneyTracker.dto.response.SpendingHistory
+import com.miser.moneyTracker.dto.response.Suggestion
+import com.miser.moneyTracker.model.SuggestionContext
+import com.miser.moneyTracker.model.enums.BudgetState
+import com.miser.moneyTracker.model.enums.Frequency
+import com.miser.moneyTracker.model.enums.GoalStatus
+import com.miser.moneyTracker.suggestion.rules.BudgetPaceRule
+import com.miser.moneyTracker.suggestion.rules.CategoryOverspendRule
+import com.miser.moneyTracker.suggestion.rules.DeliveryShiftRule
+import com.miser.moneyTracker.suggestion.rules.GoalGapRule
+import com.miser.moneyTracker.suggestion.rules.SubscriptionReviewRule
+import com.miser.moneyTracker.suggestion.rules.SuggestionEngine
+import com.miser.moneyTracker.suggestion.rules.SuggestionFormat.slug
+import com.miser.moneyTracker.suggestion.rules.SuggestionRule
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -31,13 +41,26 @@ class SuggestionRulesTest {
         delivery: Map<YearMonth, Double> = emptyMap(),
         lastPartial: Boolean = false,
     ) = SuggestionContext(
-        today = today,
-        history = SpendingHistory(months.first(), months.last(), lastPartial,
+        today,
+        SpendingHistory(months.first(), months.last(), lastPartial,
             series("Income", null, List(12) { 100_000.0 }).copy(key = "income"),
             series("Spending", null, List(12) { 50_000.0 }).copy(key = "expense"),
             categories),
-        recurring = recurring, budgets = budgets, goals = goals, deliveryByMonth = delivery,
+        recurring, budgets, goals, delivery,
     )
+
+    // Java records have no copy(); these keep the data-class style below.
+    private fun MonthlySeries.copy(key: String = this.key, label: String = this.label, categoryId: Long? = this.categoryId,
+                                   months: List<YearMonth> = this.months, values: List<Double> = this.values) =
+        MonthlySeries(key, label, categoryId, months, values)
+
+    private fun SpendingHistory.copy(from: YearMonth = this.from, to: YearMonth = this.to,
+                                     lastMonthPartial: Boolean = this.lastMonthPartial, income: MonthlySeries = this.income,
+                                     expense: MonthlySeries = this.expense, categories: List<MonthlySeries> = this.categories) =
+        SpendingHistory(from, to, lastMonthPartial, income, expense, categories)
+
+    private fun SuggestionContext.copy(history: SpendingHistory = this.history) =
+        SuggestionContext(today, history, recurring, budgets, goals, deliveryByMonth)
 
     private fun sub(name: String, monthly: Double, category: String? = "Entertainment", active: Boolean = true,
                     frequency: Frequency = Frequency.MONTHLY) =
@@ -140,7 +163,7 @@ class SuggestionRulesTest {
     @Test
     fun `engine ranks by saving times confidence and survives a broken rule`() {
         val broken = object : SuggestionRule {
-            override val id = "broken"
+            override fun id() = "broken"
             override fun evaluate(ctx: SuggestionContext): List<Suggestion> = error("boom")
         }
         val engine = SuggestionEngine(listOf(broken, SubscriptionReviewRule(), DeliveryShiftRule()))
@@ -152,7 +175,7 @@ class SuggestionRulesTest {
         assertEquals(listOf("delivery_to_groceries", "subscription_review:netflix", "subscription_review:spotify"),
             result.suggestions.map { it.key })
         assertEquals(setOf("broken"), result.failures.keys)
-        assertEquals(2, engine.run(ctx(recurring = listOf(sub("A", 500.0), sub("B", 600.0), sub("C", 700.0))), limit = 2).suggestions.size)
+        assertEquals(2, engine.run(ctx(recurring = listOf(sub("A", 500.0), sub("B", 600.0), sub("C", 700.0))), 2).suggestions.size)
     }
 
     @Test

@@ -30,6 +30,11 @@ public final class TextUtils {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    /** True when {@code text} (not null) is empty or only whitespace. */
+    public static boolean isBlank(String text) {
+        return trim(text).isEmpty();
+    }
+
     /** True when {@code text} is null or only whitespace. */
     public static boolean isNullOrBlank(String text) {
         return text == null || trim(text).isEmpty();

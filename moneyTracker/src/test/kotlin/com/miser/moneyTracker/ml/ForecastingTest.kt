@@ -1,5 +1,11 @@
 package com.miser.moneyTracker.ml
 
+import com.miser.moneyTracker.forecast.Backtester
+import com.miser.moneyTracker.forecast.Forecaster
+import com.miser.moneyTracker.forecast.HoltWinters
+import com.miser.moneyTracker.forecast.ModelSelector
+import com.miser.moneyTracker.forecast.MovingAverage
+import com.miser.moneyTracker.forecast.SeasonalNaive
 import org.junit.jupiter.api.Test
 import kotlin.math.PI
 import kotlin.math.abs
@@ -44,7 +50,7 @@ class ForecastingTest {
     fun `backtest scores one-step-ahead errors over the last origins`() {
         // Moving average of a constant series with one jump at the end.
         val y = doubleArrayOf(10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 40.0)
-        val score = assertNotNull(Backtester.score(MovingAverage(), y, maxOrigins = 4))
+        val score = assertNotNull(Backtester.score(MovingAverage(), y, 4))
         assertEquals(4, score.origins)
         assertEquals(listOf(0.0, 0.0, 0.0, 30.0), score.absErrors)
         assertEquals(7.5, score.mae)
@@ -106,8 +112,8 @@ class ForecastingTest {
     @Test
     fun `a failing model is reported and the others still answer`() {
         val broken = object : Forecaster {
-            override val name = "broken"
-            override val minHistory = 1
+            override fun name() = "broken"
+            override fun minHistory() = 1
             override fun forecast(history: DoubleArray, horizon: Int): DoubleArray = error("boom")
         }
         val p = ModelSelector(listOf(broken, MovingAverage())).predict(DoubleArray(12) { 100.0 }, 1)
