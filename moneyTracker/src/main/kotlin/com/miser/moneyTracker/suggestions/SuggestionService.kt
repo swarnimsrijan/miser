@@ -6,7 +6,7 @@ import com.miser.moneyTracker.insights.InsightService
 import com.miser.moneyTracker.insights.SpendingAnalytics
 import com.miser.moneyTracker.metrics.MiserMetrics
 import com.miser.moneyTracker.ml.SpendingSeriesService
-import com.miser.moneyTracker.user.CurrentUserService
+import com.miser.moneyTracker.service.CurrentUserService
 import io.swagger.v3.oas.annotations.Operation
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotNull

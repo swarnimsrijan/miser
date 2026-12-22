@@ -9,7 +9,7 @@ import com.miser.moneyTracker.model.entity.CreditCard;
 import com.miser.moneyTracker.repository.BankRepository;
 import com.miser.moneyTracker.repository.CreditCardRepository;
 import com.miser.moneyTracker.service.CreditCardService;
-import com.miser.moneyTracker.user.CurrentUserService;
+import com.miser.moneyTracker.service.CurrentUserService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

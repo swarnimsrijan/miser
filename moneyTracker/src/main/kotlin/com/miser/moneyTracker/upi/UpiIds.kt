@@ -1,7 +1,7 @@
 package com.miser.moneyTracker.upi
 
 import com.miser.moneyTracker.exception.ResourceNotFoundException
-import com.miser.moneyTracker.user.CurrentUserService
+import com.miser.moneyTracker.service.CurrentUserService
 
 import io.swagger.v3.oas.annotations.Operation
 import jakarta.validation.Valid

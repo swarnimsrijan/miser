@@ -2,7 +2,7 @@ package com.miser.moneyTracker.ml
 
 import com.miser.moneyTracker.common.money
 import com.miser.moneyTracker.metrics.MiserMetrics
-import com.miser.moneyTracker.user.CurrentUserService
+import com.miser.moneyTracker.service.CurrentUserService
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

@@ -1,5 +1,9 @@
 package com.miser.moneyTracker.appconfig
 
+import com.miser.moneyTracker.dto.response.AppVersion
+import com.miser.moneyTracker.dto.response.ClientConfig
+import com.miser.moneyTracker.dto.response.StoreLinks
+import com.miser.moneyTracker.service.impl.ClientVersionServiceImpl
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals
@@ -28,13 +32,13 @@ class AppVersionTest {
 
     @Test
     fun `policy only blocks clients that report an older version`() {
-        val policy = ClientVersionPolicy("1.3.0", "1.5.0", "https://play", "")
+        val policy = ClientVersionServiceImpl("1.3.0", "1.5.0", "https://play", "")
         assertTrue(policy.isTooOld("1.2.9"))
         assertFalse(policy.isTooOld("1.3.0"))
         assertFalse(policy.isTooOld("1.3.0+1"))
         assertFalse(policy.isTooOld(null), "web/scripts send no version")
         assertFalse(policy.isTooOld("garbage"))
         assertEquals(ClientConfig("1.3.0", "1.5.0", StoreLinks("https://play", null)), policy.config())
-        assertThrows<IllegalStateException> { ClientVersionPolicy("x", "", "", "") }
+        assertThrows<IllegalStateException> { ClientVersionServiceImpl("x", "", "", "") }
     }
 }

@@ -7,7 +7,7 @@ import com.miser.moneyTracker.goal.GoalProjection
 import com.miser.moneyTracker.goal.GoalService
 import com.miser.moneyTracker.insights.Baseline
 import com.miser.moneyTracker.insights.SpendingAnalytics
-import com.miser.moneyTracker.user.CurrentUserService
+import com.miser.moneyTracker.service.CurrentUserService
 import jakarta.validation.Valid
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.Max
