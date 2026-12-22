@@ -23,7 +23,14 @@ entities, never as raw JSON or result sets.
 | `parser` | Statement extraction (CSV, XLSX, PDF layouts) | Strategy pattern, see below. |
 | `exception` | Exceptions and `GlobalExceptionHandler` | One JSON error shape: `timestamp`, `status`, `message`. |
 | `util` | Small static helpers (`PaymentMethods`) | |
-| `config`, `storage`, `metrics`, `user`, … | Platform code still being moved into the layers above | Kotlin until converted (see "Migration"). |
+| `config` | Spring configuration (security, OpenAPI, error reporting) | |
+| `filter` | Servlet filters (request id, client version) | |
+| `storage` | `StatementStorage` strategy (local, S3) and the encrypting decorator | |
+| `client` | Outbound integrations (`IdentityProviderAdmin` → Keycloak) | Interface plus `client.impl`. |
+| `forecast` | Forecasting models behind the `Forecaster` strategy | Pure maths, no Spring. |
+| `suggestion.rules` | Savings suggestion rules and `SuggestionEngine` | Each rule has a fixed id. |
+| `metrics` | `MiserMetrics`, the only place business metrics are emitted | Low-cardinality tags only. |
+| `validation` | Custom constraints such as `@Required` | `@Required` is like `@NotNull`, but it doesn't add the field to the schema's `required` list. |
 
 ### Design patterns in use
 
@@ -59,10 +66,7 @@ generated from it. A refactor must leave it unchanged: keep controller class
 names (they become tags), DTO names (schema names), field names and order, and
 pin every `operationId` with `@Operation`.
 
-### Migration
+### Language
 
-The older Java code follows this layout. The Kotlin features (`budget`,
-`goal`, `insights`, `ml`, `planner`, `suggestions`, `payee`, `upi`,
-`reconciliation`, `dashboard` breakdowns, `user`, `config`, `storage`,
-`metrics`, `appconfig`) are being converted to Java into the same layers, one
-PR per area, with the spec and all tests unchanged.
+The application is Java only. Kotlin is used just for some tests in
+`src/test/kotlin`; new code, including new tests, is Java.

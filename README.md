@@ -10,7 +10,7 @@ AWS is optional (one VM, optionally S3 for files).
 
 | Path | What |
 |---|---|
-| `moneyTracker/` | Backend: Spring Boot 4, Java + Kotlin (new code in Kotlin), PostgreSQL, Flyway |
+| `moneyTracker/` | Backend: Spring Boot 4, Java 21 (layered, see `Architecture/lld.md`), PostgreSQL, Flyway |
 | `web/` | Web UI: Vue 3 + Vuetify + TypeScript, see `web/README.md` |
 | `app/` | Mobile apps (Android, iOS): Flutter, see `app/README.md` |
 | `api/openapi.json` | API contract; the Dart client is generated from it |
