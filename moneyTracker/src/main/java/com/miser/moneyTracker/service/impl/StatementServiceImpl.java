@@ -23,13 +23,14 @@ import com.miser.moneyTracker.parser.StatementKind;
 import com.miser.moneyTracker.parser.StatementParseException;
 import com.miser.moneyTracker.parser.XlsxExtractor;
 import com.miser.moneyTracker.parser.pdf.IssuerDetector;
-import com.miser.moneyTracker.reconciliation.ReconciliationService;
 import com.miser.moneyTracker.repository.AccountRepository;
 import com.miser.moneyTracker.repository.CreditCardRepository;
 import com.miser.moneyTracker.repository.StatementRepository;
 import com.miser.moneyTracker.repository.TransactionRepository;
 import com.miser.moneyTracker.service.CategorizationService;
 import com.miser.moneyTracker.service.CurrentUserService;
+import com.miser.moneyTracker.service.PayeeRuleService;
+import com.miser.moneyTracker.service.ReconciliationService;
 import com.miser.moneyTracker.service.StatementService;
 import com.miser.moneyTracker.storage.StatementStorage;
 import com.miser.moneyTracker.util.PaymentMethods;
@@ -65,7 +66,7 @@ public class StatementServiceImpl implements StatementService {
     private final CreditCardRepository creditCardRepository;
     private final CurrentUserService currentUserService;
     private final CategorizationService categorizationService;
-    private final com.miser.moneyTracker.payee.PayeeRuleService payeeRuleService;
+    private final PayeeRuleService payeeRuleService;
     private final StatementStorage statementStorage;
     private final ReconciliationService reconciliationService;
     private final MiserMetrics metrics;
@@ -202,7 +203,7 @@ public class StatementServiceImpl implements StatementService {
         for (RawTransaction raw : rawTransactions) {
             CategorizationResult categorization = categorizationService.categorize(raw.getDescription());
             // The user's own payee rules win over the built-in keywords.
-            var payee = payeeRules.invoke(raw.getDescription());
+            var payee = payeeRules.apply(raw.getDescription());
             transactions.add(Transaction.builder()
                     .user(statement.getUser())
                     .account(statement.getAccount())
@@ -211,9 +212,9 @@ public class StatementServiceImpl implements StatementService {
                     .transactionDate(raw.getDate())
                     .description(raw.getDescription())
                     .merchant(categorization.merchant())
-                    .category(payee != null ? payee.getCategory() : categorization.category())
-                    .subCategory(payee != null ? payee.getSubCategory() : categorization.subCategory())
-                    .brand(payee != null ? payee.getBrand() : null)
+                    .category(payee != null ? payee.category() : categorization.category())
+                    .subCategory(payee != null ? payee.subCategory() : categorization.subCategory())
+                    .brand(payee != null ? payee.brand() : null)
                     .paymentMethod(raw.getPaymentMethod() != null ? raw.getPaymentMethod()
                             : com.miser.moneyTracker.util.PaymentMethods.infer(
                                     raw.getDescription(), statement.getCreditCard() != null))

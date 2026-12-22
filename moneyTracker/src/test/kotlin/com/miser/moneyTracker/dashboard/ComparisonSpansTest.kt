@@ -1,5 +1,8 @@
 package com.miser.moneyTracker.dashboard
 
+import com.miser.moneyTracker.model.enums.ComparePeriod
+import com.miser.moneyTracker.model.enums.Granularity
+import com.miser.moneyTracker.rules.ComparisonSpans
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import kotlin.test.assertEquals
