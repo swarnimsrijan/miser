@@ -1,10 +1,12 @@
 package com.miser.moneyTracker.budget
 
-import com.miser.moneyTracker.common.exception.ResourceNotFoundException
 import com.miser.moneyTracker.common.money
 import com.miser.moneyTracker.common.percentOf
+import com.miser.moneyTracker.exception.ResourceNotFoundException
 import com.miser.moneyTracker.insights.SpendingAnalytics
 import com.miser.moneyTracker.user.CurrentUserService
+
+import io.swagger.v3.oas.annotations.Operation
 import jakarta.validation.Valid
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.Max
@@ -15,6 +17,7 @@ import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.*
+
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -130,6 +133,7 @@ class BudgetService(
 @RequestMapping("/api/budgets")
 class BudgetController(private val budgets: BudgetService) {
 
+    @Operation(operationId = "list_1")
     @GetMapping
     fun list() = budgets.list()
 
@@ -138,6 +142,7 @@ class BudgetController(private val budgets: BudgetService) {
     fun upsert(@PathVariable categoryId: Long, @Valid @RequestBody request: BudgetRequest) =
         budgets.upsert(categoryId, request)
 
+    @Operation(operationId = "delete")
     @DeleteMapping("/{categoryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable categoryId: Long) = budgets.delete(categoryId)
