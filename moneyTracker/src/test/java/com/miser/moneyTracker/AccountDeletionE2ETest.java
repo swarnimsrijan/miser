@@ -1,6 +1,7 @@
 package com.miser.moneyTracker;
 
-import com.miser.moneyTracker.user.IdentityProviderAdmin;
+import com.miser.moneyTracker.client.IdentityProviderAdmin;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

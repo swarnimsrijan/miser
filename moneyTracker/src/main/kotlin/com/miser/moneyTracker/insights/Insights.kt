@@ -6,7 +6,7 @@ import com.miser.moneyTracker.common.money
 import com.miser.moneyTracker.common.percentOf
 import com.miser.moneyTracker.common.sum
 import com.miser.moneyTracker.goal.GoalService
-import com.miser.moneyTracker.user.CurrentUserService
+import com.miser.moneyTracker.service.CurrentUserService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.GetMapping

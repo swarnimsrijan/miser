@@ -11,8 +11,8 @@ import com.miser.moneyTracker.model.enums.TransactionType;
 import com.miser.moneyTracker.repository.CategoryRepository;
 import com.miser.moneyTracker.repository.SubCategoryRepository;
 import com.miser.moneyTracker.repository.TransactionRepository;
+import com.miser.moneyTracker.service.CurrentUserService;
 import com.miser.moneyTracker.service.TransactionService;
-import com.miser.moneyTracker.user.CurrentUserService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

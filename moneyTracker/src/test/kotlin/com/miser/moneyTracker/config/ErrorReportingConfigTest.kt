@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.config
 
+import com.miser.moneyTracker.filter.RequestIdFilter
 import io.sentry.SentryEvent
 import io.sentry.protocol.Request
 import io.sentry.protocol.User

@@ -1,6 +1,6 @@
 package com.miser.moneyTracker.dashboard
 
-import com.miser.moneyTracker.user.CurrentUserService
+import com.miser.moneyTracker.service.CurrentUserService
 import io.swagger.v3.oas.annotations.Operation
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.jdbc.core.simple.JdbcClient

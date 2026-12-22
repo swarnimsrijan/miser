@@ -6,7 +6,7 @@ import com.miser.moneyTracker.model.entity.SubCategory
 import com.miser.moneyTracker.repository.CategoryRepository
 import com.miser.moneyTracker.repository.SubCategoryRepository
 import com.miser.moneyTracker.rules.CategorizationRules
-import com.miser.moneyTracker.user.CurrentUserService
+import com.miser.moneyTracker.service.CurrentUserService
 
 import io.swagger.v3.oas.annotations.Operation
 import jakarta.validation.Valid

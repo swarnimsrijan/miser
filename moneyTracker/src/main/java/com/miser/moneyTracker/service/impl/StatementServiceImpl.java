@@ -29,9 +29,9 @@ import com.miser.moneyTracker.repository.CreditCardRepository;
 import com.miser.moneyTracker.repository.StatementRepository;
 import com.miser.moneyTracker.repository.TransactionRepository;
 import com.miser.moneyTracker.service.CategorizationService;
+import com.miser.moneyTracker.service.CurrentUserService;
 import com.miser.moneyTracker.service.StatementService;
 import com.miser.moneyTracker.storage.StatementStorage;
-import com.miser.moneyTracker.user.CurrentUserService;
 import com.miser.moneyTracker.util.PaymentMethods;
 
 import lombok.RequiredArgsConstructor;

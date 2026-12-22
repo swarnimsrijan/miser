@@ -10,7 +10,7 @@ import com.miser.moneyTracker.model.enums.AccountType;
 import com.miser.moneyTracker.repository.AccountRepository;
 import com.miser.moneyTracker.repository.BankRepository;
 import com.miser.moneyTracker.service.AccountService;
-import com.miser.moneyTracker.user.CurrentUserService;
+import com.miser.moneyTracker.service.CurrentUserService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

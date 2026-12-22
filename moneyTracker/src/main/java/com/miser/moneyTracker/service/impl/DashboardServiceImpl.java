@@ -3,8 +3,8 @@ package com.miser.moneyTracker.service.impl;
 import com.miser.moneyTracker.dto.response.DashboardResponses;
 import com.miser.moneyTracker.model.enums.TransactionType;
 import com.miser.moneyTracker.repository.TransactionRepository;
+import com.miser.moneyTracker.service.CurrentUserService;
 import com.miser.moneyTracker.service.DashboardService;
-import com.miser.moneyTracker.user.CurrentUserService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;

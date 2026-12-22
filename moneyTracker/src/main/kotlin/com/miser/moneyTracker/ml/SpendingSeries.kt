@@ -1,7 +1,7 @@
 package com.miser.moneyTracker.ml
 
 import com.miser.moneyTracker.insights.SpendingAnalytics
-import com.miser.moneyTracker.user.CurrentUserService
+import com.miser.moneyTracker.service.CurrentUserService
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
