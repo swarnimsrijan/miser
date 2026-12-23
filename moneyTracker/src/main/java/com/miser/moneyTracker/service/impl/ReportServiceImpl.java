@@ -5,6 +5,7 @@ import com.miser.moneyTracker.repository.TransactionRepository;
 import com.miser.moneyTracker.service.CurrentUserService;
 import com.miser.moneyTracker.service.ReportService;
 
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -26,6 +27,7 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 
+@Timed(value = "miser.query", description = "Service method latency (reads and reports)")
 @Service
 @RequiredArgsConstructor
 public class ReportServiceImpl implements ReportService {

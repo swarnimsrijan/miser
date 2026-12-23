@@ -8,6 +8,7 @@ import com.miser.moneyTracker.repository.SpendingAnalyticsRepository;
 import com.miser.moneyTracker.service.SpendingAnalyticsService;
 import com.miser.moneyTracker.util.MoneyUtils;
 
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
+@Timed(value = "miser.query", description = "Service method latency (reads and reports)")
 @Service
 @RequiredArgsConstructor
 public class SpendingAnalyticsServiceImpl implements SpendingAnalyticsService {

@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.request.BudgetRequest;
 import com.miser.moneyTracker.dto.response.BudgetResponse;
 import com.miser.moneyTracker.dto.response.BudgetStatus;
@@ -44,6 +45,7 @@ public class BudgetServiceImpl implements BudgetService {
         return budgetRepository.findAllByUserId(userId);
     }
 
+    @Audited(value = "budget.upsert", resourceId = "categoryId")
     @Transactional
     @Override
     public BudgetResponse upsert(long categoryId, BudgetRequest request) {
@@ -60,6 +62,7 @@ public class BudgetServiceImpl implements BudgetService {
                 .build();
     }
 
+    @Audited(value = "budget.delete", resourceId = "categoryId")
     @Transactional
     @Override
     public void delete(long categoryId) {

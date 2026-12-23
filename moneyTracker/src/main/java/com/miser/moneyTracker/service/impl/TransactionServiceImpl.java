@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.request.UpdateTransactionCategoryRequest;
 import com.miser.moneyTracker.dto.response.TransactionResponse;
 import com.miser.moneyTracker.exception.ResourceNotFoundException;
@@ -14,6 +15,7 @@ import com.miser.moneyTracker.repository.TransactionRepository;
 import com.miser.moneyTracker.service.CurrentUserService;
 import com.miser.moneyTracker.service.TransactionService;
 
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -26,6 +28,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+@Timed(value = "miser.query", description = "Service method latency (reads and reports)")
 @Service
 @RequiredArgsConstructor
 public class TransactionServiceImpl implements TransactionService {
@@ -76,6 +79,7 @@ public class TransactionServiceImpl implements TransactionService {
                 .map(transactionMapper::toResponse);
     }
 
+    @Audited(value = "transaction.recategorize", resourceId = "transactionId")
     @Transactional
     @Override
     public TransactionResponse updateCategory(Long transactionId, UpdateTransactionCategoryRequest request) {
@@ -100,6 +104,7 @@ public class TransactionServiceImpl implements TransactionService {
         return transactionMapper.toResponse(transactionRepository.save(transaction));
     }
 
+    @Audited(value = "transaction.transfer", resourceId = "transactionId")
     @Transactional
     @Override
     public TransactionResponse updateTransfer(Long transactionId, boolean transfer) {

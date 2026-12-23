@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.request.CreateCreditCardRequest;
 import com.miser.moneyTracker.dto.request.UpdateCreditCardRequest;
 import com.miser.moneyTracker.dto.response.CreditCardResponse;
@@ -27,6 +28,7 @@ public class CreditCardServiceImpl implements CreditCardService {
     private final CurrentUserService currentUserService;
     private final CreditCardMapper creditCardMapper;
 
+    @Audited("card.create")
     @Transactional
     @Override
     public CreditCardResponse create(CreateCreditCardRequest request) {
@@ -48,6 +50,7 @@ public class CreditCardServiceImpl implements CreditCardService {
     }
 
     /** Edits one of the current user's own cards. */
+    @Audited("card.update")
     @Transactional
     @Override
     public CreditCardResponse update(Long id, UpdateCreditCardRequest request) {

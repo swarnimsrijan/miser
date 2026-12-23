@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.response.StatementResponse;
 import com.miser.moneyTracker.exception.ConflictException;
 import com.miser.moneyTracker.exception.ResourceNotFoundException;
@@ -85,6 +86,7 @@ public class StatementServiceImpl implements StatementService {
      * transactions with the format-specific extractor, auto-categorize and
      * persist them. The statement ends up PARSED or FAILED, never lost.
      */
+    @Audited("statement.upload")
     @Override
     public StatementResponse upload(MultipartFile file, Long accountId, Long creditCardId) {
         return upload(file, accountId, creditCardId, null);
@@ -94,6 +96,7 @@ public class StatementServiceImpl implements StatementService {
      * @param password optional password for encrypted PDF/XLSX statements. Used
      *                 only in memory to open the file; never logged or stored.
      */
+    @Audited("statement.upload")
     @Override
     public StatementResponse upload(MultipartFile file, Long accountId, Long creditCardId,
                                     String password) {
@@ -247,6 +250,7 @@ public class StatementServiceImpl implements StatementService {
     }
 
     /** Deletes a statement, its transactions and the stored file. */
+    @Audited(value = "statement.delete", resourceId = "statementId")
     @Override
     public void delete(Long statementId) {
         Long userId = currentUserService.getCurrentUserId();

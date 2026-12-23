@@ -17,7 +17,7 @@ public class UpiIdRepositoryImpl implements UpiIdRepository {
 
     private static final String LIST = "select * from upi_ids where user_id = :u order by handle";
 
-    private static final String BY_ID = "select * from upi_ids where id = :id";
+    private static final String BY_ID = "select * from upi_ids where id = :id and user_id = :u";
 
     private static final String INSERT = "\n"
             + "                insert into upi_ids (user_id, handle, app, account_id, credit_card_id)\n"
@@ -43,8 +43,8 @@ public class UpiIdRepositoryImpl implements UpiIdRepository {
     }
 
     @Override
-    public UpiIdResponse findById(long id) {
-        return jdbc.sql(BY_ID).param("id", id).query(UpiIdRepositoryImpl::toResponse).single();
+    public UpiIdResponse findByIdAndUserId(long id, long userId) {
+        return jdbc.sql(BY_ID).param("id", id).param("u", userId).query(UpiIdRepositoryImpl::toResponse).single();
     }
 
     @Override

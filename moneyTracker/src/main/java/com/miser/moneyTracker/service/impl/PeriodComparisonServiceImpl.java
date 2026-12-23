@@ -22,6 +22,7 @@ import com.miser.moneyTracker.service.CurrentUserService;
 import com.miser.moneyTracker.service.PeriodComparisonService;
 import com.miser.moneyTracker.util.MoneyUtils;
 
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 
+@Timed(value = "miser.query", description = "Service method latency (reads and reports)")
 @Service
 @RequiredArgsConstructor
 public class PeriodComparisonServiceImpl implements PeriodComparisonService {

@@ -90,6 +90,21 @@ public class MiserMetrics {
         return registry.counter(name, tags);
     }
 
+    /**
+     * One audited action (see {@code audit.Audited}). {@code action} is a fixed
+     * {@code <resource>.<verb>} name from the code; {@code outcome} is success,
+     * denied, rejected, conflict or error.
+     */
+    public void auditEvent(String action, String outcome) {
+        String safeAction = action != null && action.matches("[a-z_]{1,30}\\.[a-z_]{1,30}") ? action : "unknown";
+        registry.counter("miser.audit.events", "action", safeAction, "outcome", tag(outcome)).increment();
+    }
+
+    /** A rejected request: missing_token, invalid_token or forbidden. */
+    public void authFailure(String reason) {
+        registry.counter("miser.auth.failures", "reason", tag(reason)).increment();
+    }
+
     private static String tag(String value) {
         return value != null && SAFE_TAG.matcher(value).matches() ? value : "unknown";
     }

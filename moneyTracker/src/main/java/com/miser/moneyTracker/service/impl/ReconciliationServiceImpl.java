@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.response.ReconciliationResult;
 import com.miser.moneyTracker.metrics.MiserMetrics;
 import com.miser.moneyTracker.model.TransferLeg;
@@ -66,6 +67,7 @@ public class ReconciliationServiceImpl implements ReconciliationService {
     }
 
     // Transactional itself: the call to reconcile below doesn't go through the proxy.
+    @Audited("reconciliation.run")
     @Transactional
     @Override
     public ReconciliationResult reconcileCurrentUser() {

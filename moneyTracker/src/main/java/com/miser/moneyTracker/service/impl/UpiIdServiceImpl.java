@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.request.UpiIdRequest;
 import com.miser.moneyTracker.dto.response.UpiIdResponse;
 import com.miser.moneyTracker.exception.ResourceNotFoundException;
@@ -31,6 +32,7 @@ public class UpiIdServiceImpl implements UpiIdService {
         return repository.findAllByUserId(currentUser.getCurrentUserId());
     }
 
+    @Audited("upi.create")
     @Transactional
     @Override
     public UpiIdResponse create(UpiIdRequest request) {
@@ -42,9 +44,10 @@ public class UpiIdServiceImpl implements UpiIdService {
         } catch (DuplicateKeyException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You already added this UPI ID");
         }
-        return repository.findById(id);
+        return repository.findByIdAndUserId(id, userId);
     }
 
+    @Audited("upi.update")
     @Transactional
     @Override
     public UpiIdResponse update(long id, UpiIdRequest request) {
@@ -57,7 +60,7 @@ public class UpiIdServiceImpl implements UpiIdService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You already added this UPI ID");
         }
         if (n == 0) throw new ResourceNotFoundException("UPI ID not found");
-        return repository.findById(id);
+        return repository.findByIdAndUserId(id, userId);
     }
 
     /** The one account or card the UPI ID pays from, checked to be the user's own. */
@@ -71,6 +74,7 @@ public class UpiIdServiceImpl implements UpiIdService {
         if (!owns) throw new ResourceNotFoundException(request.getAccountId() != null ? "Account not found" : "Card not found");
     }
 
+    @Audited("upi.delete")
     @Transactional
     @Override
     public void delete(long id) {

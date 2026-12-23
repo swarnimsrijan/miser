@@ -16,7 +16,7 @@ public interface PayeeRuleRepository {
 
     List<PayeeRuleResponse> findAllByUserId(long userId);
 
-    PayeeRuleResponse findById(long id);
+    PayeeRuleResponse findByIdAndUserId(long id, long userId);
 
     /** Inserts or replaces the user's rule for {@code pattern} and returns its id. */
     long upsert(long userId, String pattern, Long categoryId, Long subCategoryId, String brand);

@@ -64,8 +64,8 @@ public class PayeeRuleRepositoryImpl implements PayeeRuleRepository {
     }
 
     @Override
-    public PayeeRuleResponse findById(long id) {
-        return jdbc.sql(SELECT_RULES + " where r.id = :id").param("id", id).query(PayeeRuleRepositoryImpl::toResponse).single();
+    public PayeeRuleResponse findByIdAndUserId(long id, long userId) {
+        return jdbc.sql(SELECT_RULES + " where r.id = :id and r.user_id = :u").param("id", id).param("u", userId).query(PayeeRuleRepositoryImpl::toResponse).single();
     }
 
     @Override

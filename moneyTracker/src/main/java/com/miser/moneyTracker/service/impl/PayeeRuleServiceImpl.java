@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.request.PayeeRuleRequest;
 import com.miser.moneyTracker.dto.response.PayeeRulePreview;
 import com.miser.moneyTracker.dto.response.PayeeRuleResponse;
@@ -66,6 +67,7 @@ public class PayeeRuleServiceImpl implements PayeeRuleService {
                 .build();
     }
 
+    @Audited("payee_rule.save")
     @Transactional
     @Override
     public PayeeRuleResult save(PayeeRuleRequest request) {
@@ -84,9 +86,10 @@ public class PayeeRuleServiceImpl implements PayeeRuleService {
         int updated = repository.recategorizeMatching(userId, pattern, excluded(userId, pattern),
                 category.getId(), subCategoryId, brand);
 
-        return PayeeRuleResult.builder().rule(repository.findById(id)).updatedTransactions(updated).build();
+        return PayeeRuleResult.builder().rule(repository.findByIdAndUserId(id, userId)).updatedTransactions(updated).build();
     }
 
+    @Audited("payee_rule.delete")
     @Transactional
     @Override
     public void delete(long id) {

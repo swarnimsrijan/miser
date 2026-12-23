@@ -62,6 +62,29 @@ groups:
         labels: { severity: info }
         annotations:
           summary: Under 5% of feedback on rule {{ $labels.rule }} accepted it over 30 days; review or drop the rule
+      - alert: AuthFailuresSpike
+        expr: sum(increase(miser_auth_failures_total{reason=~"invalid_token|forbidden"}[15m])) > 50
+        labels: { severity: warning }
+        annotations:
+          summary: Over 50 requests with invalid tokens or denied access in 15 minutes (possible token probing)
+      - alert: AccessDeniedSpike
+        expr: sum by (action) (increase(miser_audit_events_total{outcome="denied"}[15m])) > 20
+        labels: { severity: warning }
+        annotations:
+          summary: "Many denied {{ $labels.action }} calls in 15 minutes: someone may be trying other users' ids"
+      - alert: AuditedActionsFailing
+        expr: sum by (action) (increase(miser_audit_events_total{outcome="error"}[30m])) >= 3
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.action }} failed with a server error 3+ times in 30 minutes"
+      - alert: SlowQueries
+        expr: |
+          histogram_quantile(0.95, sum by (le, class) (rate(miser_query_seconds_bucket{job="miser-backend"}[15m]))) > 3
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.class }} p95 above 3s"
+
   - name: edge
     rules:
       - alert: EdgeServerErrors
