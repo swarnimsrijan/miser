@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.request.ContributionRequest;
 import com.miser.moneyTracker.dto.request.CreateGoalRequest;
 import com.miser.moneyTracker.dto.request.UpdateGoalRequest;
@@ -82,6 +83,7 @@ public class GoalServiceImpl implements GoalService {
         return described;
     }
 
+    @Audited("goal.create")
     @Transactional
     @Override
     public GoalResponse create(CreateGoalRequest request) {
@@ -92,6 +94,7 @@ public class GoalServiceImpl implements GoalService {
         return get(userId, id);
     }
 
+    @Audited("goal.update")
     @Transactional
     @Override
     public GoalResponse update(long id, UpdateGoalRequest request) {
@@ -111,6 +114,7 @@ public class GoalServiceImpl implements GoalService {
         return get(userId, id);
     }
 
+    @Audited("goal.contribute")
     @Transactional
     @Override
     public GoalResponse contribute(long id, ContributionRequest request) {
@@ -128,6 +132,7 @@ public class GoalServiceImpl implements GoalService {
         return get(userId, id);
     }
 
+    @Audited("goal.delete")
     @Transactional
     @Override
     public void delete(long id) {

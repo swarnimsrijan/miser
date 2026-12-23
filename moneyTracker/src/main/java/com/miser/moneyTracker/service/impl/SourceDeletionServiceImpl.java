@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.response.SourceUsage;
 import com.miser.moneyTracker.exception.ResourceNotFoundException;
 import com.miser.moneyTracker.model.enums.SourceDeletionKind;
@@ -37,6 +38,7 @@ public class SourceDeletionServiceImpl implements SourceDeletionService {
                 .build();
     }
 
+    @Audited("source.delete")
     @Override
     public void delete(SourceDeletionKind kind, long id) {
         long userId = currentUser.getCurrentUserId();

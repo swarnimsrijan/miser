@@ -19,6 +19,7 @@ import com.miser.moneyTracker.service.PlannerService;
 import com.miser.moneyTracker.service.SpendingAnalyticsService;
 import com.miser.moneyTracker.util.MoneyUtils;
 
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+@Timed(value = "miser.query", description = "Service method latency (reads and reports)")
 @Service
 @RequiredArgsConstructor
 public class PlannerServiceImpl implements PlannerService {

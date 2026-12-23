@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.response.FeedbackResponse;
 import com.miser.moneyTracker.dto.response.SpendingHistory;
 import com.miser.moneyTracker.dto.response.Suggestion;
@@ -18,6 +19,7 @@ import com.miser.moneyTracker.service.SpendingSeriesService;
 import com.miser.moneyTracker.service.SuggestionService;
 import com.miser.moneyTracker.suggestion.rules.SuggestionEngine;
 
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -34,6 +36,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
+@Timed(value = "miser.query", description = "Service method latency (reads and reports)")
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -77,6 +80,7 @@ public class SuggestionServiceImpl implements SuggestionService {
         return visible;
     }
 
+    @Audited(value = "suggestion.feedback", resourceId = "key")
     @Transactional
     @Override
     public FeedbackResponse recordFeedback(String key, FeedbackAction action) {

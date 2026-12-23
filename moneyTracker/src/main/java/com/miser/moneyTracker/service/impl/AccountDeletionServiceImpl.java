@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.client.IdentityProviderAdmin;
 import com.miser.moneyTracker.exception.IdentityProviderException;
 import com.miser.moneyTracker.metrics.MiserMetrics;
@@ -36,6 +37,7 @@ public class AccountDeletionServiceImpl implements AccountDeletionService {
     private final TransactionTemplate transactions;
     private final MiserMetrics metrics;
 
+    @Audited("user.delete")
     @Override
     public void deleteCurrentAccount() {
         if (!identityProvider.getEnabled()) {

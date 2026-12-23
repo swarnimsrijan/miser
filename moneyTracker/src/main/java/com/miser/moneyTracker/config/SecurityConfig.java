@@ -3,14 +3,12 @@ package com.miser.moneyTracker.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -27,9 +25,12 @@ import java.util.List;
 public class SecurityConfig {
 
     private final List<String> allowedOrigins;
+    private final AuthFailureHandlers authFailureHandlers;
 
-    public SecurityConfig(@Value("${app.cors.allowed-origins}") List<String> allowedOrigins) {
+    public SecurityConfig(@Value("${app.cors.allowed-origins}") List<String> allowedOrigins,
+                          AuthFailureHandlers authFailureHandlers) {
         this.allowedOrigins = allowedOrigins;
+        this.authFailureHandlers = authFailureHandlers;
     }
 
     @Bean
@@ -44,8 +45,11 @@ public class SecurityConfig {
                                 "/api/app/config", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                         .permitAll()
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
-                .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults())
+                        .authenticationEntryPoint(authFailureHandlers))
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint(authFailureHandlers)
+                        .accessDeniedHandler(authFailureHandlers));
         return http.build();
     }
 

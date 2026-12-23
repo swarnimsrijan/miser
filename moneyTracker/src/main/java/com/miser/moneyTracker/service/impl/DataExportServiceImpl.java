@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.metrics.MiserMetrics;
 import com.miser.moneyTracker.model.StoredStatementFile;
 import com.miser.moneyTracker.repository.UserDataRepository;
@@ -43,6 +44,7 @@ public class DataExportServiceImpl implements DataExportService {
     private final MiserMetrics metrics;
 
     // I/O errors propagate unchanged (not wrapped).
+    @Audited("user.export")
     @SneakyThrows
     @Transactional(readOnly = true)
     @Override
@@ -71,15 +73,18 @@ public class DataExportServiceImpl implements DataExportService {
             entry(zip, "transactions.csv", csv(transactions));
             if (includeFiles) {
                 for (StoredStatementFile file : userDataRepository.findStatementFiles(userId)) {
+                    byte[] bytes;
                     try {
-                        entry(zip, "statement-files/" + file.statementId() + "-" + originalName(file.storageKey()),
-                                storage.load(file.storageKey()));
-                    } catch (RuntimeException e) {
-                        log.warn("Export: statement file {} unavailable: {}", file.statementId(), e.getMessage());
+                        bytes = storage.load(file.storageKey());
+                    } catch (Exception e) { // includes a missing local file (IOException)
+                        log.warn("Export: statement file {} unavailable ({})", file.statementId(), e.getClass().getSimpleName());
+                        continue;
                     }
+                    entry(zip, "statement-files/" + file.statementId() + "-" + originalName(file.storageKey()), bytes);
                 }
             }
         }
+        metrics.dataExported(includeFiles);
         return out.toByteArray();
     }
 

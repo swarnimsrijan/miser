@@ -9,7 +9,7 @@ public interface UpiIdRepository {
 
     List<UpiIdResponse> findAllByUserId(long userId);
 
-    UpiIdResponse findById(long id);
+    UpiIdResponse findByIdAndUserId(long id, long userId);
 
     /** Inserts and returns the new id; throws {@code DuplicateKeyException} for a handle the user already has. */
     long insert(long userId, String handle, String app, Long accountId, Long creditCardId);

@@ -1,5 +1,6 @@
 package com.miser.moneyTracker.service.impl;
 
+import com.miser.moneyTracker.audit.Audited;
 import com.miser.moneyTracker.dto.request.CreateAccountRequest;
 import com.miser.moneyTracker.dto.request.UpdateAccountRequest;
 import com.miser.moneyTracker.dto.response.AccountResponse;
@@ -28,6 +29,7 @@ public class AccountServiceImpl implements AccountService {
     private final CurrentUserService currentUserService;
     private final AccountMapper accountMapper;
 
+    @Audited("account.create")
     @Transactional
     @Override
     public AccountResponse create(CreateAccountRequest request) {
@@ -51,6 +53,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     /** Edits one of the current user's own accounts. */
+    @Audited("account.update")
     @Transactional
     @Override
     public AccountResponse update(Long id, UpdateAccountRequest request) {

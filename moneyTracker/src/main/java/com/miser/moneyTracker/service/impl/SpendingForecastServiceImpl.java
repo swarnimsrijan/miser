@@ -16,6 +16,7 @@ import com.miser.moneyTracker.service.SpendingForecastService;
 import com.miser.moneyTracker.service.SpendingSeriesService;
 import com.miser.moneyTracker.util.MoneyUtils;
 
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+@Timed(value = "miser.query", description = "Service method latency (reads and reports)")
 @Slf4j
 @Service
 @RequiredArgsConstructor

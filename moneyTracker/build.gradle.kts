@@ -35,6 +35,8 @@ dependencies {
 	implementation("org.flywaydb:flyway-database-postgresql")
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	// @Audited and @Timed are applied by aspects
+	implementation("org.springframework.boot:spring-boot-starter-aspectj")
 	runtimeOnly("io.micrometer:micrometer-registry-prometheus")
 	// Tracing (off unless TRACING_ENABLED=true): Micrometer Tracing -> OpenTelemetry -> OTLP
 	implementation("org.springframework.boot:spring-boot-starter-opentelemetry")

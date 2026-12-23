@@ -6,6 +6,7 @@ import com.miser.moneyTracker.repository.TransactionRepository;
 import com.miser.moneyTracker.service.CurrentUserService;
 import com.miser.moneyTracker.service.DashboardService;
 
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+@Timed(value = "miser.query", description = "Service method latency (reads and reports)")
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
