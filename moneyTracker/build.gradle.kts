@@ -1,9 +1,7 @@
 plugins {
 	java
+	// Kotlin only compiles the tests in src/test/kotlin; the application is Java.
 	kotlin("jvm") version "2.2.21"
-	kotlin("plugin.spring") version "2.2.21"
-	kotlin("plugin.jpa") version "2.2.21"
-	kotlin("plugin.lombok") version "2.2.21"
 	id("org.springframework.boot") version "4.1.0"
 	id("io.spring.dependency-management") version "1.1.7"
 }
@@ -45,8 +43,6 @@ dependencies {
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0")
 	implementation(platform("software.amazon.awssdk:bom:2.33.0"))
 	implementation("software.amazon.awssdk:s3")
-	implementation("org.jetbrains.kotlin:kotlin-reflect")
-	implementation("tools.jackson.module:jackson-module-kotlin")
 	implementation("org.apache.commons:commons-csv:1.11.0")
 	implementation("org.apache.poi:poi-ooxml:5.3.0")
 	implementation("org.apache.pdfbox:pdfbox:3.0.3")
@@ -59,6 +55,8 @@ dependencies {
 	testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
 	testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+	testImplementation("org.jetbrains.kotlin:kotlin-reflect")
+	testImplementation("tools.jackson.module:jackson-module-kotlin")
 	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-restclient")
