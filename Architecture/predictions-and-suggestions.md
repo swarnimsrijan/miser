@@ -75,8 +75,8 @@ suggestion tests on every PR; the synthetic ledger gives them reproducible data.
 
 ## Forecasting as built
 
-Code: `ml/Forecasting.kt` (models, backtest, selection; pure functions) and `ml/SpendingForecast.kt`
-(service and `GET /api/predictions/spending?months=1..12`).
+Code: `forecast/` (`Forecaster` models, `Backtester`, `ModelSelector`, `ForecastMath`; pure functions) and
+`service/impl/SpendingForecastServiceImpl` (service behind `GET /api/predictions/spending?months=1..12`).
 
 - **Training data**: up to 36 complete months from the series service, starting at the first month
   with any activity. A partial current month is never trained on; it's the first forecast month.
@@ -96,8 +96,8 @@ Code: `ml/Forecasting.kt` (models, backtest, selection; pure functions) and `ml/
 
 ## Suggestions as built
 
-Code: `suggestions/Suggestions.kt` (rules and engine; pure functions of a `SuggestionContext`) and
-`suggestions/SuggestionService.kt` (context, feedback store, `GET /api/suggestions`,
+Code: `suggestion/rules/` (the `SuggestionRule` implementations and `SuggestionEngine`; pure functions of a
+`SuggestionContext`) and `service/impl/SuggestionServiceImpl` (context, feedback store, `GET /api/suggestions`,
 `POST /api/suggestions/{key}/feedback` with `{"action": "ACCEPTED" | "DISMISSED" | "DONE"}`).
 
 | Rule | Fires when | Estimated ₹/month | Confidence |

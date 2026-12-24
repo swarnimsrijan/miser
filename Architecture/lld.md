@@ -127,5 +127,5 @@ pin every `operationId` with `@Operation`.
 
 ### Language
 
-The application is Java only. Kotlin is used just for some tests in
-`src/test/kotlin`; new code, including new tests, is Java.
+The application and its tests are Java only (`src/main/java`, `src/test/java`); the
+Gradle build scripts use the Kotlin DSL, but nothing else is Kotlin.
