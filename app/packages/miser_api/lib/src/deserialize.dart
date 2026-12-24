@@ -25,6 +25,10 @@ import 'package:miser_api/src/model/forecast_accuracy.dart';
 import 'package:miser_api/src/model/forecast_point.dart';
 import 'package:miser_api/src/model/goal_eta.dart';
 import 'package:miser_api/src/model/goal_response.dart';
+import 'package:miser_api/src/model/health_item.dart';
+import 'package:miser_api/src/model/health_label_request.dart';
+import 'package:miser_api/src/model/health_label_response.dart';
+import 'package:miser_api/src/model/health_spending.dart';
 import 'package:miser_api/src/model/me_response.dart';
 import 'package:miser_api/src/model/merchant_spend.dart';
 import 'package:miser_api/src/model/method_spend.dart';
@@ -149,6 +153,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return GoalEta.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'GoalResponse':
           return GoalResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'HealthItem':
+          return HealthItem.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'HealthLabelRequest':
+          return HealthLabelRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'HealthLabelResponse':
+          return HealthLabelResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'HealthSpending':
+          return HealthSpending.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MeResponse':
           return MeResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MerchantSpend':

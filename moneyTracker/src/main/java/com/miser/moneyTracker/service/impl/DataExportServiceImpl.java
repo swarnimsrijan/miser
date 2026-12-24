@@ -60,6 +60,7 @@ public class DataExportServiceImpl implements DataExportService {
         sections.put("goal_contributions.json", userDataRepository.findGoalContributions(userId));
         sections.put("payee_rules.json", userDataRepository.findPayeeRules(userId));
         sections.put("upi_ids.json", userDataRepository.findUpiIds(userId));
+        sections.put("health_labels.json", userDataRepository.findHealthLabels(userId));
         sections.put("suggestion_feedback.json", userDataRepository.findSuggestionFeedback(userId));
         List<Map<String, Object>> transactions = userDataRepository.findTransactions(userId);
 
@@ -122,6 +123,7 @@ public class DataExportServiceImpl implements DataExportService {
                 goal_contributions.json  money added to / withdrawn from goals
                 upi_ids.json             your UPI IDs and what each pays from
                 payee_rules.json         your "this payee is always this category" rules
+                health_labels.json       sub-categories you marked healthy, unhealthy or neutral
                 suggestion_feedback.json savings suggestions you accepted, dismissed or marked done
                 statement-files/         original uploaded files (only if requested)
                 """;

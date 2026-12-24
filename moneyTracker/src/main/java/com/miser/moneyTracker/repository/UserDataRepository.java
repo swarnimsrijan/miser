@@ -36,6 +36,9 @@ public interface UserDataRepository {
 
     List<Map<String, Object>> findUpiIds(long userId);
 
+    /** The user's own healthy / unhealthy labels (only the ones changed from the default). */
+    List<Map<String, Object>> findHealthLabels(long userId);
+
     List<Map<String, Object>> findSuggestionFeedback(long userId);
 
     List<Map<String, Object>> findTransactions(long userId);

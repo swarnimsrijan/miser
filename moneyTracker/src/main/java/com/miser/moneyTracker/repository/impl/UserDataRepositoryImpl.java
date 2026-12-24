@@ -24,7 +24,7 @@ public class UserDataRepositoryImpl implements UserDataRepository {
             "delete from statements where user_id = :u",
             "delete from accounts where user_id = :u",
             "delete from credit_cards where user_id = :u",
-            // budgets, savings_goals, goal_contributions, suggestion_feedback, payee_rules and upi_ids cascade from users
+            // budgets, savings_goals, goal_contributions, suggestion_feedback, payee_rules, upi_ids and user_health_labels cascade from users
             "delete from users where id = :u");
 
     private static final String PROFILE =
@@ -67,6 +67,12 @@ public class UserDataRepositoryImpl implements UserDataRepository {
     private static final String UPI_IDS =
             "select handle, app, account_id, credit_card_id, created_at\n" +
             "                   from upi_ids where user_id = :u order by handle";
+
+    private static final String HEALTH_LABELS = """
+            select c.name as category, sc.name as sub_category, h.label, h.updated_at
+            from user_health_labels h join sub_categories sc on sc.id = h.sub_category_id
+            join categories c on c.id = sc.category_id
+            where h.user_id = :u order by c.name, sc.name""";
 
     private static final String SUGGESTION_FEEDBACK =
             "select suggestion_key, rule, action, updated_at\n" +
@@ -142,6 +148,11 @@ public class UserDataRepositoryImpl implements UserDataRepository {
     @Override
     public List<Map<String, Object>> findUpiIds(long userId) {
         return rows(UPI_IDS, userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> findHealthLabels(long userId) {
+        return rows(HEALTH_LABELS, userId);
     }
 
     @Override

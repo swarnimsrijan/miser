@@ -40,6 +40,11 @@ doc/ForecastPoint.md
 doc/GoalControllerApi.md
 doc/GoalEta.md
 doc/GoalResponse.md
+doc/HealthControllerApi.md
+doc/HealthItem.md
+doc/HealthLabelRequest.md
+doc/HealthLabelResponse.md
+doc/HealthSpending.md
 doc/InsightControllerApi.md
 doc/MeControllerApi.md
 doc/MeResponse.md
@@ -118,6 +123,7 @@ lib/src/api/credit_card_controller_api.dart
 lib/src/api/dashboard_controller_api.dart
 lib/src/api/data_export_controller_api.dart
 lib/src/api/goal_controller_api.dart
+lib/src/api/health_controller_api.dart
 lib/src/api/insight_controller_api.dart
 lib/src/api/me_controller_api.dart
 lib/src/api/payee_rule_controller_api.dart
@@ -166,6 +172,10 @@ lib/src/model/forecast_accuracy.dart
 lib/src/model/forecast_point.dart
 lib/src/model/goal_eta.dart
 lib/src/model/goal_response.dart
+lib/src/model/health_item.dart
+lib/src/model/health_label_request.dart
+lib/src/model/health_label_response.dart
+lib/src/model/health_spending.dart
 lib/src/model/me_response.dart
 lib/src/model/merchant_spend.dart
 lib/src/model/method_spend.dart
@@ -255,6 +265,11 @@ test/forecast_point_test.dart
 test/goal_controller_api_test.dart
 test/goal_eta_test.dart
 test/goal_response_test.dart
+test/health_controller_api_test.dart
+test/health_item_test.dart
+test/health_label_request_test.dart
+test/health_label_response_test.dart
+test/health_spending_test.dart
 test/insight_controller_api_test.dart
 test/me_controller_api_test.dart
 test/me_response_test.dart

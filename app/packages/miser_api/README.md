@@ -93,6 +93,10 @@ Class | Method | HTTP request | Description
 [*GoalControllerApi*](doc/GoalControllerApi.md) | [**delete1**](doc/GoalControllerApi.md#delete1) | **DELETE** /api/goals/{id} | 
 [*GoalControllerApi*](doc/GoalControllerApi.md) | [**list**](doc/GoalControllerApi.md#list) | **GET** /api/goals | 
 [*GoalControllerApi*](doc/GoalControllerApi.md) | [**update**](doc/GoalControllerApi.md#update) | **PATCH** /api/goals/{id} | 
+[*HealthControllerApi*](doc/HealthControllerApi.md) | [**healthSpending**](doc/HealthControllerApi.md#healthspending) | **GET** /api/insights/health | Healthy, unhealthy and neutral spending this month so far, against the same span last month
+[*HealthControllerApi*](doc/HealthControllerApi.md) | [**listHealthLabels**](doc/HealthControllerApi.md#listhealthlabels) | **GET** /api/health-labels | Every sub-category&#39;s default and effective health label
+[*HealthControllerApi*](doc/HealthControllerApi.md) | [**resetHealthLabel**](doc/HealthControllerApi.md#resethealthlabel) | **DELETE** /api/health-labels/{subCategoryId} | Go back to the default label for a sub-category
+[*HealthControllerApi*](doc/HealthControllerApi.md) | [**setHealthLabel**](doc/HealthControllerApi.md#sethealthlabel) | **PUT** /api/health-labels/{subCategoryId} | Label a sub-category healthy, unhealthy or neutral
 [*InsightControllerApi*](doc/InsightControllerApi.md) | [**recurring**](doc/InsightControllerApi.md#recurring) | **GET** /api/insights/recurring | 
 [*InsightControllerApi*](doc/InsightControllerApi.md) | [**tips**](doc/InsightControllerApi.md#tips) | **GET** /api/insights/tips | 
 [*MeControllerApi*](doc/MeControllerApi.md) | [**me**](doc/MeControllerApi.md#me) | **GET** /api/me | 
@@ -159,6 +163,10 @@ Class | Method | HTTP request | Description
  - [ForecastPoint](doc/ForecastPoint.md)
  - [GoalEta](doc/GoalEta.md)
  - [GoalResponse](doc/GoalResponse.md)
+ - [HealthItem](doc/HealthItem.md)
+ - [HealthLabelRequest](doc/HealthLabelRequest.md)
+ - [HealthLabelResponse](doc/HealthLabelResponse.md)
+ - [HealthSpending](doc/HealthSpending.md)
  - [MeResponse](doc/MeResponse.md)
  - [MerchantSpend](doc/MerchantSpend.md)
  - [MethodSpend](doc/MethodSpend.md)

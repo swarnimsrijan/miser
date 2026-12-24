@@ -20,6 +20,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/health-labels/{subCategoryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Label a sub-category healthy, unhealthy or neutral */
+        put: operations["setHealthLabel"];
+        post?: never;
+        /** Go back to the default label for a sub-category */
+        delete: operations["resetHealthLabel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/credit-cards/{id}": {
         parameters: {
             query?: never;
@@ -500,6 +518,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/insights/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Healthy, unhealthy and neutral spending this month so far, against the same span last month */
+        get: operations["healthSpending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health-labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every sub-category's default and effective health label */
+        get: operations["listHealthLabels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard/timeline": {
         parameters: {
             query?: never;
@@ -845,6 +897,23 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        HealthLabelRequest: {
+            /** @enum {string} */
+            label: "HEALTHY" | "UNHEALTHY" | "NEUTRAL";
+        };
+        HealthLabelResponse: {
+            /** Format: int64 */
+            categoryId?: number;
+            category?: string;
+            /** Format: int64 */
+            subCategoryId?: number;
+            subCategory?: string;
+            /** @enum {string} */
+            defaultLabel?: "HEALTHY" | "UNHEALTHY" | "NEUTRAL";
+            /** @enum {string} */
+            label?: "HEALTHY" | "UNHEALTHY" | "NEUTRAL";
+            custom?: boolean;
+        };
         UpdateCreditCardRequest: {
             /** Format: int64 */
             bankId: number;
@@ -1142,10 +1211,10 @@ export interface components {
             status?: "ACTIVE" | "ACHIEVED" | "PAUSED";
         };
         PageTransactionResponse: {
-            /** Format: int32 */
-            totalPages?: number;
             /** Format: int64 */
             totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
             pageable?: components["schemas"]["PageableObject"];
             /** Format: int32 */
             numberOfElements?: number;
@@ -1160,12 +1229,12 @@ export interface components {
             empty?: boolean;
         };
         PageableObject: {
+            unpaged?: boolean;
             paged?: boolean;
             /** Format: int32 */
             pageNumber?: number;
             /** Format: int32 */
             pageSize?: number;
-            unpaged?: boolean;
             /** Format: int64 */
             offset?: number;
             sort?: components["schemas"]["SortObject"];
@@ -1249,10 +1318,10 @@ export interface components {
             categoryId?: number;
             months?: string[];
             values?: number[];
-            /** Format: double */
-            total?: number;
             /** Format: int32 */
             nonZeroMonths?: number;
+            /** Format: double */
+            total?: number;
         };
         SpendingHistory: {
             from?: string;
@@ -1276,6 +1345,41 @@ export interface components {
             /** Format: date */
             nextExpectedDate?: string;
             active?: boolean;
+        };
+        Change: {
+            amount?: number;
+            percent?: number;
+        };
+        HealthItem: {
+            /** Format: int64 */
+            categoryId?: number;
+            category?: string;
+            /** Format: int64 */
+            subCategoryId?: number;
+            subCategory?: string;
+            spent?: number;
+            previous?: number;
+            /** Format: int64 */
+            transactionCount?: number;
+        };
+        HealthSpending: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /** Format: date */
+            previousFrom?: string;
+            /** Format: date */
+            previousTo?: string;
+            healthy?: number;
+            unhealthy?: number;
+            neutral?: number;
+            total?: number;
+            unhealthyShare?: number;
+            healthyChange?: components["schemas"]["Change"];
+            unhealthyChange?: components["schemas"]["Change"];
+            topUnhealthy?: components["schemas"]["HealthItem"][];
+            topHealthy?: components["schemas"]["HealthItem"][];
         };
         Timeline: {
             /** Format: date */
@@ -1359,10 +1463,6 @@ export interface components {
             previous?: number;
             change?: components["schemas"]["Change"];
             subCategories?: components["schemas"]["SubCategoryComparison"][];
-        };
-        Change: {
-            amount?: number;
-            percent?: number;
         };
         PeriodComparisonResponse: {
             /** @enum {string} */
@@ -1572,6 +1672,54 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    setHealthLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subCategoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthLabelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HealthLabelResponse"];
+                };
+            };
+        };
+    };
+    resetHealthLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subCategoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HealthLabelResponse"];
+                };
             };
         };
     };
@@ -2477,6 +2625,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RecurringPayment"][];
+                };
+            };
+        };
+    };
+    healthSpending: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HealthSpending"];
+                };
+            };
+        };
+    };
+    listHealthLabels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HealthLabelResponse"][];
                 };
             };
         };

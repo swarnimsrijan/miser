@@ -146,6 +146,13 @@ public final class CategorizationRules {
             new Rule("pvr", "Entertainment", null),
             new Rule("inox", "Entertainment", null),
 
+            new Rule("muscleblaze", "Medical", "Supplements"),
+            new Rule("myprotein", "Medical", "Supplements"),
+            new Rule("healthkart", "Medical", "Supplements"),
+            new Rule("nutrabay", "Medical", "Supplements"),
+            new Rule("optimum nutrition", "Medical", "Supplements"),
+            new Rule("oziva", "Medical", "Supplements"),
+            new Rule("whey protein", "Medical", "Supplements"),
             new Rule("pharmacy", "Medical", null),
             new Rule("pharmeasy", "Medical", null),
             new Rule("1mg", "Medical", null),

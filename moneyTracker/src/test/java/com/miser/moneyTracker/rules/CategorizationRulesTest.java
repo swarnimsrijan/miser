@@ -31,4 +31,14 @@ class CategorizationRulesTest {
         assertNull(CategorizationRules.extractMerchantName(""));
         assertNull(CategorizationRules.extractMerchantName(null));
     }
+
+    @Test
+    void supplementShopsAreMedicalSupplements() {
+        for (String narration : new String[]{"upi-muscleblaze-order", "myprotein india", "healthkart pvt ltd",
+                "nutrabay retail", "optimum nutrition store", "oziva wellness"}) {
+            var rule = CategorizationRules.firstMatch(narration).orElseThrow();
+            assertEquals("Medical", rule.category(), narration);
+            assertEquals("Supplements", rule.subCategory(), narration);
+        }
+    }
 }
