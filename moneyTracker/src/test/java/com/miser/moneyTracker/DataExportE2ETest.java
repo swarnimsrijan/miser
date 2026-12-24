@@ -6,6 +6,8 @@ import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import com.miser.moneyTracker.storage.StatementStorage;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.*;
 import org.springframework.util.LinkedMultiValueMap;
@@ -38,6 +40,8 @@ class DataExportE2ETest {
 
     @Autowired private TestRestTemplate rest;
     @Autowired private ObjectMapper objectMapper;
+    @Autowired private StatementStorage storage;
+    @Autowired private JdbcClient jdbc;
 
     @Test
     void exportsOwnDataWithOptionalFiles() throws Exception {
@@ -74,6 +78,24 @@ class DataExportE2ETest {
         assertTrue(fileEntry.getKey().matches("statement-files/\\d+-s\\.csv"), fileEntry.getKey());
         byte[] file = fileEntry.getValue();
         assertTrue(new String(file, StandardCharsets.UTF_8).contains("UPI-SWIGGY"));
+    }
+
+    @Test
+    void skipsAStatementFileThatIsMissingFromStorage() throws Exception {
+        String token = TestJwtConfiguration.token("kc-export-missing", "export-missing@test.com", "Missing");
+        seed(token, "FIRST");
+        seed(token, "SECOND");
+        java.util.List<String> keys = jdbc.sql("""
+                select s.file_url from statements s join users u on u.id = s.user_id
+                where u.email = 'export-missing@test.com' order by s.id""").query(String.class).list();
+        assertEquals(2, keys.size());
+        storage.delete(keys.get(0));
+
+        Map<String, byte[]> zip = download(token, "/api/me/export?includeFiles=true");
+        java.util.List<String> files = zip.keySet().stream().filter(k -> k.startsWith("statement-files/")).toList();
+        assertEquals(1, files.size(), "the missing file is left out, the rest still export");
+        assertTrue(new String(zip.get(files.get(0)), StandardCharsets.UTF_8).contains("#SECOND"));
+        assertEquals(2, objectMapper.readTree(zip.get("statements.json")).size(), "both statements are still listed");
     }
 
     @Test

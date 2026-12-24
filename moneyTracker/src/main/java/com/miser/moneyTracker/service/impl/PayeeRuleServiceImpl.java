@@ -114,6 +114,9 @@ public class PayeeRuleServiceImpl implements PayeeRuleService {
         for (Category c : categories.findAllById(categoryIds)) categoryById.put(c.getId(), c);
         Map<Long, SubCategory> subById = new HashMap<>();
         for (SubCategory sc : subCategories.findAllById(subCategoryIds)) subById.put(sc.getId(), sc);
+        // A rule whose category is gone can't apply; drop it so the next matching rule is used instead.
+        rules.removeIf(rule -> !categoryById.containsKey(rule.categoryId()));
+        if (rules.isEmpty()) return description -> null;
         Map<String, List<String>> shadowing = new HashMap<>();
         for (PayeeRuleEntry rule : rules) shadowing.put(rule.pattern(), PayeeText.moreSpecific(rule.pattern(), BUILT_IN));
 
@@ -127,7 +130,6 @@ public class PayeeRuleServiceImpl implements PayeeRuleService {
                     .findFirst().orElse(null);
             if (match == null) return null;
             Category category = categoryById.get(match.categoryId());
-            if (category == null) return null;
             SubCategory subCategory = match.subCategoryId() == null ? null : subById.get(match.subCategoryId());
             return PayeeOverride.builder().category(category).subCategory(subCategory).brand(match.brand()).build();
         };
