@@ -21,6 +21,7 @@ import CategoryTree from './components/CategoryTree.vue'
 import UpiBreakdown from './components/UpiBreakdown.vue'
 import CustomizeDialog from './components/CustomizeDialog.vue'
 import ComparisonCard from './components/ComparisonCard.vue'
+import HealthCard from './components/HealthCard.vue'
 
 const api = useApi()
 const auth = useAuthStore()
@@ -133,6 +134,10 @@ function refresh() {
   <section v-if="sections.visible('compare')" class="mb-4">
     <!-- Up to today, or the whole of a past month picked above. -->
     <ComparisonCard :date="range.to" />
+  </section>
+
+  <section v-if="sections.visible('health')" class="mb-4">
+    <HealthCard :date="range.to" />
   </section>
 
   <section v-if="sections.visible('networth')" data-test="networth-card" class="mb-4">

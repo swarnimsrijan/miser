@@ -17,6 +17,7 @@ import com.miser.moneyTracker.model.SpendIncome;
 import com.miser.moneyTracker.model.enums.ComparePeriod;
 import com.miser.moneyTracker.model.enums.Granularity;
 import com.miser.moneyTracker.repository.PeriodComparisonRepository;
+import com.miser.moneyTracker.rules.Changes;
 import com.miser.moneyTracker.rules.ComparisonSpans;
 import com.miser.moneyTracker.service.CurrentUserService;
 import com.miser.moneyTracker.service.PeriodComparisonService;
@@ -172,11 +173,7 @@ public class PeriodComparisonServiceImpl implements PeriodComparisonService {
     }
 
     private static Change change(BigDecimal now, BigDecimal before) {
-        return Change.builder()
-                .amount(now.subtract(before))
-                .percent(before.signum() == 0 ? null
-                        : now.subtract(before).multiply(MoneyUtils.HUNDRED).divide(before, 1, RoundingMode.HALF_UP))
-                .build();
+        return Changes.of(now, before);
     }
 
     private record CategoryKey(Long id, String name) {

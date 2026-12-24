@@ -78,6 +78,78 @@
                 }
             }
         },
+        "/api/health-labels/{subCategoryId}": {
+            "put": {
+                "tags": [
+                    "health-controller"
+                ],
+                "summary": "Label a sub-category healthy, unhealthy or neutral",
+                "operationId": "setHealthLabel",
+                "parameters": [
+                    {
+                        "name": "subCategoryId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HealthLabelRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HealthLabelResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "health-controller"
+                ],
+                "summary": "Go back to the default label for a sub-category",
+                "operationId": "resetHealthLabel",
+                "parameters": [
+                    {
+                        "name": "subCategoryId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HealthLabelResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/credit-cards/{id}": {
             "put": {
                 "tags": [
@@ -1351,6 +1423,62 @@
                 }
             }
         },
+        "/api/insights/health": {
+            "get": {
+                "tags": [
+                    "health-controller"
+                ],
+                "summary": "Healthy, unhealthy and neutral spending this month so far, against the same span last month",
+                "operationId": "healthSpending",
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HealthSpending"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/health-labels": {
+            "get": {
+                "tags": [
+                    "health-controller"
+                ],
+                "summary": "Every sub-category's default and effective health label",
+                "operationId": "listHealthLabels",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/HealthLabelResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/dashboard/timeline": {
             "get": {
                 "tags": [
@@ -2071,6 +2199,60 @@
                     "createdAt": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                }
+            },
+            "HealthLabelRequest": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "enum": [
+                            "HEALTHY",
+                            "UNHEALTHY",
+                            "NEUTRAL"
+                        ]
+                    }
+                },
+                "required": [
+                    "label"
+                ]
+            },
+            "HealthLabelResponse": {
+                "type": "object",
+                "properties": {
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "subCategoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategory": {
+                        "type": "string"
+                    },
+                    "defaultLabel": {
+                        "type": "string",
+                        "enum": [
+                            "HEALTHY",
+                            "UNHEALTHY",
+                            "NEUTRAL"
+                        ]
+                    },
+                    "label": {
+                        "type": "string",
+                        "enum": [
+                            "HEALTHY",
+                            "UNHEALTHY",
+                            "NEUTRAL"
+                        ]
+                    },
+                    "custom": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -2931,13 +3113,13 @@
             "PageTransactionResponse": {
                 "type": "object",
                 "properties": {
-                    "totalPages": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
                     "totalElements": {
                         "type": "integer",
                         "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
                     },
                     "pageable": {
                         "$ref": "#/components/schemas/PageableObject"
@@ -2977,6 +3159,9 @@
             "PageableObject": {
                 "type": "object",
                 "properties": {
+                    "unpaged": {
+                        "type": "boolean"
+                    },
                     "paged": {
                         "type": "boolean"
                     },
@@ -2987,9 +3172,6 @@
                     "pageSize": {
                         "type": "integer",
                         "format": "int32"
-                    },
-                    "unpaged": {
-                        "type": "boolean"
                     },
                     "offset": {
                         "type": "integer",
@@ -3233,13 +3415,13 @@
                             "format": "double"
                         }
                     },
-                    "total": {
-                        "type": "number",
-                        "format": "double"
-                    },
                     "nonZeroMonths": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "total": {
+                        "type": "number",
+                        "format": "double"
                     }
                 }
             },
@@ -3307,6 +3489,100 @@
                     },
                     "active": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "Change": {
+                "type": "object",
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "percent": {
+                        "type": "number"
+                    }
+                }
+            },
+            "HealthItem": {
+                "type": "object",
+                "properties": {
+                    "categoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "subCategoryId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "subCategory": {
+                        "type": "string"
+                    },
+                    "spent": {
+                        "type": "number"
+                    },
+                    "previous": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "HealthSpending": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "previousFrom": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "previousTo": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "healthy": {
+                        "type": "number"
+                    },
+                    "unhealthy": {
+                        "type": "number"
+                    },
+                    "neutral": {
+                        "type": "number"
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "unhealthyShare": {
+                        "type": "number"
+                    },
+                    "healthyChange": {
+                        "$ref": "#/components/schemas/Change"
+                    },
+                    "unhealthyChange": {
+                        "$ref": "#/components/schemas/Change"
+                    },
+                    "topUnhealthy": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HealthItem"
+                        }
+                    },
+                    "topHealthy": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HealthItem"
+                        }
                     }
                 }
             },
@@ -3545,17 +3821,6 @@
                         "items": {
                             "$ref": "#/components/schemas/SubCategoryComparison"
                         }
-                    }
-                }
-            },
-            "Change": {
-                "type": "object",
-                "properties": {
-                    "amount": {
-                        "type": "number"
-                    },
-                    "percent": {
-                        "type": "number"
                     }
                 }
             },

@@ -17,6 +17,7 @@ import 'package:miser_api/src/api/credit_card_controller_api.dart';
 import 'package:miser_api/src/api/dashboard_controller_api.dart';
 import 'package:miser_api/src/api/data_export_controller_api.dart';
 import 'package:miser_api/src/api/goal_controller_api.dart';
+import 'package:miser_api/src/api/health_controller_api.dart';
 import 'package:miser_api/src/api/insight_controller_api.dart';
 import 'package:miser_api/src/api/me_controller_api.dart';
 import 'package:miser_api/src/api/payee_rule_controller_api.dart';
@@ -182,6 +183,12 @@ class MiserApi {
   /// by doing that all interceptors will not be executed
   GoalControllerApi getGoalControllerApi() {
     return GoalControllerApi(dio);
+  }
+
+  /// Get HealthControllerApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  HealthControllerApi getHealthControllerApi() {
+    return HealthControllerApi(dio);
   }
 
   /// Get InsightControllerApi instance, base route and serializer can be overridden by a given but be careful,
